@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Shield, Zap, Clock, ArrowRight, Lock, Shuffle, Eye, ChevronRight } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { motion } from "framer-motion";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { Layout } from "@/components/layout";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -17,27 +17,17 @@ const fadeUp = {
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background grid-bg">
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-          <Link href="/">
-            <div className="flex items-center gap-2 cursor-pointer" data-testid="link-home-logo">
-              <Shuffle className="w-5 h-5 text-primary" />
-              <span className="font-bold text-lg tracking-tight">MixVault</span>
-            </div>
-          </Link>
-          <div className="flex items-center gap-2 flex-wrap">
-            <ThemeToggle />
-            <Link href="/mix">
-              <Button size="sm" data-testid="button-nav-start-mix">
-                Start Mixing
-                <ArrowRight className="w-3.5 h-3.5 ml-1" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
-
+    <Layout
+      logoTestId="link-home-logo"
+      actions={
+        <Link href="/mix">
+          <Button size="sm" data-testid="button-nav-start-mix">
+            Start Mixing
+            <ArrowRight className="w-3.5 h-3.5 ml-1" />
+          </Button>
+        </Link>
+      }
+    >
       <main className="pt-14">
         <section className="relative py-20 sm:py-32 px-4 sm:px-6">
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -270,11 +260,11 @@ export default function Home() {
               <span className="text-sm font-medium">MixVault</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              All transaction data is automatically purged after 72 hours.
+              All transaction data is automatically purged 72 hours after creation.
             </p>
           </div>
         </footer>
       </main>
-    </div>
+    </Layout>
   );
 }

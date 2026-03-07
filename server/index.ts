@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { storage } from "./storage";
 
 const app = express();
 const httpServer = createServer(app);
@@ -99,4 +100,16 @@ app.use((req, res, next) => {
       log(`serving on port ${port}`);
     },
   );
+
+  const PURGE_INTERVAL_MS = 60 * 60 * 1000;
+  setInterval(async () => {
+    try {
+      const deletedCount = await storage.deleteExpiredOrders();
+      if (deletedCount > 0) {
+        log(`Purged ${deletedCount} expired orders (older than 72 hours)`);
+      }
+    } catch (err) {
+      console.error("Error purging expired orders:", err);
+    }
+  }, PURGE_INTERVAL_MS);
 })();

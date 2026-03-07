@@ -6,9 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
-import { Shuffle, ArrowLeft, Search, Copy, Check, Clock, Shield, AlertCircle, Loader2 } from "lucide-react";
+import { ArrowLeft, Search, Copy, Check, Clock, Shield, AlertCircle, Loader2 } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { Layout } from "@/components/layout";
+import { formatDelay, copyToClipboard } from "@/lib/utils";
 import { motion } from "framer-motion";
 import type { MixOrder } from "@shared/schema";
 
@@ -48,43 +49,27 @@ export default function StatusPage() {
     }
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = (text: string) => {
+    copyToClipboard(text, () => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
   };
 
   const statusInfo = order ? STATUS_CONFIG[order.status] || STATUS_CONFIG.pending : null;
 
-  const formatDelay = (minutes: number) => {
-    if (minutes < 60) return `${minutes} min`;
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
-  };
-
   return (
-    <div className="min-h-screen bg-background grid-bg">
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-          <Link href="/">
-            <div className="flex items-center gap-2 cursor-pointer" data-testid="link-status-logo">
-              <Shuffle className="w-5 h-5 text-primary" />
-              <span className="font-bold text-lg tracking-tight">MixVault</span>
-            </div>
-          </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link href="/">
-              <Button variant="ghost" size="sm" data-testid="button-status-back-home">
-                <ArrowLeft className="w-4 h-4 mr-1" />
-                Home
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
-
+    <Layout
+      logoTestId="link-status-logo"
+      actions={
+        <Link href="/">
+          <Button variant="ghost" size="sm" data-testid="button-status-back-home">
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            Home
+          </Button>
+        </Link>
+      }
+    >
       <main className="pt-14 pb-20">
         <div className="max-w-xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
           <h2 className="text-2xl font-bold mb-2">Track your order</h2>
@@ -181,7 +166,7 @@ export default function StatusPage() {
                   <div className="flex items-center gap-1.5">
                     <code className="font-mono text-primary" data-testid="text-status-session-code">{order.sessionCode}</code>
                     <button
-                      onClick={() => copyToClipboard(order.sessionCode)}
+                      onClick={() => handleCopy(order.sessionCode)}
                       className="text-muted-foreground"
                       data-testid="button-copy-status-session"
                     >
@@ -216,7 +201,7 @@ export default function StatusPage() {
                 <div className="border-t border-border pt-3 flex items-center justify-between gap-2">
                   <span className="font-medium text-sm">You receive</span>
                   <span className="font-mono font-bold text-primary">
-                    {(parseFloat(order.amount) - parseFloat(order.serviceFee) - parseFloat(order.networkFee)).toFixed(8)} {order.currency.toUpperCase()}
+                    {order.totalReceived || (parseFloat(order.amount) - parseFloat(order.serviceFee) - parseFloat(order.networkFee)).toFixed(8)} {order.currency.toUpperCase()}
                   </span>
                 </div>
               </Card>
@@ -244,7 +229,7 @@ export default function StatusPage() {
               <div className="flex items-start gap-2 p-3 rounded-md bg-primary/5 border border-primary/10 text-sm">
                 <Shield className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                 <p className="text-muted-foreground">
-                  This page auto-refreshes every 10 seconds. All order data is automatically purged 72 hours after completion.
+                  This page auto-refreshes every 10 seconds. All order data is automatically purged 72 hours after creation.
                 </p>
               </div>
 
@@ -275,6 +260,6 @@ export default function StatusPage() {
           )}
         </div>
       </main>
-    </div>
+    </Layout>
   );
 }

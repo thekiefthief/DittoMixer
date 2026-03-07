@@ -1,14 +1,12 @@
-import { type MixOrder, type InsertMixOrder, mixOrders, type User, type InsertUser, users } from "@shared/schema";
+import { type MixOrder, type InsertMixOrder, mixOrders } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, lt } from "drizzle-orm";
 
 export interface IStorage {
   createMixOrder(order: InsertMixOrder): Promise<MixOrder>;
   getMixOrderBySessionCode(sessionCode: string): Promise<MixOrder | undefined>;
   updateMixOrderStatus(id: string, status: string): Promise<MixOrder | undefined>;
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  deleteExpiredOrders(): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -27,19 +25,10 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    const [result] = await db.select().from(users).where(eq(users.id, id));
-    return result;
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [result] = await db.select().from(users).where(eq(users.username, username));
-    return result;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [result] = await db.insert(users).values(insertUser).returning();
-    return result;
+  async deleteExpiredOrders(): Promise<number> {
+    const cutoff = new Date(Date.now() - 72 * 60 * 60 * 1000);
+    const deleted = await db.delete(mixOrders).where(lt(mixOrders.createdAt, cutoff)).returning();
+    return deleted.length;
   }
 }
 

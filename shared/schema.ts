@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const mixOrders = pgTable("mix_orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  sessionCode: varchar("session_code", { length: 16 }).notNull().unique(),
+  sessionCode: varchar("session_code", { length: 12 }).notNull().unique(),
   currency: text("currency").notNull(),
   amount: numeric("amount", { precision: 18, scale: 8 }).notNull(),
   serviceFee: numeric("service_fee", { precision: 18, scale: 8 }).notNull(),
@@ -23,7 +23,6 @@ export const insertMixOrderSchema = createInsertSchema(mixOrders, {
 }).omit({
   id: true,
   createdAt: true,
-  totalReceived: true,
 });
 
 export const createMixRequestSchema = z.object({
@@ -36,17 +35,3 @@ export const createMixRequestSchema = z.object({
 export type InsertMixOrder = z.infer<typeof insertMixOrderSchema>;
 export type MixOrder = typeof mixOrders.$inferSelect;
 export type CreateMixRequest = z.infer<typeof createMixRequestSchema>;
-
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-});
-
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
-
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;

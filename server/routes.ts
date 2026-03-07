@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { createMixRequestSchema } from "@shared/schema";
+import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
 import { randomBytes } from "crypto";
 
 function generateSessionCode(): string {
@@ -18,10 +19,6 @@ function generateDepositAddress(currency: string): string {
   }
   return addr;
 }
-
-const FEE_RATE = 0.015;
-const NETWORK_FEES: Record<string, number> = { btc: 0.00005, eth: 0.002 };
-const MIN_AMOUNTS: Record<string, number> = { btc: 0.001, eth: 0.01 };
 
 export async function registerRoutes(
   httpServer: Server,
@@ -41,11 +38,26 @@ export async function registerRoutes(
       if (amountNum < MIN_AMOUNTS[currency]) {
         return res.status(400).json({ message: `Minimum amount is ${MIN_AMOUNTS[currency]} ${currency.toUpperCase()}` });
       }
+
+      for (const addr of destinationAddresses) {
+        if (currency === "btc") {
+          if (!/^(bc1|1|3)[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr)) {
+            return res.status(400).json({ message: `Invalid BTC address: ${addr}` });
+          }
+        } else {
+          if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+            return res.status(400).json({ message: `Invalid ETH address: ${addr}` });
+          }
+        }
+      }
+
       const serviceFee = (amountNum * FEE_RATE).toFixed(8);
       const networkFee = NETWORK_FEES[currency].toFixed(8);
 
       const sessionCode = generateSessionCode();
       const depositAddress = generateDepositAddress(currency);
+
+      const totalReceived = (amountNum - parseFloat(serviceFee) - parseFloat(networkFee)).toFixed(8);
 
       const order = await storage.createMixOrder({
         sessionCode,
@@ -53,6 +65,7 @@ export async function registerRoutes(
         amount,
         serviceFee,
         networkFee,
+        totalReceived,
         status: "pending",
         depositAddress,
         destinationAddresses,

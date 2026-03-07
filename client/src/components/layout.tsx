@@ -1,0 +1,32 @@
+import { Link } from "wouter";
+import { Shuffle } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import type { ReactNode } from "react";
+
+interface LayoutProps {
+  children: ReactNode;
+  actions?: ReactNode;
+  logoTestId?: string;
+}
+
+export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutProps) {
+  return (
+    <div className="min-h-screen bg-background grid-bg">
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+          <Link href="/">
+            <div className="flex items-center gap-2 cursor-pointer" data-testid={logoTestId}>
+              <Shuffle className="w-5 h-5 text-primary" />
+              <span className="font-bold text-lg tracking-tight">MixVault</span>
+            </div>
+          </Link>
+          <div className="flex items-center gap-2 flex-wrap">
+            <ThemeToggle />
+            {actions}
+          </div>
+        </div>
+      </nav>
+      {children}
+    </div>
+  );
+}

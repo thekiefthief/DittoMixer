@@ -2,6 +2,7 @@ import {
   type MixOrder, type InsertMixOrder, mixOrders,
   type Stake, type InsertStake, stakes,
   type LiquidityPool, liquidityPool,
+  type OwnerFee, ownerFees,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, lt, and, sql } from "drizzle-orm";
@@ -22,6 +23,8 @@ export interface IStorage {
   getAllLiquidityPools(): Promise<LiquidityPool[]>;
   upsertLiquidityPool(currency: string, totalStaked: string, totalRewards: string): Promise<void>;
   getActiveStakeCount(currency: string): Promise<number>;
+
+  recordOwnerFee(mixOrderId: string, currency: string, amount: string, ownerWallet: string): Promise<OwnerFee>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -95,6 +98,16 @@ export class DatabaseStorage implements IStorage {
       and(eq(stakes.currency, currency), eq(stakes.status, "active"))
     );
     return Number(result?.count || 0);
+  }
+
+  async recordOwnerFee(mixOrderId: string, currency: string, amount: string, ownerWallet: string): Promise<OwnerFee> {
+    const [result] = await db.insert(ownerFees).values({
+      mixOrderId,
+      currency,
+      amount,
+      ownerWallet,
+    }).returning();
+    return result;
   }
 }
 

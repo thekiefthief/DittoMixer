@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { createMixRequestSchema, createStakeRequestSchema } from "@shared/schema";
-import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, FEE_SPLIT } from "@shared/constants";
+import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, FEE_SPLIT, OWNER_WALLET } from "@shared/constants";
 import { randomBytes } from "crypto";
 
 function generateSessionCode(): string {
@@ -66,6 +66,16 @@ export async function registerRoutes(
       const outCurrency = outputCurrency || currency;
 
       if (outCurrency !== currency) {
+        const outPool = await storage.getLiquidityPool(outCurrency);
+        const availableLiquidity = outPool ? parseFloat(outPool.totalStaked) : 0;
+        if (availableLiquidity < amountNum) {
+          return res.status(400).json({
+            message: `Insufficient ${outCurrency.toUpperCase()} liquidity in pool. Available: ${availableLiquidity.toFixed(8)} ${outCurrency.toUpperCase()}`,
+          });
+        }
+      }
+
+      if (outCurrency !== currency) {
         for (const addr of destinationAddresses) {
           if (outCurrency === "btc") {
             if (!/^(bc1|1|3)[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr)) {
@@ -111,8 +121,17 @@ export async function registerRoutes(
         outputCurrency: outCurrency,
       });
 
-      const providerFee = parseFloat(serviceFee) * FEE_SPLIT;
+      const totalFee = parseFloat(serviceFee);
+      const providerFee = totalFee * FEE_SPLIT;
+      const ownerFee = totalFee * (1 - FEE_SPLIT);
+
       await distributeFeeToProviders(outCurrency, providerFee);
+      await storage.recordOwnerFee(
+        order.id,
+        outCurrency,
+        ownerFee.toFixed(8),
+        OWNER_WALLET[outCurrency] || OWNER_WALLET.btc
+      );
 
       return res.status(201).json(order);
     } catch (error) {

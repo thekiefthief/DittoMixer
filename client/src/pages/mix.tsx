@@ -13,8 +13,14 @@ import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import type { MixOrder } from "@shared/schema";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
+
+type PoolStats = {
+  btc: { totalStaked: string; totalRewards: string; providers: number };
+  eth: { totalStaked: string; totalRewards: string; providers: number };
+};
 
 type Currency = "btc" | "eth";
 
@@ -161,6 +167,8 @@ function AmountStep({
   amountReceived,
   canProceed,
   outputCurrency,
+  insufficientLiquidity,
+  outputPoolLiquidity,
   onBack,
   onNext,
 }: {
@@ -175,6 +183,8 @@ function AmountStep({
   amountReceived: number;
   canProceed: boolean;
   outputCurrency: Currency;
+  insufficientLiquidity: boolean;
+  outputPoolLiquidity: number;
   onBack: () => void;
   onNext: () => void;
 }) {
@@ -226,6 +236,16 @@ function AmountStep({
               </span>
             </div>
           </Card>
+        )}
+
+        {insufficientLiquidity && (
+          <div className="flex items-start gap-2 p-3 rounded-md bg-destructive/10 border border-destructive/20 text-sm" data-testid="warning-insufficient-liquidity">
+            <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+            <p className="text-muted-foreground">
+              Insufficient {outputCurrency.toUpperCase()} liquidity. Available: {outputPoolLiquidity.toFixed(8)} {outputCurrency.toUpperCase()}.
+              Reduce your amount or switch to same-currency mixing.
+            </p>
+          </div>
         )}
 
         <div>
@@ -498,10 +518,19 @@ export default function MixPage() {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
 
+  const { data: pool } = useQuery<PoolStats>({
+    queryKey: ["/api/pool"],
+    refetchInterval: 30000,
+  });
+
   const parsedAmount = parseFloat(amount) || 0;
   const serviceFee = parsedAmount * FEE_RATE;
   const networkFee = NETWORK_FEES[currency];
   const amountReceived = Math.max(0, parsedAmount - serviceFee - networkFee);
+
+  const isCross = crossCurrency && outputCurrency !== currency;
+  const outputPoolLiquidity = pool ? parseFloat(pool[outputCurrency].totalStaked) : 0;
+  const insufficientLiquidity = isCross && parsedAmount > 0 && parsedAmount > outputPoolLiquidity;
 
   const createMix = useMutation({
     mutationFn: async () => {
@@ -545,7 +574,7 @@ export default function MixPage() {
     setAddresses(updated);
   };
 
-  const canProceedStep2 = parsedAmount >= MIN_AMOUNTS[currency];
+  const canProceedStep2 = parsedAmount >= MIN_AMOUNTS[currency] && !insufficientLiquidity;
   const canProceedStep3 = addresses.some((a) => a.trim().length >= 10);
 
   return (
@@ -613,6 +642,8 @@ export default function MixPage() {
                 amountReceived={amountReceived}
                 canProceed={canProceedStep2}
                 outputCurrency={outputCurrency}
+                insufficientLiquidity={insufficientLiquidity}
+                outputPoolLiquidity={outputPoolLiquidity}
                 onBack={() => setStep(1)}
                 onNext={() => setStep(3)}
               />

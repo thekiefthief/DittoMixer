@@ -38,6 +38,15 @@ export const liquidityPool = pgTable("liquidity_pool", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const ownerFees = pgTable("owner_fees", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  mixOrderId: varchar("mix_order_id").notNull(),
+  currency: text("currency").notNull(),
+  amount: numeric("amount", { precision: 18, scale: 8 }).notNull(),
+  ownerWallet: text("owner_wallet").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertMixOrderSchema = createInsertSchema(mixOrders, {
   destinationAddresses: z.array(z.string()),
 }).omit({
@@ -73,3 +82,4 @@ export type Stake = typeof stakes.$inferSelect;
 export type CreateStakeRequest = z.infer<typeof createStakeRequestSchema>;
 
 export type LiquidityPool = typeof liquidityPool.$inferSelect;
+export type OwnerFee = typeof ownerFees.$inferSelect;

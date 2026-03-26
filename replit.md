@@ -1,7 +1,7 @@
-# MixVault - Crypto Tumbler
+# CoinShaker - Crypto Tumbler
 
 ## Overview
-MixVault is a Bitcoin and Ethereum tumbler/mixer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a liquidity pool.
+CoinShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a liquidity pool.
 
 ## Architecture
 - **Frontend**: React + TypeScript with Vite, Tailwind CSS, shadcn/ui components
@@ -27,6 +27,7 @@ MixVault is a Bitcoin and Ethereum tumbler/mixer application with a privacy-firs
 - `server/seed.ts` - Seed data for demo orders
 - `server/index.ts` - Express server setup, includes 72-hour order purge interval
 - `client/src/components/layout.tsx` - Shared Layout component (navbar, theme toggle)
+- `client/src/components/logo.tsx` - CoinShaker martini shaker SVG logo component
 - `client/src/lib/utils.ts` - Shared utilities (formatDelay, copyToClipboard, cn)
 - `client/src/pages/home.tsx` - Landing page
 - `client/src/pages/mix.tsx` - 4-step mix creation wizard (CurrencyStep, AmountStep, DestinationsStep, ConfirmationStep)
@@ -36,6 +37,7 @@ MixVault is a Bitcoin and Ethereum tumbler/mixer application with a privacy-firs
 - Dark mode by default with emerald/teal green primary color
 - Font: Space Grotesk (sans), JetBrains Mono (mono)
 - Cyberpunk/crypto aesthetic with grid background, subtle glows
+- Custom martini shaker SVG logo (modern flat business infographic style)
 
 ## Design Decisions
 - No user accounts - session-code-based tracking for maximum privacy

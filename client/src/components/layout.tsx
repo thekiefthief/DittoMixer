@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Shuffle } from "lucide-react";
+import { CoinShakerLogo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { ReactNode } from "react";
 
@@ -16,8 +16,8 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
           <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer" data-testid={logoTestId}>
-              <Shuffle className="w-5 h-5 text-primary" />
-              <span className="font-bold text-lg tracking-tight">MixVault</span>
+              <CoinShakerLogo className="w-6 h-6 text-primary" />
+              <span className="font-bold text-lg tracking-tight">CoinShaker</span>
             </div>
           </Link>
           <div className="flex items-center gap-2 flex-wrap">

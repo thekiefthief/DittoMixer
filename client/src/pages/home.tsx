@@ -1,10 +1,11 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Shield, Zap, Clock, ArrowRight, Lock, Shuffle, Eye, ChevronRight } from "lucide-react";
+import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { motion } from "framer-motion";
 import { Layout } from "@/components/layout";
+import { CoinShakerLogo } from "@/components/logo";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -66,7 +67,7 @@ export default function Home() {
               custom={2}
               className="text-muted-foreground text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
             >
-              MixVault severs the on-chain link between your source and destination
+              CoinShaker severs the on-chain link between your source and destination
               wallets using time-delayed, multi-hop transfers through our liquidity pool.
             </motion.p>
 
@@ -186,7 +187,7 @@ export default function Home() {
                   desc: "We never store IP addresses, browser fingerprints, or any personally identifiable information.",
                 },
                 {
-                  icon: Shuffle,
+                  icon: Route,
                   title: "Multi-Hop Routing",
                   desc: "Funds are routed through multiple intermediary wallets before reaching the destination.",
                 },
@@ -256,8 +257,8 @@ export default function Home() {
         <footer className="border-t border-border/30 py-8 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <Shuffle className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium">MixVault</span>
+              <CoinShakerLogo className="w-5 h-5 text-primary" />
+              <span className="text-sm font-medium">CoinShaker</span>
             </div>
             <p className="text-xs text-muted-foreground">
               All transaction data is automatically purged 72 hours after creation.

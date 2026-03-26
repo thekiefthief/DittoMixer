@@ -42,10 +42,13 @@ export default function Home() {
               animate="visible"
               variants={fadeUp}
               custom={0}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-6"
+              className="flex flex-col items-center mb-6"
             >
-              <Lock className="w-3.5 h-3.5" />
-              Zero-knowledge privacy protocol
+              <CoinShakerLogo className="w-16 h-16 sm:w-20 sm:h-20 text-primary mb-4" />
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium">
+                <Lock className="w-3.5 h-3.5" />
+                Zero-knowledge privacy protocol
+              </div>
             </motion.div>
 
             <motion.h1

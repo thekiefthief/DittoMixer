@@ -198,10 +198,17 @@ export default function StatusPage() {
                   <span className="font-mono">{formatDelay(order.delayMinutes)}</span>
                 </div>
 
+                {order.outputCurrency && order.outputCurrency !== order.currency && (
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span className="text-muted-foreground">Output Currency</span>
+                    <span className="font-mono text-primary">{order.outputCurrency.toUpperCase()}</span>
+                  </div>
+                )}
+
                 <div className="border-t border-border pt-3 flex items-center justify-between gap-2">
                   <span className="font-medium text-sm">You receive</span>
                   <span className="font-mono font-bold text-primary">
-                    {order.totalReceived || (parseFloat(order.amount) - parseFloat(order.serviceFee) - parseFloat(order.networkFee)).toFixed(8)} {order.currency.toUpperCase()}
+                    {order.totalReceived || (parseFloat(order.amount) - parseFloat(order.serviceFee) - parseFloat(order.networkFee)).toFixed(8)} {(order.outputCurrency || order.currency).toUpperCase()}
                   </span>
                 </div>
               </Card>

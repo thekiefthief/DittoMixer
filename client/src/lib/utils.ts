@@ -6,6 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatDelay(minutes: number): string {
+  if (minutes === 0) return "Instant";
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
@@ -13,6 +14,25 @@ export function formatDelay(minutes: number): string {
 }
 
 export function copyToClipboard(text: string, onCopied?: () => void): void {
-  navigator.clipboard.writeText(text);
-  if (onCopied) onCopied();
+  const fallback = () => {
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      if (ok && onCopied) onCopied();
+    } catch {}
+  };
+
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (onCopied) onCopied();
+    }).catch(fallback);
+  } else {
+    fallback();
+  }
 }

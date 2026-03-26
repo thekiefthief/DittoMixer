@@ -6,14 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
 import type { MixOrder } from "@shared/schema";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
 
@@ -530,7 +529,7 @@ export default function MixPage() {
 
   const isCross = crossCurrency && outputCurrency !== currency;
   const outputPoolLiquidity = pool ? parseFloat(pool[outputCurrency].totalStaked) : 0;
-  const insufficientLiquidity = isCross && parsedAmount > 0 && parsedAmount > outputPoolLiquidity;
+  const insufficientLiquidity = isCross && parsedAmount > 0 && amountReceived > outputPoolLiquidity;
 
   const createMix = useMutation({
     mutationFn: async () => {

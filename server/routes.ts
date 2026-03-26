@@ -76,28 +76,15 @@ export async function registerRoutes(
         }
       }
 
-      if (outCurrency !== currency) {
-        for (const addr of destinationAddresses) {
-          if (outCurrency === "btc") {
-            if (!/^(bc1|1|3)[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr)) {
-              return res.status(400).json({ message: `Invalid BTC address: ${addr}` });
-            }
-          } else {
-            if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
-              return res.status(400).json({ message: `Invalid ETH address: ${addr}` });
-            }
+      const addrCurrency = outCurrency;
+      for (const addr of destinationAddresses) {
+        if (addrCurrency === "btc") {
+          if (!/^(bc1|1|3)[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr)) {
+            return res.status(400).json({ message: `Invalid BTC address: ${addr}` });
           }
-        }
-      } else {
-        for (const addr of destinationAddresses) {
-          if (currency === "btc") {
-            if (!/^(bc1|1|3)[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr)) {
-              return res.status(400).json({ message: `Invalid BTC address: ${addr}` });
-            }
-          } else {
-            if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
-              return res.status(400).json({ message: `Invalid ETH address: ${addr}` });
-            }
+        } else {
+          if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+            return res.status(400).json({ message: `Invalid ETH address: ${addr}` });
           }
         }
       }

@@ -9,6 +9,7 @@ import MixPage from "@/pages/mix";
 import StatusPage from "@/pages/status";
 import StakePage from "@/pages/stake";
 import NotFound from "@/pages/not-found";
+import { ChatWidget } from "@/components/chat-widget";
 
 function Router() {
   return (
@@ -29,6 +30,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <ChatWidget />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

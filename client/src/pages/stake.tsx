@@ -9,7 +9,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   ArrowLeft, ArrowRight, Copy, Check, Search, Wallet,
-  TrendingUp, AlertCircle, Loader2, LogOut,
+  TrendingUp, AlertCircle, Loader2, LogOut, Brain, Sparkles,
 } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { Layout } from "@/components/layout";
@@ -77,6 +77,69 @@ function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
         </div>
       </Card>
     </div>
+  );
+}
+
+function PoolInsightsPanel() {
+  const insights = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("GET", "/api/ai/pool-insights");
+      return await res.json();
+    },
+  });
+
+  return (
+    <Card className="p-4 border-primary/20 bg-primary/5 mb-6">
+      <div className="flex items-center gap-2 mb-3">
+        <Brain className="w-4 h-4 text-primary" />
+        <span className="text-sm font-semibold text-primary">AI Pool Insights</span>
+      </div>
+      {!insights.data && !insights.isPending && (
+        <div className="space-y-1">
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full text-xs"
+            onClick={() => insights.mutate()}
+            data-testid="button-get-insights"
+          >
+            <Sparkles className="w-3 h-3 mr-1" />
+            {insights.isError ? "Retry pool analysis" : "Get AI-powered pool analysis"}
+          </Button>
+          {insights.isError && (
+            <p className="text-xs text-destructive">Pool analysis failed. Please try again.</p>
+          )}
+        </div>
+      )}
+      {insights.isPending && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Loader2 className="w-3 h-3 animate-spin" />
+          Analyzing pool data...
+        </div>
+      )}
+      {insights.data && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">Pool Health:</span>
+            <span className="text-xs font-mono font-semibold text-primary" data-testid="text-health-score">
+              {insights.data.healthScore}/10
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed" data-testid="text-pool-summary">
+            {insights.data.summary}
+          </p>
+          <div className="bg-background/50 rounded-md p-3">
+            <div className="flex items-center gap-1.5 mb-1">
+              <TrendingUp className="w-3 h-3 text-primary" />
+              <span className="text-xs font-semibold">Recommendation</span>
+            </div>
+            <p className="text-xs text-muted-foreground" data-testid="text-pool-recommendation">
+              {insights.data.recommendation}
+            </p>
+          </div>
+        </div>
+      )}
+    </Card>
   );
 }
 
@@ -171,6 +234,8 @@ export default function StakePage() {
           </div>
 
           <PoolStatsSection pool={pool} />
+
+          <PoolInsightsPanel />
 
           <div className="flex gap-2 mb-6">
             <Button

@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { createMixRequestSchema, createStakeRequestSchema } from "@shared/schema";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, FEE_SPLIT, OWNER_WALLET } from "@shared/constants";
 import { randomBytes } from "crypto";
+import { registerAIRoutes } from "./ai-routes";
 
 function generateSessionCode(): string {
   return randomBytes(6).toString("hex").toUpperCase().slice(0, 12);
@@ -237,6 +238,8 @@ export async function registerRoutes(
       return res.status(500).json({ message: "Failed to withdraw stake" });
     }
   });
+
+  registerAIRoutes(app);
 
   app.get("/api/pool", async (req, res) => {
     try {

@@ -5,10 +5,11 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight } from "lucide-react";
+import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight, Brain, Loader2, Sparkles, ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
@@ -154,6 +155,88 @@ function CurrencyStep({
   );
 }
 
+function DelayOptimizer({
+  currency,
+  amount,
+  destinationCount,
+  outputCurrency,
+  onApply,
+}: {
+  currency: Currency;
+  amount: string;
+  destinationCount: number;
+  outputCurrency: Currency;
+  onApply: (delay: number) => void;
+}) {
+  const optimizeDelay = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/ai/optimize-delay", {
+        currency,
+        amount,
+        destinationCount,
+        outputCurrency: outputCurrency !== currency ? outputCurrency : undefined,
+      });
+      return await res.json();
+    },
+  });
+
+  return (
+    <Card className="p-3 border-primary/20 bg-primary/5">
+      <div className="flex items-center gap-2 mb-2">
+        <Brain className="w-4 h-4 text-primary" />
+        <span className="text-xs font-semibold text-primary">AI Delay Optimizer</span>
+      </div>
+      {!optimizeDelay.data && !optimizeDelay.isPending && (
+        <div className="space-y-1">
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full text-xs"
+            onClick={() => optimizeDelay.mutate()}
+            data-testid="button-optimize-delay"
+          >
+            <Sparkles className="w-3 h-3 mr-1" />
+            {optimizeDelay.isError ? "Retry AI delay analysis" : "Get AI-recommended delay"}
+          </Button>
+          {optimizeDelay.isError && (
+            <p className="text-xs text-destructive">AI analysis failed. Please try again.</p>
+          )}
+        </div>
+      )}
+      {optimizeDelay.isPending && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Loader2 className="w-3 h-3 animate-spin" />
+          Analyzing your mix parameters...
+        </div>
+      )}
+      {optimizeDelay.data && (
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground" data-testid="text-delay-reasoning">
+            {optimizeDelay.data.reasoning}
+          </p>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs">
+              Suggested: <span className="font-mono text-primary font-semibold">{formatDelay(optimizeDelay.data.recommendedDelay)}</span>
+            </span>
+            <span className="text-xs">
+              Privacy: <span className="font-mono text-primary font-semibold">{optimizeDelay.data.privacyScore}/10</span>
+            </span>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full text-xs"
+            onClick={() => onApply(optimizeDelay.data.recommendedDelay)}
+            data-testid="button-apply-delay"
+          >
+            Apply suggested delay
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function AmountStep({
   currency,
   amount,
@@ -168,6 +251,7 @@ function AmountStep({
   outputCurrency,
   insufficientLiquidity,
   outputPoolLiquidity,
+  destinationCount,
   onBack,
   onNext,
 }: {
@@ -184,6 +268,7 @@ function AmountStep({
   outputCurrency: Currency;
   insufficientLiquidity: boolean;
   outputPoolLiquidity: number;
+  destinationCount: number;
   onBack: () => void;
   onNext: () => void;
 }) {
@@ -264,6 +349,16 @@ function AmountStep({
             Longer delays provide stronger anonymity by breaking temporal correlation.
           </p>
         </div>
+
+        {parsedAmount > 0 && (
+          <DelayOptimizer
+            currency={currency}
+            amount={amount}
+            destinationCount={destinationCount}
+            outputCurrency={outputCurrency}
+            onApply={(d) => setDelay([d])}
+          />
+        )}
       </div>
 
       <div className="flex gap-3">
@@ -277,6 +372,12 @@ function AmountStep({
       </div>
     </motion.div>
   );
+}
+
+function RiskBadge({ risk }: { risk: string }) {
+  if (risk === "low") return <ShieldCheck className="w-4 h-4 text-green-500 shrink-0" />;
+  if (risk === "medium") return <ShieldQuestion className="w-4 h-4 text-amber-500 shrink-0" />;
+  return <ShieldAlert className="w-4 h-4 text-red-500 shrink-0" />;
 }
 
 function DestinationsStep({
@@ -309,6 +410,25 @@ function DestinationsStep({
   onSubmit: () => void;
 }) {
   const isCross = currency !== outputCurrency;
+  const validAddresses = addresses.filter((a) => a.trim().length >= 10);
+
+  const riskCheck = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/ai/risk-check", {
+        addresses: validAddresses,
+        currency: outputCurrency,
+      });
+      return await res.json();
+    },
+  });
+
+  const riskMap = new Map<string, { risk: string; reason: string }>();
+  if (riskCheck.data?.addresses) {
+    for (const item of riskCheck.data.addresses) {
+      riskMap.set(item.address, { risk: item.risk, reason: item.reason });
+    }
+  }
+
   return (
     <motion.div key="step3" {...stepTransition}>
       <h2 className="text-2xl font-bold mb-2">Destination addresses</h2>
@@ -317,23 +437,34 @@ function DestinationsStep({
         {isCross && <span className="text-primary"> (cross-currency: {currency.toUpperCase()} → {outputCurrency.toUpperCase()})</span>}
       </p>
 
-      <div className="space-y-3 mb-6">
-        {addresses.map((addr, i) => (
-          <div key={i} className="flex gap-2">
-            <Input
-              placeholder={`${outputCurrency.toUpperCase()} address ${i + 1}`}
-              value={addr}
-              onChange={(e) => onUpdateAddress(i, e.target.value)}
-              className="font-mono text-sm"
-              data-testid={`input-address-${i}`}
-            />
-            {addresses.length > 1 && (
-              <Button size="icon" variant="ghost" onClick={() => onRemoveAddress(i)} data-testid={`button-remove-address-${i}`}>
-                <X className="w-4 h-4" />
-              </Button>
-            )}
-          </div>
-        ))}
+      <div className="space-y-3 mb-4">
+        {addresses.map((addr, i) => {
+          const addrRisk = riskMap.get(addr);
+          return (
+            <div key={i}>
+              <div className="flex gap-2">
+                <Input
+                  placeholder={`${outputCurrency.toUpperCase()} address ${i + 1}`}
+                  value={addr}
+                  onChange={(e) => onUpdateAddress(i, e.target.value)}
+                  className="font-mono text-sm"
+                  data-testid={`input-address-${i}`}
+                />
+                {addrRisk && <RiskBadge risk={addrRisk.risk} />}
+                {addresses.length > 1 && (
+                  <Button size="icon" variant="ghost" onClick={() => onRemoveAddress(i)} data-testid={`button-remove-address-${i}`}>
+                    <X className="w-4 h-4" />
+                  </Button>
+                )}
+              </div>
+              {addrRisk && (
+                <p className={`text-xs mt-1 ml-1 ${addrRisk.risk === "low" ? "text-green-500" : addrRisk.risk === "medium" ? "text-amber-500" : "text-red-500"}`} data-testid={`text-risk-${i}`}>
+                  {addrRisk.reason}
+                </p>
+              )}
+            </div>
+          );
+        })}
 
         {addresses.length < 5 && (
           <Button variant="secondary" size="sm" onClick={onAddAddress} data-testid="button-add-address">
@@ -342,6 +473,49 @@ function DestinationsStep({
           </Button>
         )}
       </div>
+
+      {validAddresses.length > 0 && (
+        <Card className="p-3 border-primary/20 bg-primary/5 mb-6">
+          <div className="flex items-center gap-2 mb-2">
+            <Brain className="w-4 h-4 text-primary" />
+            <span className="text-xs font-semibold text-primary">AI Risk Analysis</span>
+          </div>
+          {!riskCheck.data && !riskCheck.isPending && (
+            <div className="space-y-1">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full text-xs"
+                onClick={() => riskCheck.mutate()}
+                data-testid="button-risk-check"
+              >
+                <ShieldCheck className="w-3 h-3 mr-1" />
+                {riskCheck.isError ? "Retry risk analysis" : "Scan addresses for risks"}
+              </Button>
+              {riskCheck.isError && (
+                <p className="text-xs text-destructive">Risk analysis failed. Please try again.</p>
+              )}
+            </div>
+          )}
+          {riskCheck.isPending && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              Analyzing destination addresses...
+            </div>
+          )}
+          {riskCheck.data && (
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <RiskBadge risk={riskCheck.data.overallRisk} />
+                <span className="text-xs font-medium capitalize" data-testid="text-overall-risk">
+                  Overall: {riskCheck.data.overallRisk} risk
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground" data-testid="text-risk-summary">{riskCheck.data.summary}</p>
+            </div>
+          )}
+        </Card>
+      )}
 
       <Card className="p-4 border-border/50 bg-card/50 mb-6">
         <h4 className="font-medium text-sm mb-3">Order summary</h4>
@@ -505,6 +679,115 @@ function ConfirmationStep({
   );
 }
 
+function StrategyGenerator({
+  onApply,
+}: {
+  onApply: (strategy: {
+    currency: Currency;
+    amount: string;
+    outputCurrency: Currency;
+    delayMinutes: number;
+    destinationCount: number;
+  }) => void;
+}) {
+  const [goal, setGoal] = useState("");
+
+  const generateStrategy = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/ai/mix-strategy", { goal });
+      return await res.json();
+    },
+  });
+
+  return (
+    <Card className="p-4 border-primary/20 bg-primary/5 mb-6">
+      <div className="flex items-center gap-2 mb-3">
+        <Sparkles className="w-4 h-4 text-primary" />
+        <span className="text-sm font-semibold text-primary">AI Mix Strategy</span>
+      </div>
+      <p className="text-xs text-muted-foreground mb-3">
+        Describe what you want to achieve and let AI configure your mix.
+      </p>
+      <Textarea
+        placeholder="e.g. I want to split 0.5 BTC across 3 wallets with maximum privacy"
+        value={goal}
+        onChange={(e) => setGoal(e.target.value)}
+        className="text-sm mb-3 min-h-[60px]"
+        data-testid="input-strategy-goal"
+      />
+      {!generateStrategy.data && (
+        <div className="space-y-1">
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full text-xs"
+            disabled={!goal.trim() || generateStrategy.isPending}
+            onClick={() => generateStrategy.mutate()}
+            data-testid="button-generate-strategy"
+          >
+            {generateStrategy.isPending ? (
+              <span className="flex items-center gap-2">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                Generating strategy...
+              </span>
+            ) : (
+              <>
+                <Brain className="w-3 h-3 mr-1" />
+                {generateStrategy.isError ? "Retry Strategy Generation" : "Generate Strategy"}
+              </>
+            )}
+          </Button>
+          {generateStrategy.isError && (
+            <p className="text-xs text-destructive">Strategy generation failed. Please try again.</p>
+          )}
+        </div>
+      )}
+      {generateStrategy.data && (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground" data-testid="text-strategy-explanation">
+            {generateStrategy.data.explanation}
+          </p>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="bg-background/50 rounded p-2">
+              <span className="text-muted-foreground">Currency: </span>
+              <span className="font-mono font-semibold">{(generateStrategy.data.currency || "btc").toUpperCase()}</span>
+            </div>
+            <div className="bg-background/50 rounded p-2">
+              <span className="text-muted-foreground">Amount: </span>
+              <span className="font-mono font-semibold">{generateStrategy.data.amount}</span>
+            </div>
+            <div className="bg-background/50 rounded p-2">
+              <span className="text-muted-foreground">Output: </span>
+              <span className="font-mono font-semibold">{(generateStrategy.data.outputCurrency || "btc").toUpperCase()}</span>
+            </div>
+            <div className="bg-background/50 rounded p-2">
+              <span className="text-muted-foreground">Delay: </span>
+              <span className="font-mono font-semibold">{formatDelay(generateStrategy.data.delayMinutes)}</span>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full text-xs"
+            onClick={() =>
+              onApply({
+                currency: generateStrategy.data.currency as Currency,
+                amount: generateStrategy.data.amount,
+                outputCurrency: generateStrategy.data.outputCurrency as Currency,
+                delayMinutes: generateStrategy.data.delayMinutes,
+                destinationCount: generateStrategy.data.destinationCount,
+              })
+            }
+            data-testid="button-apply-strategy"
+          >
+            Apply this strategy
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export default function MixPage() {
   const [step, setStep] = useState(1);
   const [currency, setCurrency] = useState<Currency>("btc");
@@ -576,6 +859,29 @@ export default function MixPage() {
   const canProceedStep2 = parsedAmount >= MIN_AMOUNTS[currency] && !insufficientLiquidity;
   const canProceedStep3 = addresses.some((a) => a.trim().length >= 10);
 
+  const applyStrategy = (strategy: {
+    currency: string;
+    amount: string;
+    outputCurrency: string;
+    delayMinutes: number;
+    destinationCount: number;
+  }) => {
+    const validCurrencies: Currency[] = ["btc", "eth"];
+    const safeCurrency = validCurrencies.includes(strategy.currency as Currency) ? (strategy.currency as Currency) : "btc";
+    const safeOutput = validCurrencies.includes(strategy.outputCurrency as Currency) ? (strategy.outputCurrency as Currency) : safeCurrency;
+    const safeAmount = Number(strategy.amount) > 0 ? strategy.amount : "0.01";
+    const safeDelay = Math.max(0, Math.min(1440, Math.round(Number(strategy.delayMinutes) || 60)));
+    const safeCount = Math.max(1, Math.min(5, Math.round(Number(strategy.destinationCount) || 3)));
+
+    setCurrency(safeCurrency);
+    setOutputCurrency(safeOutput);
+    setCrossCurrency(safeCurrency !== safeOutput);
+    setAmount(safeAmount);
+    setDelay([safeDelay]);
+    setAddresses(Array(safeCount).fill(""));
+    setStep(2);
+  };
+
   return (
     <Layout
       logoTestId="link-mix-logo"
@@ -618,15 +924,20 @@ export default function MixPage() {
 
           <AnimatePresence mode="wait">
             {step === 1 && (
-              <CurrencyStep
-                currency={currency}
-                setCurrency={setCurrency}
-                outputCurrency={outputCurrency}
-                setOutputCurrency={setOutputCurrency}
-                crossCurrency={crossCurrency}
-                setCrossCurrency={setCrossCurrency}
-                onNext={() => setStep(2)}
-              />
+              <>
+                <CurrencyStep
+                  currency={currency}
+                  setCurrency={setCurrency}
+                  outputCurrency={outputCurrency}
+                  setOutputCurrency={setOutputCurrency}
+                  crossCurrency={crossCurrency}
+                  setCrossCurrency={setCrossCurrency}
+                  onNext={() => setStep(2)}
+                />
+                <div className="mt-6">
+                  <StrategyGenerator onApply={applyStrategy} />
+                </div>
+              </>
             )}
             {step === 2 && (
               <AmountStep
@@ -643,6 +954,7 @@ export default function MixPage() {
                 outputCurrency={outputCurrency}
                 insufficientLiquidity={insufficientLiquidity}
                 outputPoolLiquidity={outputPoolLiquidity}
+                destinationCount={addresses.filter(a => a.trim()).length || 1}
                 onBack={() => setStep(1)}
                 onNext={() => setStep(3)}
               />

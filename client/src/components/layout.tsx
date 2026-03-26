@@ -14,12 +14,19 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
     <div className="min-h-screen bg-background grid-bg">
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-          <Link href="/">
-            <div className="flex items-center gap-2 cursor-pointer" data-testid={logoTestId}>
-              <CoinShakerLogo className="w-6 h-6 text-primary" />
-              <span className="font-bold text-lg tracking-tight">CoinShaker</span>
-            </div>
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/">
+              <div className="flex items-center gap-2 cursor-pointer" data-testid={logoTestId}>
+                <CoinShakerLogo className="w-6 h-6 text-primary" />
+                <span className="font-bold text-lg tracking-tight">CoinShaker</span>
+              </div>
+            </Link>
+            <Link href="/stake">
+              <span className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer" data-testid="link-nav-stake">
+                Stake
+              </span>
+            </Link>
+          </div>
           <div className="flex items-center gap-2 flex-wrap">
             <ThemeToggle />
             {actions}

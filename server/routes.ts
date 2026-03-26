@@ -1,8 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { createMixRequestSchema } from "@shared/schema";
-import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
+import { createMixRequestSchema, createStakeRequestSchema } from "@shared/schema";
+import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, FEE_SPLIT } from "@shared/constants";
 import { randomBytes } from "crypto";
 
 function generateSessionCode(): string {
@@ -20,6 +20,30 @@ function generateDepositAddress(currency: string): string {
   return addr;
 }
 
+async function distributeFeeToProviders(currency: string, totalProviderFee: number): Promise<void> {
+  const activeStakes = await storage.getActiveStakesByCurrency(currency);
+  if (activeStakes.length === 0) return;
+
+  const totalStaked = activeStakes.reduce((sum, s) => sum + parseFloat(s.amount), 0);
+  if (totalStaked <= 0) return;
+
+  for (const stake of activeStakes) {
+    const share = parseFloat(stake.amount) / totalStaked;
+    const reward = totalProviderFee * share;
+    const newBalance = (parseFloat(stake.rewardBalance) + reward).toFixed(8);
+    await storage.updateStakeRewardBalance(stake.id, newBalance);
+  }
+
+  const pool = await storage.getLiquidityPool(currency);
+  const currentRewards = pool ? parseFloat(pool.totalRewards) : 0;
+  const currentStaked = pool ? pool.totalStaked : "0";
+  await storage.upsertLiquidityPool(
+    currency,
+    currentStaked,
+    (currentRewards + totalProviderFee).toFixed(8)
+  );
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -32,31 +56,45 @@ export async function registerRoutes(
         return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid request" });
       }
 
-      const { currency, amount, destinationAddresses, delayMinutes } = parsed.data;
+      const { currency, amount, destinationAddresses, delayMinutes, outputCurrency } = parsed.data;
       const amountNum = parseFloat(amount);
 
       if (amountNum < MIN_AMOUNTS[currency]) {
         return res.status(400).json({ message: `Minimum amount is ${MIN_AMOUNTS[currency]} ${currency.toUpperCase()}` });
       }
 
-      for (const addr of destinationAddresses) {
-        if (currency === "btc") {
-          if (!/^(bc1|1|3)[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr)) {
-            return res.status(400).json({ message: `Invalid BTC address: ${addr}` });
+      const outCurrency = outputCurrency || currency;
+
+      if (outCurrency !== currency) {
+        for (const addr of destinationAddresses) {
+          if (outCurrency === "btc") {
+            if (!/^(bc1|1|3)[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr)) {
+              return res.status(400).json({ message: `Invalid BTC address: ${addr}` });
+            }
+          } else {
+            if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+              return res.status(400).json({ message: `Invalid ETH address: ${addr}` });
+            }
           }
-        } else {
-          if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
-            return res.status(400).json({ message: `Invalid ETH address: ${addr}` });
+        }
+      } else {
+        for (const addr of destinationAddresses) {
+          if (currency === "btc") {
+            if (!/^(bc1|1|3)[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr)) {
+              return res.status(400).json({ message: `Invalid BTC address: ${addr}` });
+            }
+          } else {
+            if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+              return res.status(400).json({ message: `Invalid ETH address: ${addr}` });
+            }
           }
         }
       }
 
       const serviceFee = (amountNum * FEE_RATE).toFixed(8);
       const networkFee = NETWORK_FEES[currency].toFixed(8);
-
       const sessionCode = generateSessionCode();
       const depositAddress = generateDepositAddress(currency);
-
       const totalReceived = (amountNum - parseFloat(serviceFee) - parseFloat(networkFee)).toFixed(8);
 
       const order = await storage.createMixOrder({
@@ -70,7 +108,11 @@ export async function registerRoutes(
         depositAddress,
         destinationAddresses,
         delayMinutes,
+        outputCurrency: outCurrency,
       });
+
+      const providerFee = parseFloat(serviceFee) * FEE_SPLIT;
+      await distributeFeeToProviders(outCurrency, providerFee);
 
       return res.status(201).json(order);
     } catch (error) {
@@ -89,6 +131,112 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching mix order:", error);
       return res.status(500).json({ message: "Failed to fetch order" });
+    }
+  });
+
+  app.post("/api/stake", async (req, res) => {
+    try {
+      const parsed = createStakeRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid request" });
+      }
+
+      const { currency, amount } = parsed.data;
+      const amountNum = parseFloat(amount);
+
+      if (amountNum < MIN_STAKE_AMOUNTS[currency]) {
+        return res.status(400).json({ message: `Minimum stake is ${MIN_STAKE_AMOUNTS[currency]} ${currency.toUpperCase()}` });
+      }
+
+      const sessionCode = generateSessionCode();
+      const depositAddress = generateDepositAddress(currency);
+
+      const stake = await storage.createStake({
+        sessionCode,
+        currency,
+        amount,
+        status: "active",
+        depositAddress,
+      });
+
+      const pool = await storage.getLiquidityPool(currency);
+      const currentStaked = pool ? parseFloat(pool.totalStaked) : 0;
+      const currentRewards = pool ? pool.totalRewards : "0";
+      await storage.upsertLiquidityPool(
+        currency,
+        (currentStaked + amountNum).toFixed(8),
+        currentRewards
+      );
+
+      return res.status(201).json(stake);
+    } catch (error) {
+      console.error("Error creating stake:", error);
+      return res.status(500).json({ message: "Failed to create stake" });
+    }
+  });
+
+  app.get("/api/stake/:sessionCode", async (req, res) => {
+    try {
+      const stake = await storage.getStakeBySessionCode(req.params.sessionCode);
+      if (!stake) {
+        return res.status(404).json({ message: "Stake not found" });
+      }
+      return res.json(stake);
+    } catch (error) {
+      console.error("Error fetching stake:", error);
+      return res.status(500).json({ message: "Failed to fetch stake" });
+    }
+  });
+
+  app.post("/api/stake/:sessionCode/withdraw", async (req, res) => {
+    try {
+      const stake = await storage.getStakeBySessionCode(req.params.sessionCode);
+      if (!stake) {
+        return res.status(404).json({ message: "Stake not found" });
+      }
+      if (stake.status !== "active") {
+        return res.status(400).json({ message: "Stake has already been withdrawn" });
+      }
+
+      const withdrawn = await storage.withdrawStake(stake.id);
+
+      const pool = await storage.getLiquidityPool(stake.currency);
+      if (pool) {
+        const newTotal = Math.max(0, parseFloat(pool.totalStaked) - parseFloat(stake.amount)).toFixed(8);
+        await storage.upsertLiquidityPool(stake.currency, newTotal, pool.totalRewards);
+      }
+
+      return res.json(withdrawn);
+    } catch (error) {
+      console.error("Error withdrawing stake:", error);
+      return res.status(500).json({ message: "Failed to withdraw stake" });
+    }
+  });
+
+  app.get("/api/pool", async (req, res) => {
+    try {
+      const pools = await storage.getAllLiquidityPools();
+      const btcPool = pools.find(p => p.currency === "btc");
+      const ethPool = pools.find(p => p.currency === "eth");
+
+      const btcProviders = await storage.getActiveStakeCount("btc");
+      const ethProviders = await storage.getActiveStakeCount("eth");
+
+      return res.json({
+        btc: {
+          totalStaked: btcPool?.totalStaked || "0",
+          totalRewards: btcPool?.totalRewards || "0",
+          providers: btcProviders,
+        },
+        eth: {
+          totalStaked: ethPool?.totalStaked || "0",
+          totalRewards: ethPool?.totalRewards || "0",
+          providers: ethProviders,
+        },
+      });
+    } catch (error) {
+      console.error("Error fetching pool stats:", error);
+      return res.status(500).json({ message: "Failed to fetch pool stats" });
     }
   });
 

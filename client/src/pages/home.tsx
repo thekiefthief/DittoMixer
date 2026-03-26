@@ -1,11 +1,18 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route } from "lucide-react";
+import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import { CoinShakerLogo } from "@/components/logo";
+import { FEE_RATE, FEE_SPLIT } from "@shared/constants";
+
+type PoolStats = {
+  btc: { totalStaked: string; totalRewards: string; providers: number };
+  eth: { totalStaked: string; totalRewards: string; providers: number };
+};
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -17,6 +24,11 @@ const fadeUp = {
 };
 
 export default function Home() {
+  const { data: pool } = useQuery<PoolStats>({
+    queryKey: ["/api/pool"],
+    refetchInterval: 30000,
+  });
+
   return (
     <Layout
       logoTestId="link-home-logo"
@@ -71,7 +83,7 @@ export default function Home() {
               className="text-muted-foreground text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
             >
               CoinShaker severs the on-chain link between your source and destination
-              wallets using time-delayed, multi-hop transfers through our liquidity pool.
+              wallets using time-delayed, multi-hop transfers through our community-funded liquidity pool.
             </motion.p>
 
             <motion.div
@@ -87,9 +99,10 @@ export default function Home() {
                   <ChevronRight className="w-4 h-4 ml-1" />
                 </Button>
               </Link>
-              <Link href="/status">
-                <Button size="lg" variant="secondary" className="text-base px-8" data-testid="button-hero-track">
-                  Track Order
+              <Link href="/stake">
+                <Button size="lg" variant="secondary" className="text-base px-8" data-testid="button-hero-stake">
+                  Earn Rewards
+                  <TrendingUp className="w-4 h-4 ml-1" />
                 </Button>
               </Link>
             </motion.div>
@@ -132,7 +145,7 @@ export default function Home() {
                   step: "01",
                   icon: Zap,
                   title: "Configure",
-                  desc: "Choose your currency, enter the amount, and provide up to 5 destination addresses for split delivery.",
+                  desc: "Choose your input currency, set the amount, and provide up to 5 destination addresses. Optionally receive a different currency.",
                 },
                 {
                   step: "02",
@@ -144,7 +157,7 @@ export default function Home() {
                   step: "03",
                   icon: Shield,
                   title: "Receive",
-                  desc: "After the delay period, clean funds are distributed from our liquidity pool to your destination wallets.",
+                  desc: "Clean funds from our community liquidity pool are distributed to your destination wallets after the delay period.",
                 },
               ].map((item, i) => (
                 <motion.div
@@ -169,6 +182,100 @@ export default function Home() {
                   </Card>
                 </motion.div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 sm:py-24 px-4 sm:px-6 border-t border-border/30">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-14">
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3">Provide Liquidity, Earn Rewards</h2>
+              <p className="text-muted-foreground max-w-xl mx-auto">
+                Deposit BTC or ETH into our liquidity pool. Earn {(FEE_RATE * FEE_SPLIT * 100).toFixed(2)}% of every
+                mix transaction, distributed proportionally to your share.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+              {[
+                {
+                  icon: Wallet,
+                  title: "Deposit",
+                  desc: "Add BTC or ETH to the pool and receive a session code to track your stake.",
+                },
+                {
+                  icon: TrendingUp,
+                  title: "Earn Fees",
+                  desc: `${(FEE_RATE * FEE_SPLIT * 100).toFixed(2)}% of each mix fee is split among providers proportional to their pool share.`,
+                },
+                {
+                  icon: ArrowRight,
+                  title: "Withdraw Anytime",
+                  desc: "Pull out your staked amount plus accumulated rewards whenever you want.",
+                },
+              ].map((item, i) => (
+                <motion.div
+                  key={item.title}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, margin: "-50px" }}
+                  variants={fadeUp}
+                  custom={i}
+                >
+                  <Card className="p-6 h-full border-border/50 bg-card/50" data-testid={`card-earn-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
+                    <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center mb-4">
+                      <item.icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <h3 className="text-lg font-semibold mb-2">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+
+            {pool && (
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-50px" }}
+                variants={fadeUp}
+                custom={0}
+              >
+                <Card className="p-6 border-border/50 bg-card/50" data-testid="card-pool-stats">
+                  <h3 className="text-lg font-semibold mb-4 text-center">Live Pool Stats</h3>
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="text-center">
+                      <SiBitcoin className="w-8 h-8 text-amber-500 mx-auto mb-2" />
+                      <p className="text-2xl font-bold font-mono" data-testid="text-home-btc-staked">
+                        {parseFloat(pool.btc.totalStaked).toFixed(4)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">BTC Staked</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {pool.btc.providers} provider{pool.btc.providers !== 1 ? "s" : ""}
+                      </p>
+                    </div>
+                    <div className="text-center">
+                      <SiEthereum className="w-8 h-8 text-blue-400 mx-auto mb-2" />
+                      <p className="text-2xl font-bold font-mono" data-testid="text-home-eth-staked">
+                        {parseFloat(pool.eth.totalStaked).toFixed(4)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">ETH Staked</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {pool.eth.providers} provider{pool.eth.providers !== 1 ? "s" : ""}
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+              </motion.div>
+            )}
+
+            <div className="text-center mt-8">
+              <Link href="/stake">
+                <Button size="lg" className="text-base px-8" data-testid="button-home-stake-cta">
+                  Start Earning
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
             </div>
           </div>
         </section>
@@ -233,7 +340,8 @@ export default function Home() {
             <div className="text-center mb-10">
               <h2 className="text-2xl sm:text-3xl font-bold mb-3">Transparent fees</h2>
               <p className="text-muted-foreground">
-                Simple, flat-rate pricing. No hidden costs.
+                Simple, flat-rate pricing. {(FEE_SPLIT * 100).toFixed(0)}% goes to liquidity providers,{" "}
+                {(FEE_SPLIT * 100).toFixed(0)}% to operations.
               </p>
             </div>
 
@@ -241,7 +349,7 @@ export default function Home() {
               <Card className="p-6 border-border/50 bg-card/50 text-center" data-testid="card-fee-btc">
                 <SiBitcoin className="w-10 h-10 text-amber-500 mx-auto mb-4" />
                 <h3 className="text-xl font-bold mb-1">Bitcoin</h3>
-                <p className="text-3xl font-bold gradient-text mb-2">1.5%</p>
+                <p className="text-3xl font-bold gradient-text mb-2">{(FEE_RATE * 100).toFixed(1)}%</p>
                 <p className="text-sm text-muted-foreground">+ network gas fee</p>
                 <p className="text-xs text-muted-foreground mt-3">Min: 0.001 BTC</p>
               </Card>
@@ -249,7 +357,7 @@ export default function Home() {
               <Card className="p-6 border-border/50 bg-card/50 text-center" data-testid="card-fee-eth">
                 <SiEthereum className="w-10 h-10 text-blue-400 mx-auto mb-4" />
                 <h3 className="text-xl font-bold mb-1">Ethereum</h3>
-                <p className="text-3xl font-bold gradient-text mb-2">1.5%</p>
+                <p className="text-3xl font-bold gradient-text mb-2">{(FEE_RATE * 100).toFixed(1)}%</p>
                 <p className="text-sm text-muted-foreground">+ network gas fee</p>
                 <p className="text-xs text-muted-foreground mt-3">Min: 0.01 ETH</p>
               </Card>

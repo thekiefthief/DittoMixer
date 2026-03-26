@@ -15,7 +15,27 @@ export const mixOrders = pgTable("mix_orders", {
   depositAddress: text("deposit_address").notNull(),
   destinationAddresses: jsonb("destination_addresses").notNull().$type<string[]>(),
   delayMinutes: integer("delay_minutes").notNull().default(30),
+  outputCurrency: text("output_currency"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const stakes = pgTable("stakes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionCode: varchar("session_code", { length: 12 }).notNull().unique(),
+  currency: text("currency").notNull(),
+  amount: numeric("amount", { precision: 18, scale: 8 }).notNull(),
+  rewardBalance: numeric("reward_balance", { precision: 18, scale: 8 }).notNull().default("0"),
+  status: text("status").notNull().default("active"),
+  depositAddress: text("deposit_address").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const liquidityPool = pgTable("liquidity_pool", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  currency: text("currency").notNull().unique(),
+  totalStaked: numeric("total_staked", { precision: 18, scale: 8 }).notNull().default("0"),
+  totalRewards: numeric("total_rewards", { precision: 18, scale: 8 }).notNull().default("0"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const insertMixOrderSchema = createInsertSchema(mixOrders, {
@@ -30,8 +50,26 @@ export const createMixRequestSchema = z.object({
   amount: z.string().refine((v) => parseFloat(v) > 0, "Amount must be positive"),
   destinationAddresses: z.array(z.string().min(10)).min(1).max(5),
   delayMinutes: z.number().min(0).max(1440).default(30),
+  outputCurrency: z.enum(["btc", "eth"]).optional(),
+});
+
+export const insertStakeSchema = createInsertSchema(stakes).omit({
+  id: true,
+  createdAt: true,
+  rewardBalance: true,
+});
+
+export const createStakeRequestSchema = z.object({
+  currency: z.enum(["btc", "eth"]),
+  amount: z.string().refine((v) => parseFloat(v) > 0, "Amount must be positive"),
 });
 
 export type InsertMixOrder = z.infer<typeof insertMixOrderSchema>;
 export type MixOrder = typeof mixOrders.$inferSelect;
 export type CreateMixRequest = z.infer<typeof createMixRequestSchema>;
+
+export type InsertStake = z.infer<typeof insertStakeSchema>;
+export type Stake = typeof stakes.$inferSelect;
+export type CreateStakeRequest = z.infer<typeof createStakeRequestSchema>;
+
+export type LiquidityPool = typeof liquidityPool.$inferSelect;

@@ -8,7 +8,7 @@ import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
@@ -28,10 +28,18 @@ const stepTransition = {
 function CurrencyStep({
   currency,
   setCurrency,
+  outputCurrency,
+  setOutputCurrency,
+  crossCurrency,
+  setCrossCurrency,
   onNext,
 }: {
   currency: Currency;
   setCurrency: (c: Currency) => void;
+  outputCurrency: Currency;
+  setOutputCurrency: (c: Currency) => void;
+  crossCurrency: boolean;
+  setCrossCurrency: (v: boolean) => void;
   onNext: () => void;
 }) {
   return (
@@ -39,9 +47,16 @@ function CurrencyStep({
       <h2 className="text-2xl font-bold mb-2">Select currency</h2>
       <p className="text-muted-foreground mb-6">Which cryptocurrency would you like to mix?</p>
 
-      <div className="grid grid-cols-2 gap-4 mb-8">
+      <div className="grid grid-cols-2 gap-4 mb-6">
         <button
-          onClick={() => setCurrency("btc")}
+          onClick={() => {
+            setCurrency("btc");
+            if (crossCurrency) {
+              setOutputCurrency("eth");
+            } else {
+              setOutputCurrency("btc");
+            }
+          }}
           className={`p-6 rounded-md border-2 transition-all text-left ${
             currency === "btc" ? "border-primary bg-primary/5" : "border-border/50 bg-card/30"
           }`}
@@ -52,7 +67,14 @@ function CurrencyStep({
           <p className="text-sm text-muted-foreground">BTC</p>
         </button>
         <button
-          onClick={() => setCurrency("eth")}
+          onClick={() => {
+            setCurrency("eth");
+            if (crossCurrency) {
+              setOutputCurrency("btc");
+            } else {
+              setOutputCurrency("eth");
+            }
+          }}
           className={`p-6 rounded-md border-2 transition-all text-left ${
             currency === "eth" ? "border-primary bg-primary/5" : "border-border/50 bg-card/30"
           }`}
@@ -63,6 +85,61 @@ function CurrencyStep({
           <p className="text-sm text-muted-foreground">ETH</p>
         </button>
       </div>
+
+      <Card className="p-4 border-border/50 bg-card/50 mb-6">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ArrowLeftRight className="w-4 h-4 text-primary" />
+            <span className="text-sm font-medium">Cross-currency mixing</span>
+          </div>
+          <button
+            onClick={() => {
+              const next = !crossCurrency;
+              setCrossCurrency(next);
+              if (next) {
+                setOutputCurrency(currency === "btc" ? "eth" : "btc");
+              } else {
+                setOutputCurrency(currency);
+              }
+            }}
+            className={`relative w-11 h-6 rounded-full transition-colors ${
+              crossCurrency ? "bg-primary" : "bg-muted"
+            }`}
+            data-testid="toggle-cross-currency"
+          >
+            <span
+              className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
+                crossCurrency ? "translate-x-5" : ""
+              }`}
+            />
+          </button>
+        </div>
+        <p className="text-xs text-muted-foreground mt-2">
+          {crossCurrency
+            ? `Deposit ${currency.toUpperCase()}, receive ${outputCurrency.toUpperCase()} at your destination addresses.`
+            : "Receive the same currency you deposit. Enable to receive a different currency."}
+        </p>
+        {crossCurrency && (
+          <div className="mt-3 flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">Receive as:</span>
+            <div className="flex gap-2">
+              {(["btc", "eth"] as Currency[]).filter(c => c !== currency).map(c => (
+                <button
+                  key={c}
+                  onClick={() => setOutputCurrency(c)}
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-all ${
+                    outputCurrency === c ? "bg-primary/10 border border-primary text-primary" : "bg-muted text-muted-foreground"
+                  }`}
+                  data-testid={`button-output-${c}`}
+                >
+                  {c === "btc" ? <SiBitcoin className="w-3.5 h-3.5 text-amber-500" /> : <SiEthereum className="w-3.5 h-3.5 text-blue-400" />}
+                  {c.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </Card>
 
       <Button className="w-full" disabled={!currency} onClick={onNext} data-testid="button-step1-next">
         Continue
@@ -83,6 +160,7 @@ function AmountStep({
   networkFee,
   amountReceived,
   canProceed,
+  outputCurrency,
   onBack,
   onNext,
 }: {
@@ -96,14 +174,17 @@ function AmountStep({
   networkFee: number;
   amountReceived: number;
   canProceed: boolean;
+  outputCurrency: Currency;
   onBack: () => void;
   onNext: () => void;
 }) {
+  const isCross = currency !== outputCurrency;
   return (
     <motion.div key="step2" {...stepTransition}>
       <h2 className="text-2xl font-bold mb-2">Enter amount</h2>
       <p className="text-muted-foreground mb-6">
         Minimum: {MIN_AMOUNTS[currency]} {currency.toUpperCase()}
+        {isCross && <span className="text-primary"> (receiving {outputCurrency.toUpperCase()})</span>}
       </p>
 
       <div className="space-y-6 mb-8">
@@ -131,7 +212,7 @@ function AmountStep({
               <span className="font-mono">{parsedAmount.toFixed(8)} {currency.toUpperCase()}</span>
             </div>
             <div className="flex items-center justify-between gap-2 text-sm">
-              <span className="text-muted-foreground">Service fee (1.5%)</span>
+              <span className="text-muted-foreground">Service fee ({(FEE_RATE * 100).toFixed(1)}%)</span>
               <span className="font-mono text-muted-foreground">-{serviceFee.toFixed(8)}</span>
             </div>
             <div className="flex items-center justify-between gap-2 text-sm">
@@ -140,7 +221,9 @@ function AmountStep({
             </div>
             <div className="border-t border-border pt-3 flex items-center justify-between gap-2">
               <span className="font-medium">You receive</span>
-              <span className="font-mono font-bold text-primary">{amountReceived.toFixed(8)} {currency.toUpperCase()}</span>
+              <span className="font-mono font-bold text-primary">
+                {amountReceived.toFixed(8)} {isCross ? `${outputCurrency.toUpperCase()} equiv.` : currency.toUpperCase()}
+              </span>
             </div>
           </Card>
         )}
@@ -179,6 +262,7 @@ function AmountStep({
 
 function DestinationsStep({
   currency,
+  outputCurrency,
   addresses,
   parsedAmount,
   delay,
@@ -192,6 +276,7 @@ function DestinationsStep({
   onSubmit,
 }: {
   currency: Currency;
+  outputCurrency: Currency;
   addresses: string[];
   parsedAmount: number;
   delay: number[];
@@ -204,18 +289,20 @@ function DestinationsStep({
   onBack: () => void;
   onSubmit: () => void;
 }) {
+  const isCross = currency !== outputCurrency;
   return (
     <motion.div key="step3" {...stepTransition}>
       <h2 className="text-2xl font-bold mb-2">Destination addresses</h2>
       <p className="text-muted-foreground mb-6">
-        Add up to 5 addresses. Funds will be split equally across all addresses.
+        Add up to 5 {outputCurrency.toUpperCase()} addresses. Funds will be split equally.
+        {isCross && <span className="text-primary"> (cross-currency: {currency.toUpperCase()} → {outputCurrency.toUpperCase()})</span>}
       </p>
 
       <div className="space-y-3 mb-6">
         {addresses.map((addr, i) => (
           <div key={i} className="flex gap-2">
             <Input
-              placeholder={`${currency.toUpperCase()} address ${i + 1}`}
+              placeholder={`${outputCurrency.toUpperCase()} address ${i + 1}`}
               value={addr}
               onChange={(e) => onUpdateAddress(i, e.target.value)}
               className="font-mono text-sm"
@@ -241,9 +328,15 @@ function DestinationsStep({
         <h4 className="font-medium text-sm mb-3">Order summary</h4>
         <div className="space-y-2 text-sm">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Currency</span>
+            <span className="text-muted-foreground">Deposit Currency</span>
             <span className="font-mono">{currency.toUpperCase()}</span>
           </div>
+          {isCross && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Receive Currency</span>
+              <span className="font-mono text-primary">{outputCurrency.toUpperCase()}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Amount</span>
             <span className="font-mono">{parsedAmount.toFixed(8)}</span>
@@ -258,7 +351,9 @@ function DestinationsStep({
           </div>
           <div className="border-t border-border pt-2 flex items-center justify-between gap-2">
             <span className="font-medium">You receive</span>
-            <span className="font-mono font-bold text-primary">{amountReceived.toFixed(8)} {currency.toUpperCase()}</span>
+            <span className="font-mono font-bold text-primary">
+              {amountReceived.toFixed(8)} {isCross ? `${outputCurrency.toUpperCase()} equiv.` : currency.toUpperCase()}
+            </span>
           </div>
         </div>
       </Card>
@@ -295,14 +390,17 @@ function DestinationsStep({
 function ConfirmationStep({
   order,
   currency,
+  outputCurrency,
   copied,
   onCopy,
 }: {
   order: MixOrder;
   currency: Currency;
+  outputCurrency: Currency;
   copied: boolean;
   onCopy: (text: string) => void;
 }) {
+  const isCross = currency !== outputCurrency;
   return (
     <motion.div
       key="step4"
@@ -317,6 +415,7 @@ function ConfirmationStep({
         <h2 className="text-2xl font-bold mb-2">Mix order created</h2>
         <p className="text-muted-foreground">
           Send your {currency.toUpperCase()} to the deposit address below
+          {isCross && <span className="text-primary"> — you will receive {outputCurrency.toUpperCase()}</span>}
         </p>
       </div>
 
@@ -353,6 +452,12 @@ function ConfirmationStep({
             <span className="text-muted-foreground">Expected amount</span>
             <span className="font-mono">{order.amount} {currency.toUpperCase()}</span>
           </div>
+          {isCross && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Output currency</span>
+              <span className="font-mono text-primary">{outputCurrency.toUpperCase()}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Status</span>
             <span className="font-mono text-amber-500">Awaiting deposit</span>
@@ -384,6 +489,8 @@ function ConfirmationStep({
 export default function MixPage() {
   const [step, setStep] = useState(1);
   const [currency, setCurrency] = useState<Currency>("btc");
+  const [outputCurrency, setOutputCurrency] = useState<Currency>("btc");
+  const [crossCurrency, setCrossCurrency] = useState(false);
   const [amount, setAmount] = useState("");
   const [addresses, setAddresses] = useState<string[]>([""]);
   const [delay, setDelay] = useState([30]);
@@ -404,6 +511,7 @@ export default function MixPage() {
         amount,
         destinationAddresses: validAddresses,
         delayMinutes: delay[0],
+        outputCurrency: crossCurrency ? outputCurrency : undefined,
       });
       return (await res.json()) as MixOrder;
     },
@@ -482,7 +590,15 @@ export default function MixPage() {
 
           <AnimatePresence mode="wait">
             {step === 1 && (
-              <CurrencyStep currency={currency} setCurrency={setCurrency} onNext={() => setStep(2)} />
+              <CurrencyStep
+                currency={currency}
+                setCurrency={setCurrency}
+                outputCurrency={outputCurrency}
+                setOutputCurrency={setOutputCurrency}
+                crossCurrency={crossCurrency}
+                setCrossCurrency={setCrossCurrency}
+                onNext={() => setStep(2)}
+              />
             )}
             {step === 2 && (
               <AmountStep
@@ -496,6 +612,7 @@ export default function MixPage() {
                 networkFee={networkFee}
                 amountReceived={amountReceived}
                 canProceed={canProceedStep2}
+                outputCurrency={outputCurrency}
                 onBack={() => setStep(1)}
                 onNext={() => setStep(3)}
               />
@@ -503,6 +620,7 @@ export default function MixPage() {
             {step === 3 && (
               <DestinationsStep
                 currency={currency}
+                outputCurrency={outputCurrency}
                 addresses={addresses}
                 parsedAmount={parsedAmount}
                 delay={delay}
@@ -517,7 +635,13 @@ export default function MixPage() {
               />
             )}
             {step === 4 && order && (
-              <ConfirmationStep order={order} currency={currency} copied={copied} onCopy={handleCopy} />
+              <ConfirmationStep
+                order={order}
+                currency={currency}
+                outputCurrency={outputCurrency}
+                copied={copied}
+                onCopy={handleCopy}
+              />
             )}
           </AnimatePresence>
         </div>

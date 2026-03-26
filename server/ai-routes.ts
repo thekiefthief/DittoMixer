@@ -154,11 +154,11 @@ What delay do you recommend?`;
       const validRisks = ["low", "medium", "high"];
       const rawAddresses = Array.isArray(raw.addresses) ? raw.addresses : [];
       const result = {
-        overallRisk: validRisks.includes(String(raw.overallRisk)) ? String(raw.overallRisk) : "unknown",
+        overallRisk: validRisks.includes(String(raw.overallRisk)) ? String(raw.overallRisk) : "medium",
         summary: String(raw.summary || "Analysis complete."),
         addresses: rawAddresses.map((a: Record<string, unknown>) => ({
           address: String(a?.address || ""),
-          risk: validRisks.includes(String(a?.risk)) ? String(a.risk) : "unknown",
+          risk: validRisks.includes(String(a?.risk)) ? String(a.risk) : "medium",
           reason: String(a?.reason || "No details available."),
         })),
       };
@@ -227,7 +227,9 @@ Service fee rate: ${(FEE_RATE * 100).toFixed(1)}% (50% goes to providers)`;
       const validCurrencies = ["btc", "eth"];
       const currency = validCurrencies.includes(String(raw.currency)) ? String(raw.currency) : "btc";
       const outputCurrency = validCurrencies.includes(String(raw.outputCurrency)) ? String(raw.outputCurrency) : currency;
-      const amount = String(Number(raw.amount) > 0 ? raw.amount : "0.01");
+      const minAmount = MIN_AMOUNTS[currency as keyof typeof MIN_AMOUNTS];
+      const parsedAmount = Number(raw.amount);
+      const amount = String(parsedAmount >= minAmount ? raw.amount : minAmount);
       const destinationCount = Math.max(1, Math.min(5, Math.round(Number(raw.destinationCount) || 3)));
       const delayMinutes = Math.max(0, Math.min(1440, Math.round(Number(raw.delayMinutes) || 60)));
 

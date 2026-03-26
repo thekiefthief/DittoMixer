@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet } from "lucide-react";
+import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -105,6 +105,12 @@ export default function Home() {
                   <TrendingUp className="w-4 h-4 ml-1" />
                 </Button>
               </Link>
+              <a href="/coinshaker-whitepaper.pdf" download="coinshaker-whitepaper.pdf">
+                <Button size="lg" variant="ghost" className="text-base px-8" data-testid="button-hero-whitepaper">
+                  Read the Whitepaper
+                  <FileText className="w-4 h-4 ml-1" />
+                </Button>
+              </a>
             </motion.div>
 
             <motion.div

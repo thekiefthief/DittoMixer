@@ -26,6 +26,9 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                 Stake
               </span>
             </Link>
+            <a href="/coinshaker-whitepaper.pdf" download="coinshaker-whitepaper.pdf" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer" data-testid="link-nav-whitepaper">
+              Whitepaper
+            </a>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <ThemeToggle />

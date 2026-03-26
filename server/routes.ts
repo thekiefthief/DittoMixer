@@ -133,21 +133,22 @@ export async function registerRoutes(
         OWNER_WALLET[outCurrency] || OWNER_WALLET.btc
       );
 
-      const outPool = await storage.getLiquidityPool(outCurrency);
-      if (outPool) {
-        const newOutStaked = Math.max(0, parseFloat(outPool.totalStaked) - amountNum).toFixed(8);
-        await storage.upsertLiquidityPool(outCurrency, newOutStaked, outPool.totalRewards);
-      }
+      if (outCurrency !== currency) {
+        const outPool = await storage.getLiquidityPool(outCurrency);
+        if (outPool) {
+          const newOutStaked = Math.max(0, parseFloat(outPool.totalStaked) - amountNum).toFixed(8);
+          await storage.upsertLiquidityPool(outCurrency, newOutStaked, outPool.totalRewards);
+        }
 
-      const inPool = await storage.getLiquidityPool(currency);
-      const inStaked = inPool ? parseFloat(inPool.totalStaked) : 0;
-      const inRewards = inPool ? inPool.totalRewards : "0";
-      const netDeposit = amountNum - totalFee;
-      await storage.upsertLiquidityPool(
-        currency,
-        (inStaked + netDeposit).toFixed(8),
-        inRewards
-      );
+        const inPool = await storage.getLiquidityPool(currency);
+        const inStaked = inPool ? parseFloat(inPool.totalStaked) : 0;
+        const inRewards = inPool ? inPool.totalRewards : "0";
+        await storage.upsertLiquidityPool(
+          currency,
+          (inStaked + amountNum).toFixed(8),
+          inRewards
+        );
+      }
 
       return res.status(201).json(order);
     } catch (error) {

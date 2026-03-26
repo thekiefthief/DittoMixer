@@ -66,9 +66,10 @@ export async function registerRoutes(
       const outCurrency = outputCurrency || currency;
 
       if (outCurrency !== currency) {
+        const estimatedPayout = amountNum - (amountNum * FEE_RATE) - NETWORK_FEES[currency];
         const outPool = await storage.getLiquidityPool(outCurrency);
         const availableLiquidity = outPool ? parseFloat(outPool.totalStaked) : 0;
-        if (availableLiquidity < amountNum) {
+        if (availableLiquidity < estimatedPayout) {
           return res.status(400).json({
             message: `Insufficient ${outCurrency.toUpperCase()} liquidity in pool. Available: ${availableLiquidity.toFixed(8)} ${outCurrency.toUpperCase()}`,
           });
@@ -106,6 +107,7 @@ export async function registerRoutes(
       const sessionCode = generateSessionCode();
       const depositAddress = generateDepositAddress(currency);
       const totalReceived = (amountNum - parseFloat(serviceFee) - parseFloat(networkFee)).toFixed(8);
+      const payoutAmount = parseFloat(totalReceived);
 
       const order = await storage.createMixOrder({
         sessionCode,
@@ -136,7 +138,7 @@ export async function registerRoutes(
       if (outCurrency !== currency) {
         const outPool = await storage.getLiquidityPool(outCurrency);
         if (outPool) {
-          const newOutStaked = Math.max(0, parseFloat(outPool.totalStaked) - amountNum).toFixed(8);
+          const newOutStaked = Math.max(0, parseFloat(outPool.totalStaked) - payoutAmount).toFixed(8);
           await storage.upsertLiquidityPool(outCurrency, newOutStaked, outPool.totalRewards);
         }
 

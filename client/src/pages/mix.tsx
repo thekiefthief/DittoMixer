@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,13 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight, Brain, Loader2, Sparkles, ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
+import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight, Brain, Loader2, Sparkles, ShieldAlert, ShieldCheck, ShieldQuestion, Wallet } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import type { MixOrder } from "@shared/schema";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
+import { useWallet } from "@/hooks/use-wallet";
 
 type PoolStats = {
   btc: { totalStaked: string; totalRewards: string; providers: number };
@@ -389,6 +390,7 @@ function DestinationsStep({
   amountReceived,
   canProceed,
   isPending,
+  walletAddress,
   onAddAddress,
   onRemoveAddress,
   onUpdateAddress,
@@ -403,6 +405,7 @@ function DestinationsStep({
   amountReceived: number;
   canProceed: boolean;
   isPending: boolean;
+  walletAddress: string | null;
   onAddAddress: () => void;
   onRemoveAddress: (i: number) => void;
   onUpdateAddress: (i: number, v: string) => void;
@@ -436,6 +439,29 @@ function DestinationsStep({
         Add up to 5 {outputCurrency.toUpperCase()} addresses. Funds will be split equally.
         {isCross && <span className="text-primary"> (cross-currency: {currency.toUpperCase()} → {outputCurrency.toUpperCase()})</span>}
       </p>
+
+      {walletAddress && outputCurrency === "eth" && (
+        <Card className="p-3 border-primary/20 bg-primary/5 mb-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Wallet className="w-4 h-4 text-primary shrink-0" />
+              <span className="text-xs text-muted-foreground truncate">
+                Connected: <span className="font-mono">{walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}</span>
+              </span>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs shrink-0"
+              onClick={() => onUpdateAddress(0, walletAddress)}
+              data-testid="button-use-wallet-address"
+            >
+              <Wallet className="w-3 h-3 mr-1" />
+              Use Wallet
+            </Button>
+          </div>
+        </Card>
+      )}
 
       <div className="space-y-3 mb-4">
         {addresses.map((addr, i) => {
@@ -799,6 +825,30 @@ export default function MixPage() {
   const [order, setOrder] = useState<MixOrder | null>(null);
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const { address: walletAddress } = useWallet();
+  const walletAutoFilled = useRef(false);
+
+  useEffect(() => {
+    if (
+      step === 3 &&
+      walletAddress &&
+      outputCurrency === "eth" &&
+      !walletAutoFilled.current &&
+      addresses.length > 0 &&
+      addresses[0].trim() === ""
+    ) {
+      const updated = [...addresses];
+      updated[0] = walletAddress;
+      setAddresses(updated);
+      walletAutoFilled.current = true;
+    }
+  }, [step, walletAddress, outputCurrency]);
+
+  useEffect(() => {
+    if (step !== 3) {
+      walletAutoFilled.current = false;
+    }
+  }, [step]);
 
   const { data: pool } = useQuery<PoolStats>({
     queryKey: ["/api/pool"],
@@ -969,6 +1019,7 @@ export default function MixPage() {
                 amountReceived={amountReceived}
                 canProceed={canProceedStep3}
                 isPending={createMix.isPending}
+                walletAddress={walletAddress}
                 onAddAddress={addAddress}
                 onRemoveAddress={removeAddress}
                 onUpdateAddress={updateAddress}

@@ -17,6 +17,7 @@ import { copyToClipboard } from "@/lib/utils";
 import { motion } from "framer-motion";
 import type { Stake } from "@shared/schema";
 import { MIN_STAKE_AMOUNTS, FEE_RATE, FEE_SPLIT } from "@shared/constants";
+import { useWallet } from "@/hooks/use-wallet";
 
 type Currency = "btc" | "eth";
 type PoolStats = {
@@ -152,6 +153,7 @@ export default function StakePage() {
   const [lookupCode, setLookupCode] = useState("");
   const [searchCode, setSearchCode] = useState("");
   const { toast } = useToast();
+  const { address: walletAddress, isConnected: walletConnected } = useWallet();
 
   const { data: pool } = useQuery<PoolStats>({
     queryKey: ["/api/pool"],
@@ -165,7 +167,11 @@ export default function StakePage() {
 
   const createStake = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/stake", { currency, amount });
+      const payload: Record<string, string | undefined> = { currency, amount };
+      if (walletAddress && currency === "eth") {
+        payload.stakerAddress = walletAddress;
+      }
+      const res = await apiRequest("POST", "/api/stake", payload);
       return (await res.json()) as Stake;
     },
     onSuccess: (data) => {
@@ -288,6 +294,20 @@ export default function StakePage() {
                   </button>
                 </div>
 
+                {walletConnected && currency === "eth" && walletAddress && (
+                  <Card className="p-3 border-primary/20 bg-primary/5 mb-6">
+                    <div className="flex items-center gap-2">
+                      <Wallet className="w-4 h-4 text-primary shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs text-muted-foreground">Staking as connected wallet</p>
+                        <p className="font-mono text-xs truncate" data-testid="text-stake-wallet-address">
+                          {walletAddress}
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                )}
+
                 <div className="mb-6">
                   <Label htmlFor="stake-amount" className="text-sm font-medium mb-2 block">
                     Amount ({currency.toUpperCase()})
@@ -388,6 +408,14 @@ export default function StakePage() {
                     <span className="text-muted-foreground">Amount</span>
                     <span className="font-mono">{stakeResult.amount} {stakeResult.currency.toUpperCase()}</span>
                   </div>
+                  {stakeResult.stakerAddress && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Staker Wallet</span>
+                      <code className="font-mono text-xs truncate max-w-[200px]" data-testid="text-stake-result-staker-address">
+                        {stakeResult.stakerAddress}
+                      </code>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">Status</span>
                     <span className="font-mono text-primary">Active</span>
@@ -482,6 +510,14 @@ export default function StakePage() {
                         <span className="text-muted-foreground">Session Code</span>
                         <code className="font-mono text-primary" data-testid="text-found-stake-session">{foundStake.sessionCode}</code>
                       </div>
+                      {foundStake.stakerAddress && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-muted-foreground">Staker Wallet</span>
+                          <code className="font-mono text-xs truncate max-w-[200px]" data-testid="text-found-staker-address">
+                            {foundStake.stakerAddress}
+                          </code>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-muted-foreground">Staked Amount</span>
                         <span className="font-mono" data-testid="text-staked-amount">

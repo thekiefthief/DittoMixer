@@ -167,7 +167,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid request" });
       }
 
-      const { currency, amount } = parsed.data;
+      const { currency, amount, stakerAddress } = parsed.data;
       const amountNum = parseFloat(amount);
 
       if (amountNum < MIN_STAKE_AMOUNTS[currency]) {
@@ -183,6 +183,7 @@ export async function registerRoutes(
         amount,
         status: "active",
         depositAddress,
+        stakerAddress: stakerAddress || null,
       });
 
       const pool = await storage.getLiquidityPool(currency);

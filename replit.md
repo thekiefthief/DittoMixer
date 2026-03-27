@@ -40,6 +40,16 @@ CoinShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-fi
 - `GET /api/ai/pool-insights` — Get AI pool health analysis and staking recommendations
 - `POST /api/ai/mix-strategy` — Generate mix configuration from a plain-language goal
 
+## Wallet Connection (Web3Modal / WalletConnect)
+- **Provider**: Web3Modal (`@web3modal/ethers`) with ethers.js — supports MetaMask, WalletConnect QR, Coinbase Wallet, and other EIP-6963 injected wallets
+- **Config**: `client/src/lib/web3modal.ts` - Web3Modal initialization with chain configs (Ethereum, Sepolia, Polygon, Arbitrum), project metadata, theme settings
+- **Context**: `client/src/hooks/use-wallet.tsx` - WalletProvider wrapping the app using Web3Modal React hooks (useWeb3ModalAccount, useWeb3Modal, useDisconnect)
+- **UI**: `client/src/components/wallet-button.tsx` - Header button showing "Connect Wallet" (opens Web3Modal picker) or truncated address with dropdown menu (copy address, network info, disconnect)
+- **Mix Page Integration**: When wallet is connected and output currency is ETH, the connected address auto-populates the first destination field on step 3. A "Use Wallet" button also allows manual re-fill. Manual entry always remains as fallback.
+- **Stake Page Integration**: When wallet is connected and currency is ETH, shows the connected wallet address as the staker identity
+- **Env Var**: `VITE_WALLETCONNECT_PROJECT_ID` - WalletConnect project ID (get free from cloud.walletconnect.com)
+- **Graceful Fallback**: All address fields remain manually editable when no wallet is connected
+
 ## Key Files
 - `shared/schema.ts` - Data models (mixOrders, stakes, liquidityPool tables), Zod validation schemas
 - `shared/constants.ts` - Shared constants (FEE_RATE, FEE_SPLIT, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, OWNER_WALLET)
@@ -50,13 +60,16 @@ CoinShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-fi
 - `server/db.ts` - PostgreSQL connection pool
 - `server/seed.ts` - Seed data for demo orders, stakes, and liquidity pool
 - `server/index.ts` - Express server setup, includes 72-hour order purge interval
-- `client/src/components/layout.tsx` - Shared Layout component (navbar with Stake link, theme toggle)
+- `client/src/lib/web3modal.ts` - Web3Modal initialization (chains, metadata, ethersConfig, project ID)
+- `client/src/hooks/use-wallet.tsx` - Wallet connection context/provider using Web3Modal React hooks
+- `client/src/components/wallet-button.tsx` - Connect Wallet button with dropdown for connected state
+- `client/src/components/layout.tsx` - Shared Layout component (navbar with Stake link, wallet button, theme toggle)
 - `client/src/components/chat-widget.tsx` - Floating AI Privacy Advisor chat widget
 - `client/src/components/logo.tsx` - CoinShaker martini shaker SVG logo component
 - `client/src/lib/utils.ts` - Shared utilities (formatDelay, copyToClipboard, cn)
 - `client/src/pages/home.tsx` - Landing page with pool stats and staking CTA section
-- `client/src/pages/mix.tsx` - 4-step mix creation wizard with AI strategy generator, delay optimizer, and risk scoring
-- `client/src/pages/stake.tsx` - Staking page: deposit form, session-code lookup, pool stats, withdraw, AI pool insights
+- `client/src/pages/mix.tsx` - 4-step mix creation wizard with AI strategy generator, delay optimizer, risk scoring, and wallet address auto-fill
+- `client/src/pages/stake.tsx` - Staking page: deposit form, session-code lookup, pool stats, withdraw, AI pool insights, connected wallet display
 - `client/src/pages/status.tsx` - Order tracking by session code
 
 ## Theme

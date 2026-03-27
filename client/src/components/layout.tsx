@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { CoinShakerLogo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { WalletButton } from "@/components/wallet-button";
 import type { ReactNode } from "react";
 
 interface LayoutProps {
@@ -31,6 +32,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             </a>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            <WalletButton />
             <ThemeToggle />
             {actions}
           </div>

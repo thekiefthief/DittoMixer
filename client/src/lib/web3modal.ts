@@ -1,0 +1,68 @@
+import { createWeb3Modal, defaultConfig } from "@web3modal/ethers/react";
+
+const projectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID;
+
+if (!projectId) {
+  console.warn(
+    "[CoinShaker] VITE_WALLETCONNECT_PROJECT_ID is not set. " +
+    "WalletConnect features may not work. Get a free project ID at https://cloud.walletconnect.com"
+  );
+}
+
+const mainnet = {
+  chainId: 1,
+  name: "Ethereum",
+  currency: "ETH",
+  explorerUrl: "https://etherscan.io",
+  rpcUrl: "https://cloudflare-eth.com",
+};
+
+const sepolia = {
+  chainId: 11155111,
+  name: "Sepolia",
+  currency: "ETH",
+  explorerUrl: "https://sepolia.etherscan.io",
+  rpcUrl: "https://rpc.sepolia.org",
+};
+
+const polygon = {
+  chainId: 137,
+  name: "Polygon",
+  currency: "MATIC",
+  explorerUrl: "https://polygonscan.com",
+  rpcUrl: "https://polygon-rpc.com",
+};
+
+const arbitrum = {
+  chainId: 42161,
+  name: "Arbitrum",
+  currency: "ETH",
+  explorerUrl: "https://arbiscan.io",
+  rpcUrl: "https://arb1.arbitrum.io/rpc",
+};
+
+const metadata = {
+  name: "CoinShaker",
+  description: "Privacy-first crypto tumbler",
+  url: typeof window !== "undefined" ? window.location.origin : "https://coinshaker.app",
+  icons: [],
+};
+
+const ethersConfig = defaultConfig({
+  metadata,
+  enableEIP6963: true,
+  enableInjected: true,
+  enableCoinbase: true,
+});
+
+createWeb3Modal({
+  ethersConfig,
+  chains: [mainnet, sepolia, polygon, arbitrum],
+  projectId: projectId || "PLACEHOLDER",
+  enableAnalytics: false,
+  themeMode: "dark",
+  themeVariables: {
+    "--w3m-accent": "#10b981",
+  },
+  featuredWalletIds: [],
+});

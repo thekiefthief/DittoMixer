@@ -27,6 +27,7 @@ export const stakes = pgTable("stakes", {
   rewardBalance: numeric("reward_balance", { precision: 18, scale: 8 }).notNull().default("0"),
   status: text("status").notNull().default("active"),
   depositAddress: text("deposit_address").notNull(),
+  stakerAddress: text("staker_address"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -71,6 +72,7 @@ export const insertStakeSchema = createInsertSchema(stakes).omit({
 export const createStakeRequestSchema = z.object({
   currency: z.enum(["btc", "eth"]),
   amount: z.string().refine((v) => parseFloat(v) > 0, "Amount must be positive"),
+  stakerAddress: z.string().optional(),
 });
 
 export type InsertMixOrder = z.infer<typeof insertMixOrderSchema>;

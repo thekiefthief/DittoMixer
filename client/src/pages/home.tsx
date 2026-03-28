@@ -99,9 +99,9 @@ export default function Home() {
                 custom={1}
                 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6"
               >
-                The non-custodial
+                Privacy-first
                 <br />
-                <span className="gradient-text">Bitcoin tumbler.</span>
+                <span className="gradient-text">crypto blender.</span>
               </motion.h1>
 
               <motion.p

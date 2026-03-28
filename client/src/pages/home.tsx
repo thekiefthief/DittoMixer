@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle } from "lucide-react";
+import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle, Coins } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -71,7 +71,7 @@ export default function Home() {
     >
       <main className="pt-14">
         <article>
-          <section aria-label="Hero — non-custodial Bitcoin tumbler" className="relative py-20 sm:py-32 px-4 sm:px-6">
+          <section aria-label="Hero — non-custodial cryptocurrency tumbler for Bitcoin, Ethereum & altcoins" className="relative py-20 sm:py-32 px-4 sm:px-6">
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
               <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
               <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/3 rounded-full blur-3xl" />
@@ -99,9 +99,9 @@ export default function Home() {
                 custom={1}
                 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6"
               >
-                Privacy-first
+                Untraceable crypto mixing
                 <br />
-                <span className="gradient-text">crypto blender.</span>
+                <span className="gradient-text">for Bitcoin, Ethereum & beyond.</span>
               </motion.h1>
 
               <motion.p
@@ -111,9 +111,10 @@ export default function Home() {
                 custom={2}
                 className="text-muted-foreground text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
               >
-                BulldogBlender is a crypto mixer that severs the on-chain link between your source
-                and destination wallets using time-delayed, multi-hop transfers through our
-                community-funded liquidity pool — with zero logs and full privacy.
+                The non-custodial cryptocurrency tumbler trusted for anonymous transactions across
+                Bitcoin, Ethereum, ERC-20 tokens, and altcoins. BulldogBlender severs the on-chain
+                link between wallets using time-delayed, multi-hop routing through a community-funded
+                liquidity pool — zero logs, zero knowledge, total DeFi privacy.
               </motion.p>
 
               <motion.div
@@ -121,20 +122,22 @@ export default function Home() {
                 animate="visible"
                 variants={fadeUp}
                 custom={3}
-                className="flex items-center justify-center gap-3 flex-wrap"
+                className="flex flex-col items-center gap-4"
               >
-                <Link href="/mix">
-                  <Button size="lg" className="text-base px-8" data-testid="button-hero-start">
-                    Start a Mix
-                    <ChevronRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </Link>
-                <Link href="/stake">
-                  <Button size="lg" variant="secondary" className="text-base px-8" data-testid="button-hero-stake">
-                    Earn Rewards
-                    <TrendingUp className="w-4 h-4 ml-1" />
-                  </Button>
-                </Link>
+                <div className="flex items-center justify-center gap-3 flex-wrap">
+                  <Link href="/mix">
+                    <Button size="lg" className="text-base px-8" data-testid="button-hero-start">
+                      Start a Mix
+                      <ChevronRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </Link>
+                  <Link href="/stake">
+                    <Button size="lg" variant="secondary" className="text-base px-8" data-testid="button-hero-stake">
+                      Earn Rewards
+                      <TrendingUp className="w-4 h-4 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
                 <a href="/coinshaker-whitepaper.pdf" download="bulldogblender-whitepaper.pdf">
                   <Button size="lg" variant="ghost" className="text-base px-8" data-testid="button-hero-whitepaper">
                     Read the Whitepaper
@@ -157,6 +160,10 @@ export default function Home() {
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <SiEthereum className="w-5 h-5 text-blue-400" />
                   Ethereum
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Coins className="w-4 h-4 text-emerald-400" />
+                  ERC-20 & Altcoins
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Shield className="w-4 h-4 text-primary" />

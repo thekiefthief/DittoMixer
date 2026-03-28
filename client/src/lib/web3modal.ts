@@ -4,7 +4,7 @@ const projectId = import.meta.env.VITE_WALLETCONNECT_API_KEY || import.meta.env.
 
 if (!projectId) {
   console.warn(
-    "[CoinShaker] VITE_WALLETCONNECT_API_KEY is not set. " +
+    "[BulldogBlender] VITE_WALLETCONNECT_API_KEY is not set. " +
     "WalletConnect features may not work. Get a free project ID at https://cloud.walletconnect.com"
   );
 }
@@ -42,9 +42,9 @@ const arbitrum = {
 };
 
 const metadata = {
-  name: "CoinShaker",
+  name: "BulldogBlender",
   description: "Privacy-first crypto tumbler",
-  url: typeof window !== "undefined" ? window.location.origin : "https://coinshaker.app",
+  url: typeof window !== "undefined" ? window.location.origin : "https://bulldogblender.app",
   icons: [],
 };
 

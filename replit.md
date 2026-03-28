@@ -1,7 +1,7 @@
-# CoinShaker - Crypto Tumbler
+# BulldogBlender - Crypto Tumbler
 
 ## Overview
-CoinShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a community-funded liquidity pool. Liquidity providers deposit BTC/ETH to fund the mixer and earn a share of transaction fees.
+BulldogBlender (formerly CoinShaker) is a Bitcoin and Ethereum tumbler/mixer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a community-funded liquidity pool. Liquidity providers deposit BTC/ETH to fund the mixer and earn a share of transaction fees.
 
 ## Architecture
 - **Frontend**: React + TypeScript with Vite, Tailwind CSS, shadcn/ui components
@@ -76,7 +76,7 @@ CoinShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-fi
 - Dark mode by default with emerald/teal green primary color
 - Font: Space Grotesk (sans), JetBrains Mono (mono)
 - Cyberpunk/crypto aesthetic with grid background, subtle glows
-- Custom martini shaker SVG logo (modern flat business infographic style)
+- Realistic stencil-style French Bulldog SVG logo with monocle
 
 ## Design Decisions
 - No user accounts - session-code-based tracking for maximum privacy

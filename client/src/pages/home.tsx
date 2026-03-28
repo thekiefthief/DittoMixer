@@ -27,27 +27,27 @@ const faqItems = [
   {
     question: "What is a non-custodial crypto tumbler?",
     answer:
-      "A non-custodial crypto tumbler breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. CoinShaker uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
+      "A non-custodial crypto tumbler breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. BulldogBlender uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
   },
   {
-    question: "How does CoinShaker protect my privacy?",
+    question: "How does BulldogBlender protect my privacy?",
     answer:
-      "CoinShaker uses multi-hop routing, time-delayed transfers, and a zero-knowledge architecture. We never store IP addresses, browser fingerprints, or personally identifiable information. All transaction data is automatically purged 72 hours after creation.",
+      "BulldogBlender uses multi-hop routing, time-delayed transfers, and a zero-knowledge architecture. We never store IP addresses, browser fingerprints, or personally identifiable information. All transaction data is automatically purged 72 hours after creation.",
   },
   {
-    question: "Which cryptocurrencies does CoinShaker support?",
+    question: "Which cryptocurrencies does BulldogBlender support?",
     answer:
-      "CoinShaker currently supports Bitcoin (BTC) and Ethereum (ETH). You can mix within the same currency or convert between BTC and ETH during the tumbling process.",
+      "BulldogBlender currently supports Bitcoin (BTC) and Ethereum (ETH). You can mix within the same currency or convert between BTC and ETH during the tumbling process.",
   },
   {
-    question: "What are the fees for using CoinShaker?",
+    question: "What are the fees for using BulldogBlender?",
     answer:
-      "CoinShaker charges a flat 1.5% fee per mix transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts are 0.001 BTC and 0.01 ETH.",
+      "BulldogBlender charges a flat 1.5% fee per mix transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts are 0.001 BTC and 0.01 ETH.",
   },
   {
-    question: "Do I need to create an account to use CoinShaker?",
+    question: "Do I need to create an account to use BulldogBlender?",
     answer:
-      "No. CoinShaker is fully session-based — no accounts, no emails, no personal data. You receive a one-time session code to track your mix order, which expires after the transaction is complete.",
+      "No. BulldogBlender is fully session-based — no accounts, no emails, no personal data. You receive a one-time session code to track your mix order, which expires after the transaction is complete.",
   },
 ];
 
@@ -111,7 +111,7 @@ export default function Home() {
                 custom={2}
                 className="text-muted-foreground text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
               >
-                CoinShaker is a crypto mixer that severs the on-chain link between your source
+                BulldogBlender is a crypto mixer that severs the on-chain link between your source
                 and destination wallets using time-delayed, multi-hop transfers through our
                 community-funded liquidity pool — with zero logs and full privacy.
               </motion.p>
@@ -135,7 +135,7 @@ export default function Home() {
                     <TrendingUp className="w-4 h-4 ml-1" />
                   </Button>
                 </Link>
-                <a href="/coinshaker-whitepaper.pdf" download="coinshaker-whitepaper.pdf">
+                <a href="/coinshaker-whitepaper.pdf" download="bulldogblender-whitepaper.pdf">
                   <Button size="lg" variant="ghost" className="text-base px-8" data-testid="button-hero-whitepaper">
                     Read the Whitepaper
                     <FileText className="w-4 h-4 ml-1" />
@@ -406,7 +406,7 @@ export default function Home() {
               <div className="text-center mb-14">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">Frequently Asked Questions</h2>
                 <p className="text-muted-foreground max-w-xl mx-auto">
-                  Common questions about non-custodial crypto tumbling and how CoinShaker works.
+                  Common questions about non-custodial crypto tumbling and how BulldogBlender works.
                 </p>
               </div>
 
@@ -440,7 +440,7 @@ export default function Home() {
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-2">
               <CoinShakerLogo className="w-5 h-5 text-primary" />
-              <span className="text-sm font-medium">CoinShaker</span>
+              <span className="text-sm font-medium">BulldogBlender</span>
             </div>
             <p className="text-xs text-muted-foreground">
               All transaction data is automatically purged 72 hours after creation.

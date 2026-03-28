@@ -19,7 +19,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             <Link href="/">
               <div className="flex items-center gap-2 cursor-pointer" data-testid={logoTestId}>
                 <CoinShakerLogo className="w-6 h-6 text-primary" />
-                <span className="font-bold text-lg tracking-tight">CoinShaker</span>
+                <span className="font-bold text-lg tracking-tight">BulldogBlender</span>
               </div>
             </Link>
             <Link href="/stake">
@@ -27,7 +27,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                 Stake
               </span>
             </Link>
-            <a href="/coinshaker-whitepaper.pdf" download="coinshaker-whitepaper.pdf" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer" data-testid="link-nav-whitepaper">
+            <a href="/coinshaker-whitepaper.pdf" download="bulldogblender-whitepaper.pdf" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer" data-testid="link-nav-whitepaper">
               Whitepaper
             </a>
           </div>

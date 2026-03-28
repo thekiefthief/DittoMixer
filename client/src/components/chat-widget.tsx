@@ -17,7 +17,7 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Hi! I'm CoinShaker's AI Privacy Advisor. Ask me anything about mixing, privacy best practices, or how the platform works.",
+      content: "Hi! I'm BulldogBlender's AI Privacy Advisor. Ask me anything about mixing, privacy best practices, or how the platform works.",
     },
   ]);
   const [loading, setLoading] = useState(false);

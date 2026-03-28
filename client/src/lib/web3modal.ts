@@ -1,10 +1,10 @@
 import { createWeb3Modal, defaultConfig } from "@web3modal/ethers/react";
 
-const projectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID;
+const projectId = import.meta.env.VITE_WALLETCONNECT_API_KEY || import.meta.env.VITE_WALLETCONNECT_PROJECT_ID;
 
 if (!projectId) {
   console.warn(
-    "[CoinShaker] VITE_WALLETCONNECT_PROJECT_ID is not set. " +
+    "[CoinShaker] VITE_WALLETCONNECT_API_KEY is not set. " +
     "WalletConnect features may not work. Get a free project ID at https://cloud.walletconnect.com"
   );
 }

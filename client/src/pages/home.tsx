@@ -156,7 +156,7 @@ function PlatformMetrics({ metrics }: { metrics: Metrics | undefined }) {
   const items = [
     { label: "Total Mixes", value: metrics?.totalMixes ?? "—", icon: Activity, color: "bg-[var(--memphis-pink)]", textColor: "text-white" },
     { label: "Volume Mixed", value: metrics ? `${parseFloat(metrics.totalVolume).toFixed(2)}` : "—", icon: BarChart3, color: "bg-[var(--memphis-purple)]", textColor: "text-white" },
-    { label: "Active Stakes", value: metrics?.activeStakes ?? "—", icon: TrendingUp, color: "bg-[var(--memphis-mint)]", textColor: "text-black" },
+    { label: "Active Earners", value: metrics?.activeStakes ?? "—", icon: TrendingUp, color: "bg-[var(--memphis-mint)]", textColor: "text-black" },
     { label: "Liquidity Providers", value: metrics?.totalProviders ?? "—", icon: Users, color: "bg-[var(--memphis-yellow)]", textColor: "text-black" },
     { label: "Currencies", value: metrics?.currencies ?? "—", icon: Coins, color: "bg-[var(--memphis-coral)]", textColor: "text-white" },
     { label: "Total Liquidity", value: metrics ? metrics.totalLiquidity : "—", icon: Wallet, color: "bg-[var(--memphis-purple)]", textColor: "text-white" },
@@ -528,7 +528,7 @@ export default function Home() {
                             <p className="text-2xl font-bold font-mono" data-testid={`text-home-${key}-staked`}>
                               {parseFloat(entry.totalStaked).toFixed(4)}
                             </p>
-                            <p className="text-xs text-muted-foreground font-bold uppercase">{config.symbol} Staked</p>
+                            <p className="text-xs text-muted-foreground font-bold uppercase">{key === "btc" ? `${config.symbol} Liquidity` : `${config.symbol} Staked`}</p>
                             <p className="text-xs text-muted-foreground mt-1">
                               {entry.providers} provider{entry.providers !== 1 ? "s" : ""}
                             </p>

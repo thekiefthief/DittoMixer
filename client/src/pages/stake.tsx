@@ -44,7 +44,7 @@ function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
             </div>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Total Staked</span>
+                <span className="text-muted-foreground">{key === "btc" ? "Total Liquidity" : "Total Staked"}</span>
                 <span className="font-mono" data-testid={`text-pool-${key}-staked`}>
                   {entry ? parseFloat(entry.totalStaked).toFixed(4) : "0"} {config.symbol}
                 </span>
@@ -513,7 +513,7 @@ export default function StakePage() {
                         </div>
                       )}
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-muted-foreground">Staked Amount</span>
+                        <span className="text-muted-foreground">{foundStake.currency === "btc" ? "Total Contributed" : "Staked Amount"}</span>
                         <span className="font-mono" data-testid="text-staked-amount">
                           {foundStake.amount} {foundStake.currency.toUpperCase()}
                         </span>

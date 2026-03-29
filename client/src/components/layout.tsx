@@ -24,7 +24,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             </Link>
             <Link href="/stake">
               <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-pink)] transition-colors cursor-pointer" data-testid="link-nav-stake">
-                Stake
+                Earn
               </span>
             </Link>
             <a href="/cryptoshaker-whitepaper.pdf" download="cryptoshaker-whitepaper.pdf" className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-nav-whitepaper">

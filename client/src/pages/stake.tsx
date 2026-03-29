@@ -28,9 +28,9 @@ type PoolStats = {
 function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-      <Card className="p-5 border-border/50 bg-card/50" data-testid="card-pool-btc">
+      <Card className="p-5" data-testid="card-pool-btc">
         <div className="flex items-center gap-2 mb-3">
-          <SiBitcoin className="w-6 h-6 text-amber-500" />
+          <SiBitcoin className="w-6 h-6 retro-orange-accent" />
           <span className="font-semibold">Bitcoin Pool</span>
         </div>
         <div className="space-y-2 text-sm">
@@ -53,9 +53,9 @@ function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
         </div>
       </Card>
 
-      <Card className="p-5 border-border/50 bg-card/50" data-testid="card-pool-eth">
+      <Card className="p-5" data-testid="card-pool-eth">
         <div className="flex items-center gap-2 mb-3">
-          <SiEthereum className="w-6 h-6 text-blue-400" />
+          <SiEthereum className="w-6 h-6 text-primary" />
           <span className="font-semibold">Ethereum Pool</span>
         </div>
         <div className="space-y-2 text-sm">
@@ -90,10 +90,10 @@ function PoolInsightsPanel() {
   });
 
   return (
-    <Card className="p-4 border-primary/20 bg-primary/5 mb-6">
+    <Card className="p-4 border-2 border-primary/30 bg-primary/5 mb-6">
       <div className="flex items-center gap-2 mb-3">
-        <Brain className="w-4 h-4 text-primary" />
-        <span className="text-sm font-semibold text-primary">AI Pool Insights</span>
+        <Brain className="w-4 h-4 retro-turquoise-accent" />
+        <span className="text-sm font-semibold font-mono uppercase tracking-wider text-primary">AI Pool Insights</span>
       </div>
       {!insights.data && !insights.isPending && (
         <div className="space-y-1">
@@ -129,7 +129,7 @@ function PoolInsightsPanel() {
           <p className="text-xs text-muted-foreground leading-relaxed" data-testid="text-pool-summary">
             {insights.data.summary}
           </p>
-          <div className="bg-background/50 rounded-md p-3">
+          <div className="bg-background/50 rounded-sm p-3">
             <div className="flex items-center gap-1.5 mb-1">
               <TrendingUp className="w-3 h-3 text-primary" />
               <span className="text-xs font-semibold">Recommendation</span>
@@ -229,7 +229,7 @@ export default function StakePage() {
       <main className="pt-14 pb-20">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
           <div className="text-center mb-8">
-            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+            <div className="w-14 h-14 rounded-sm bg-primary/10 border-2 border-primary/20 flex items-center justify-center mx-auto mb-4">
               <TrendingUp className="w-7 h-7 text-primary" />
             </div>
             <h1 className="text-3xl font-bold mb-2">Provide Liquidity</h1>
@@ -266,36 +266,36 @@ export default function StakePage() {
 
           {tab === "deposit" && !stakeResult && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="p-6 border-border/50 bg-card/50">
+              <Card className="p-6">
                 <h3 className="text-lg font-semibold mb-4">Deposit to Pool</h3>
 
                 <div className="grid grid-cols-2 gap-3 mb-6">
                   <button
                     onClick={() => setCurrency("btc")}
-                    className={`p-4 rounded-md border-2 transition-all text-left ${
-                      currency === "btc" ? "border-primary bg-primary/5" : "border-border/50 bg-card/30"
+                    className={`p-4 rounded-sm border-2 transition-all text-left retro-card ${
+                      currency === "btc" ? "border-primary bg-primary/5" : "border-border bg-card/50"
                     }`}
                     data-testid="button-stake-btc"
                   >
-                    <SiBitcoin className="w-8 h-8 text-amber-500 mb-2" />
+                    <SiBitcoin className="w-8 h-8 retro-orange-accent mb-2" />
                     <p className="font-semibold">Bitcoin</p>
                     <p className="text-xs text-muted-foreground">BTC</p>
                   </button>
                   <button
                     onClick={() => setCurrency("eth")}
-                    className={`p-4 rounded-md border-2 transition-all text-left ${
-                      currency === "eth" ? "border-primary bg-primary/5" : "border-border/50 bg-card/30"
+                    className={`p-4 rounded-sm border-2 transition-all text-left retro-card ${
+                      currency === "eth" ? "border-primary bg-primary/5" : "border-border bg-card/50"
                     }`}
                     data-testid="button-stake-eth"
                   >
-                    <SiEthereum className="w-8 h-8 text-blue-400 mb-2" />
+                    <SiEthereum className="w-8 h-8 text-primary mb-2" />
                     <p className="font-semibold">Ethereum</p>
                     <p className="text-xs text-muted-foreground">ETH</p>
                   </button>
                 </div>
 
                 {walletConnected && currency === "eth" && walletAddress && (
-                  <Card className="p-3 border-primary/20 bg-primary/5 mb-6">
+                  <Card className="p-3 border-2 border-primary/30 bg-primary/5 mb-6">
                     <div className="flex items-center gap-2">
                       <Wallet className="w-4 h-4 text-primary shrink-0" />
                       <div className="min-w-0 flex-1">
@@ -326,7 +326,7 @@ export default function StakePage() {
                 </div>
 
                 {parsedAmount > 0 && (
-                  <Card className="p-4 border-border/50 bg-muted/30 mb-6">
+                  <Card className="p-4 bg-muted/30 mb-6">
                     <h4 className="text-sm font-medium mb-2">Earnings estimate</h4>
                     <p className="text-xs text-muted-foreground">
                       Your projected pool share: <span className="font-mono text-primary">{(projectedPoolShare * 100).toFixed(2)}%</span>.
@@ -366,7 +366,7 @@ export default function StakePage() {
               transition={{ duration: 0.4 }}
             >
               <div className="text-center mb-6">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 rounded-sm bg-primary/10 border-2 border-primary/20 flex items-center justify-center mx-auto mb-4">
                   <Check className="w-8 h-8 text-primary" />
                 </div>
                 <h2 className="text-2xl font-bold mb-2">Stake created</h2>
@@ -376,8 +376,8 @@ export default function StakePage() {
               </div>
 
               <div className="space-y-4">
-                <Card className="p-4 border-border/50 bg-card/50">
-                  <Label className="text-xs text-muted-foreground mb-2 block">Session Code</Label>
+                <Card className="p-4">
+                  <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">Session Code</Label>
                   <div className="flex items-center gap-2">
                     <code className="font-mono text-lg font-bold text-primary flex-1" data-testid="text-stake-session-code">
                       {stakeResult.sessionCode}
@@ -391,8 +391,8 @@ export default function StakePage() {
                   </p>
                 </Card>
 
-                <Card className="p-4 border-border/50 bg-card/50">
-                  <Label className="text-xs text-muted-foreground mb-2 block">Deposit Address</Label>
+                <Card className="p-4">
+                  <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">Deposit Address</Label>
                   <div className="flex items-center gap-2">
                     <code className="font-mono text-sm break-all flex-1" data-testid="text-stake-deposit-address">
                       {stakeResult.depositAddress}
@@ -403,7 +403,7 @@ export default function StakePage() {
                   </div>
                 </Card>
 
-                <Card className="p-4 border-border/50 bg-card/50 space-y-2 text-sm">
+                <Card className="p-4 space-y-2 text-sm">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">Amount</span>
                     <span className="font-mono">{stakeResult.amount} {stakeResult.currency.toUpperCase()}</span>
@@ -472,7 +472,7 @@ export default function StakePage() {
               )}
 
               {stakeError && searchCode && (
-                <Card className="p-6 border-border/50 bg-card/50 text-center">
+                <Card className="p-6 text-center">
                   <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
                   <h3 className="font-semibold mb-1">Stake not found</h3>
                   <p className="text-sm text-muted-foreground">
@@ -487,13 +487,13 @@ export default function StakePage() {
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-4"
                 >
-                  <Card className="p-5 border-border/50 bg-card/50">
+                  <Card className="p-5">
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-2">
                         {foundStake.currency === "btc" ? (
-                          <SiBitcoin className="w-6 h-6 text-amber-500" />
+                          <SiBitcoin className="w-6 h-6 retro-orange-accent" />
                         ) : (
-                          <SiEthereum className="w-6 h-6 text-blue-400" />
+                          <SiEthereum className="w-6 h-6 text-primary" />
                         )}
                         <span className="font-bold text-lg">{foundStake.currency.toUpperCase()} Stake</span>
                       </div>

@@ -14,8 +14,8 @@ import { motion } from "framer-motion";
 import type { MixOrder } from "@shared/schema";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
-  pending: { label: "Awaiting Deposit", color: "text-amber-500", progress: 10 },
-  received: { label: "Deposit Received", color: "text-blue-400", progress: 30 },
+  pending: { label: "Awaiting Deposit", color: "retro-orange-accent", progress: 10 },
+  received: { label: "Deposit Received", color: "text-primary", progress: 30 },
   mixing: { label: "Mixing in Progress", color: "text-primary", progress: 60 },
   sending: { label: "Sending to Destinations", color: "text-primary", progress: 85 },
   completed: { label: "Completed", color: "text-primary", progress: 100 },
@@ -106,7 +106,7 @@ export default function StatusPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <Card className="p-6 border-border/50 bg-card/50 text-center">
+              <Card className="p-6 text-center">
                 <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
                 {(error as Error).message?.includes("404") ? (
                   <>
@@ -141,13 +141,13 @@ export default function StatusPage() {
               animate={{ opacity: 1, y: 0 }}
               className="space-y-4"
             >
-              <Card className="p-5 border-border/50 bg-card/50">
+              <Card className="p-5">
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
                     {order.currency === "btc" ? (
-                      <SiBitcoin className="w-6 h-6 text-amber-500" />
+                      <SiBitcoin className="w-6 h-6 retro-orange-accent" />
                     ) : (
-                      <SiEthereum className="w-6 h-6 text-blue-400" />
+                      <SiEthereum className="w-6 h-6 text-primary" />
                     )}
                     <span className="font-bold text-lg">{order.currency.toUpperCase()} Mix</span>
                   </div>
@@ -160,7 +160,7 @@ export default function StatusPage() {
                 <p className="text-xs text-muted-foreground text-right">{statusInfo.progress}%</p>
               </Card>
 
-              <Card className="p-5 border-border/50 bg-card/50 space-y-3">
+              <Card className="p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="text-muted-foreground">Session Code</span>
                   <div className="flex items-center gap-1.5">
@@ -213,15 +213,15 @@ export default function StatusPage() {
                 </div>
               </Card>
 
-              <Card className="p-5 border-border/50 bg-card/50">
-                <Label className="text-xs text-muted-foreground mb-2 block">Deposit Address</Label>
+              <Card className="p-5">
+                <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">Deposit Address</Label>
                 <code className="font-mono text-sm break-all block" data-testid="text-status-deposit-address">
                   {order.depositAddress}
                 </code>
               </Card>
 
-              <Card className="p-5 border-border/50 bg-card/50">
-                <Label className="text-xs text-muted-foreground mb-2 block">
+              <Card className="p-5">
+                <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">
                   Destination Addresses ({(order.destinationAddresses as string[]).length})
                 </Label>
                 <div className="space-y-2">
@@ -233,8 +233,8 @@ export default function StatusPage() {
                 </div>
               </Card>
 
-              <div className="flex items-start gap-2 p-3 rounded-md bg-primary/5 border border-primary/10 text-sm">
-                <Shield className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 p-3 rounded-sm bg-primary/5 border-2 border-primary/20 text-sm">
+                <Shield className="w-4 h-4 retro-turquoise-accent mt-0.5 shrink-0" />
                 <p className="text-muted-foreground">
                   This page auto-refreshes every 10 seconds. All order data is automatically purged 72 hours after creation.
                 </p>

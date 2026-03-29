@@ -19,7 +19,7 @@ const fadeUp = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.1, duration: 0.5, ease: "easeOut" },
+    transition: { delay: i * 0.08, duration: 0.35, ease: "easeOut" },
   }),
 };
 
@@ -51,6 +51,18 @@ const faqItems = [
   },
 ];
 
+function MemphisDecor() {
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+      <svg className="absolute top-16 left-8 w-12 h-12 text-primary/10" viewBox="0 0 48 48"><polygon points="24,4 44,40 4,40" fill="currentColor" /></svg>
+      <svg className="absolute top-32 right-12 w-8 h-8 retro-orange-accent opacity-15" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="currentColor" /></svg>
+      <svg className="absolute bottom-24 left-16 w-6 h-6 retro-turquoise-accent opacity-15" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" fill="currentColor" /></svg>
+      <svg className="absolute top-48 right-1/3 w-10 h-10 text-primary/8" viewBox="0 0 40 40"><polygon points="20,2 38,36 2,36" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+      <svg className="absolute bottom-40 right-20 w-16 h-4 retro-orange-accent opacity-10" viewBox="0 0 64 16"><path d="M0 8l8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+    </div>
+  );
+}
+
 export default function Home() {
   const { data: pool } = useQuery<PoolStats>({
     queryKey: ["/api/pool"],
@@ -62,7 +74,7 @@ export default function Home() {
       logoTestId="link-home-logo"
       actions={
         <Link href="/mix">
-          <Button size="sm" data-testid="button-nav-start-mix">
+          <Button size="sm" data-testid="button-nav-start-mix" className="retro-orange-btn">
             Start Mixing
             <ArrowRight className="w-3.5 h-3.5 ml-1" />
           </Button>
@@ -71,11 +83,8 @@ export default function Home() {
     >
       <main className="pt-14">
         <article>
-          <section aria-label="Hero — non-custodial cryptocurrency tumbler for Bitcoin, Ethereum & altcoins" className="relative py-20 sm:py-32 px-4 sm:px-6">
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-              <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/3 rounded-full blur-3xl" />
-            </div>
+          <section aria-label="Hero — non-custodial cryptocurrency tumbler for Bitcoin, Ethereum & altcoins" className="relative py-20 sm:py-32 px-4 sm:px-6 memphis-triangles">
+            <MemphisDecor />
 
             <div className="max-w-4xl mx-auto text-center relative">
               <motion.div
@@ -86,7 +95,7 @@ export default function Home() {
                 className="flex flex-col items-center mb-6"
               >
                 <CoinShakerLogo className="w-16 h-16 sm:w-20 sm:h-20 text-primary mb-4" />
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-sm bg-primary/10 border-2 border-primary/30 text-primary text-sm font-semibold uppercase tracking-wider">
                   <Lock className="w-3.5 h-3.5" />
                   Non-custodial zero-knowledge privacy protocol
                 </div>
@@ -126,7 +135,7 @@ export default function Home() {
               >
                 <div className="flex items-center justify-center gap-3 flex-wrap">
                   <Link href="/mix">
-                    <Button size="lg" className="text-base px-8" data-testid="button-hero-start">
+                    <Button size="lg" className="text-base px-8 retro-orange-btn" data-testid="button-hero-start">
                       Start a Mix
                       <ChevronRight className="w-4 h-4 ml-1" />
                     </Button>
@@ -154,15 +163,15 @@ export default function Home() {
                 className="flex items-center justify-center gap-6 mt-12 flex-wrap"
               >
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <SiBitcoin className="w-5 h-5 text-amber-500" />
+                  <SiBitcoin className="w-5 h-5 retro-orange-accent" />
                   Bitcoin
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <SiEthereum className="w-5 h-5 text-blue-400" />
+                  <SiEthereum className="w-5 h-5 text-primary" />
                   Ethereum
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Coins className="w-4 h-4 text-emerald-400" />
+                  <Coins className="w-4 h-4 retro-turquoise-accent" />
                   ERC-20 & Altcoins
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -173,7 +182,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section aria-label="How the crypto tumbler works" className="py-16 sm:py-24 px-4 sm:px-6">
+          <section aria-label="How the crypto tumbler works" className="py-16 sm:py-24 px-4 sm:px-6 memphis-dots">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-14">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">How it works</h2>
@@ -189,18 +198,21 @@ export default function Home() {
                     icon: Zap,
                     title: "Configure",
                     desc: "Choose your input currency, set the amount, and provide up to 5 destination addresses. Optionally receive a different currency.",
+                    iconColor: "retro-orange-accent",
                   },
                   {
                     step: "02",
                     icon: Clock,
                     title: "Deposit",
                     desc: "Send your crypto to the unique deposit address we generate. Set a custom time delay for extra anonymity.",
+                    iconColor: "text-primary",
                   },
                   {
                     step: "03",
                     icon: Shield,
                     title: "Receive",
                     desc: "Clean funds from our community liquidity pool are distributed to your destination wallets after the delay period.",
+                    iconColor: "retro-turquoise-accent",
                   },
                 ].map((item, i) => (
                   <motion.div
@@ -211,10 +223,10 @@ export default function Home() {
                     variants={fadeUp}
                     custom={i}
                   >
-                    <Card className="p-6 h-full border-border/50 bg-card/50" data-testid={`card-step-${item.step}`}>
+                    <Card className="p-6 h-full" data-testid={`card-step-${item.step}`}>
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center">
-                          <item.icon className="w-5 h-5 text-primary" />
+                        <div className="w-10 h-10 rounded-sm bg-primary/10 border-2 border-primary/20 flex items-center justify-center">
+                          <item.icon className={`w-5 h-5 ${item.iconColor}`} />
                         </div>
                         <span className="text-xs font-mono text-muted-foreground tracking-widest uppercase">
                           Step {item.step}
@@ -229,7 +241,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section aria-label="Earn rewards by providing liquidity" className="py-16 sm:py-24 px-4 sm:px-6 border-t border-border/30">
+          <section aria-label="Earn rewards by providing liquidity" className="py-16 sm:py-24 px-4 sm:px-6 border-t-[3px] border-border">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-14">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">Provide Liquidity, Earn Rewards</h2>
@@ -245,16 +257,19 @@ export default function Home() {
                     icon: Wallet,
                     title: "Deposit",
                     desc: "Add BTC or ETH to the pool and receive a session code to track your stake.",
+                    iconColor: "text-primary",
                   },
                   {
                     icon: TrendingUp,
                     title: "Earn Fees",
                     desc: `${(FEE_RATE * FEE_SPLIT * 100).toFixed(2)}% of each mix fee is split among providers proportional to their pool share.`,
+                    iconColor: "retro-orange-accent",
                   },
                   {
                     icon: ArrowRight,
                     title: "Withdraw Anytime",
                     desc: "Pull out your staked amount plus accumulated rewards whenever you want.",
+                    iconColor: "retro-turquoise-accent",
                   },
                 ].map((item, i) => (
                   <motion.div
@@ -265,9 +280,9 @@ export default function Home() {
                     variants={fadeUp}
                     custom={i}
                   >
-                    <Card className="p-6 h-full border-border/50 bg-card/50" data-testid={`card-earn-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
-                      <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center mb-4">
-                        <item.icon className="w-5 h-5 text-primary" />
+                    <Card className="p-6 h-full" data-testid={`card-earn-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
+                      <div className="w-10 h-10 rounded-sm bg-primary/10 border-2 border-primary/20 flex items-center justify-center mb-4">
+                        <item.icon className={`w-5 h-5 ${item.iconColor}`} />
                       </div>
                       <h3 className="text-lg font-semibold mb-2">{item.title}</h3>
                       <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
@@ -284,11 +299,11 @@ export default function Home() {
                   variants={fadeUp}
                   custom={0}
                 >
-                  <Card className="p-6 border-border/50 bg-card/50" data-testid="card-pool-stats">
+                  <Card className="p-6" data-testid="card-pool-stats">
                     <h3 className="text-lg font-semibold mb-4 text-center">Live Pool Stats</h3>
                     <div className="grid grid-cols-2 gap-6">
                       <div className="text-center">
-                        <SiBitcoin className="w-8 h-8 text-amber-500 mx-auto mb-2" />
+                        <SiBitcoin className="w-8 h-8 retro-orange-accent mx-auto mb-2" />
                         <p className="text-2xl font-bold font-mono" data-testid="text-home-btc-staked">
                           {parseFloat(pool.btc.totalStaked).toFixed(4)}
                         </p>
@@ -298,7 +313,7 @@ export default function Home() {
                         </p>
                       </div>
                       <div className="text-center">
-                        <SiEthereum className="w-8 h-8 text-blue-400 mx-auto mb-2" />
+                        <SiEthereum className="w-8 h-8 text-primary mx-auto mb-2" />
                         <p className="text-2xl font-bold font-mono" data-testid="text-home-eth-staked">
                           {parseFloat(pool.eth.totalStaked).toFixed(4)}
                         </p>
@@ -314,7 +329,7 @@ export default function Home() {
 
               <div className="text-center mt-8">
                 <Link href="/stake">
-                  <Button size="lg" className="text-base px-8" data-testid="button-home-stake-cta">
+                  <Button size="lg" className="text-base px-8 retro-orange-btn" data-testid="button-home-stake-cta">
                     Start Earning
                     <ChevronRight className="w-4 h-4 ml-1" />
                   </Button>
@@ -323,7 +338,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section aria-label="Privacy and security features" className="py-16 sm:py-24 px-4 sm:px-6 border-t border-border/30">
+          <section aria-label="Privacy and security features" className="py-16 sm:py-24 px-4 sm:px-6 border-t-[3px] border-border memphis-zigzag">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-14">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">Built for privacy</h2>
@@ -338,21 +353,25 @@ export default function Home() {
                     icon: Eye,
                     title: "No Logs Policy",
                     desc: "We never store IP addresses, browser fingerprints, or any personally identifiable information.",
+                    iconColor: "retro-turquoise-accent",
                   },
                   {
                     icon: Route,
                     title: "Multi-Hop Routing",
                     desc: "Funds are routed through multiple intermediary wallets before reaching the destination.",
+                    iconColor: "text-primary",
                   },
                   {
                     icon: Clock,
                     title: "Time-Delayed Transfers",
                     desc: "Configurable delays break temporal correlation between deposits and withdrawals.",
+                    iconColor: "retro-orange-accent",
                   },
                   {
                     icon: Lock,
                     title: "Session-Based Access",
                     desc: "No accounts needed. Track your order with a one-time session code that expires after completion.",
+                    iconColor: "text-primary",
                   },
                 ].map((item, i) => (
                   <motion.div
@@ -363,22 +382,24 @@ export default function Home() {
                     variants={fadeUp}
                     custom={i}
                   >
-                    <div className="flex gap-4 p-5 rounded-md bg-card/30 border border-border/30" data-testid={`feature-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
-                      <div className="w-9 h-9 rounded-md bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                        <item.icon className="w-4 h-4 text-primary" />
+                    <Card className="p-5" data-testid={`feature-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
+                      <div className="flex gap-4">
+                        <div className="w-9 h-9 rounded-sm bg-primary/10 border-2 border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                          <item.icon className={`w-4 h-4 ${item.iconColor}`} />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold mb-1">{item.title}</h3>
+                          <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-semibold mb-1">{item.title}</h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
-                      </div>
-                    </div>
+                    </Card>
                   </motion.div>
                 ))}
               </div>
             </div>
           </section>
 
-          <section aria-label="Transparent fee structure" className="py-16 sm:py-24 px-4 sm:px-6 border-t border-border/30">
+          <section aria-label="Transparent fee structure" className="py-16 sm:py-24 px-4 sm:px-6 border-t-[3px] border-border">
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-10">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">Transparent fees</h2>
@@ -389,16 +410,16 @@ export default function Home() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <Card className="p-6 border-border/50 bg-card/50 text-center" data-testid="card-fee-btc">
-                  <SiBitcoin className="w-10 h-10 text-amber-500 mx-auto mb-4" />
+                <Card className="p-6 text-center" data-testid="card-fee-btc">
+                  <SiBitcoin className="w-10 h-10 retro-orange-accent mx-auto mb-4" />
                   <h3 className="text-xl font-bold mb-1">Bitcoin</h3>
                   <p className="text-3xl font-bold gradient-text mb-2">{(FEE_RATE * 100).toFixed(1)}%</p>
                   <p className="text-sm text-muted-foreground">+ network gas fee</p>
                   <p className="text-xs text-muted-foreground mt-3">Min: 0.001 BTC</p>
                 </Card>
 
-                <Card className="p-6 border-border/50 bg-card/50 text-center" data-testid="card-fee-eth">
-                  <SiEthereum className="w-10 h-10 text-blue-400 mx-auto mb-4" />
+                <Card className="p-6 text-center" data-testid="card-fee-eth">
+                  <SiEthereum className="w-10 h-10 text-primary mx-auto mb-4" />
                   <h3 className="text-xl font-bold mb-1">Ethereum</h3>
                   <p className="text-3xl font-bold gradient-text mb-2">{(FEE_RATE * 100).toFixed(1)}%</p>
                   <p className="text-sm text-muted-foreground">+ network gas fee</p>
@@ -408,7 +429,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section aria-label="Frequently asked questions about crypto tumbling" className="py-16 sm:py-24 px-4 sm:px-6 border-t border-border/30">
+          <section aria-label="Frequently asked questions about crypto tumbling" className="py-16 sm:py-24 px-4 sm:px-6 border-t-[3px] border-border memphis-dots">
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-14">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">Frequently Asked Questions</h2>
@@ -427,15 +448,15 @@ export default function Home() {
                     variants={fadeUp}
                     custom={i}
                   >
-                    <div className="p-5 rounded-md bg-card/30 border border-border/30" data-testid={`faq-item-${i}`}>
+                    <Card className="p-5" data-testid={`faq-item-${i}`}>
                       <div className="flex gap-3 items-start">
-                        <HelpCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                        <HelpCircle className="w-5 h-5 retro-turquoise-accent shrink-0 mt-0.5" />
                         <div>
                           <h3 className="font-semibold mb-2">{item.question}</h3>
                           <p className="text-sm text-muted-foreground leading-relaxed">{item.answer}</p>
                         </div>
                       </div>
-                    </div>
+                    </Card>
                   </motion.div>
                 ))}
               </div>
@@ -443,11 +464,11 @@ export default function Home() {
           </section>
         </article>
 
-        <footer className="border-t border-border/30 py-8 px-4 sm:px-6">
+        <footer className="border-t-[3px] border-border py-8 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-2">
               <CoinShakerLogo className="w-5 h-5 text-primary" />
-              <span className="text-sm font-medium">BulldogBlender</span>
+              <span className="text-sm font-mono font-bold uppercase">BulldogBlender</span>
             </div>
             <p className="text-xs text-muted-foreground">
               All transaction data is automatically purged 72 hours after creation.

@@ -41,9 +41,9 @@ export function WalletButton() {
         onClick={connect}
         disabled={isConnecting}
         data-testid="button-connect-wallet"
-        className="gap-1.5"
+        className="gap-1.5 border-2"
       >
-        <Wallet className="w-4 h-4" />
+        <Wallet className="w-4 h-4 retro-turquoise-accent" />
         {isConnecting ? "Connecting..." : "Connect Wallet"}
       </Button>
     );
@@ -56,23 +56,23 @@ export function WalletButton() {
         variant="outline"
         onClick={() => setMenuOpen(!menuOpen)}
         data-testid="button-wallet-menu"
-        className="gap-1.5 font-mono text-xs"
+        className="gap-1.5 font-mono text-xs border-2"
       >
-        <div className="w-2 h-2 rounded-full bg-green-500" />
+        <div className="w-2 h-2 rounded-sm bg-retro-turquoise" />
         {truncateAddress(address!)}
         <ChevronDown className="w-3 h-3" />
       </Button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-2 w-64 rounded-lg border border-border bg-popover p-3 shadow-lg z-50" data-testid="wallet-dropdown">
+        <div className="absolute right-0 top-full mt-2 w-64 rounded-sm border-2 border-border bg-popover p-3 z-50 retro-card" data-testid="wallet-dropdown">
           <div className="mb-3">
-            <p className="text-xs text-muted-foreground mb-1">Connected Wallet</p>
+            <p className="text-xs text-muted-foreground mb-1 uppercase tracking-wider font-semibold">Connected Wallet</p>
             <p className="font-mono text-xs break-all" data-testid="text-wallet-address">{address}</p>
           </div>
 
           {chainName && (
             <div className="mb-3">
-              <p className="text-xs text-muted-foreground mb-1">Network</p>
+              <p className="text-xs text-muted-foreground mb-1 uppercase tracking-wider font-semibold">Network</p>
               <p className="text-sm font-medium" data-testid="text-wallet-network">{chainName}</p>
             </div>
           )}

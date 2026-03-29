@@ -29,7 +29,7 @@ const stepTransition = {
   initial: { opacity: 0, x: 20 },
   animate: { opacity: 1, x: 0 },
   exit: { opacity: 0, x: -20 },
-  transition: { duration: 0.3 },
+  transition: { duration: 0.2 },
 };
 
 function CurrencyStep({
@@ -64,12 +64,12 @@ function CurrencyStep({
               setOutputCurrency("btc");
             }
           }}
-          className={`p-6 rounded-md border-2 transition-all text-left ${
-            currency === "btc" ? "border-primary bg-primary/5" : "border-border/50 bg-card/30"
+          className={`p-6 rounded-sm border-2 transition-all text-left retro-card ${
+            currency === "btc" ? "border-primary bg-primary/5" : "border-border bg-card/50"
           }`}
           data-testid="button-select-btc"
         >
-          <SiBitcoin className="w-10 h-10 text-amber-500 mb-3" />
+          <SiBitcoin className="w-10 h-10 retro-orange-accent mb-3" />
           <p className="font-semibold text-lg">Bitcoin</p>
           <p className="text-sm text-muted-foreground">BTC</p>
         </button>
@@ -82,21 +82,21 @@ function CurrencyStep({
               setOutputCurrency("eth");
             }
           }}
-          className={`p-6 rounded-md border-2 transition-all text-left ${
-            currency === "eth" ? "border-primary bg-primary/5" : "border-border/50 bg-card/30"
+          className={`p-6 rounded-sm border-2 transition-all text-left retro-card ${
+            currency === "eth" ? "border-primary bg-primary/5" : "border-border bg-card/50"
           }`}
           data-testid="button-select-eth"
         >
-          <SiEthereum className="w-10 h-10 text-blue-400 mb-3" />
+          <SiEthereum className="w-10 h-10 text-primary mb-3" />
           <p className="font-semibold text-lg">Ethereum</p>
           <p className="text-sm text-muted-foreground">ETH</p>
         </button>
       </div>
 
-      <Card className="p-4 border-border/50 bg-card/50 mb-6">
+      <Card className="p-4 mb-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ArrowLeftRight className="w-4 h-4 text-primary" />
+            <ArrowLeftRight className="w-4 h-4 retro-turquoise-accent" />
             <span className="text-sm font-medium">Cross-currency mixing</span>
           </div>
           <button
@@ -109,13 +109,13 @@ function CurrencyStep({
                 setOutputCurrency(currency);
               }
             }}
-            className={`relative w-11 h-6 rounded-full transition-colors ${
+            className={`relative w-11 h-6 rounded-sm transition-colors border-2 border-border ${
               crossCurrency ? "bg-primary" : "bg-muted"
             }`}
             data-testid="toggle-cross-currency"
           >
             <span
-              className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
+              className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-sm bg-white border border-border transition-transform ${
                 crossCurrency ? "translate-x-5" : ""
               }`}
             />
@@ -134,12 +134,12 @@ function CurrencyStep({
                 <button
                   key={c}
                   onClick={() => setOutputCurrency(c)}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                    outputCurrency === c ? "bg-primary/10 border border-primary text-primary" : "bg-muted text-muted-foreground"
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-medium transition-all border-2 ${
+                    outputCurrency === c ? "bg-primary/10 border-primary text-primary" : "bg-muted border-border text-muted-foreground"
                   }`}
                   data-testid={`button-output-${c}`}
                 >
-                  {c === "btc" ? <SiBitcoin className="w-3.5 h-3.5 text-amber-500" /> : <SiEthereum className="w-3.5 h-3.5 text-blue-400" />}
+                  {c === "btc" ? <SiBitcoin className="w-3.5 h-3.5 retro-orange-accent" /> : <SiEthereum className="w-3.5 h-3.5 text-primary" />}
                   {c.toUpperCase()}
                 </button>
               ))}
@@ -182,10 +182,10 @@ function DelayOptimizer({
   });
 
   return (
-    <Card className="p-3 border-primary/20 bg-primary/5">
+    <Card className="p-3 border-2 border-primary/30 bg-primary/5">
       <div className="flex items-center gap-2 mb-2">
-        <Brain className="w-4 h-4 text-primary" />
-        <span className="text-xs font-semibold text-primary">AI Delay Optimizer</span>
+        <Brain className="w-4 h-4 retro-turquoise-accent" />
+        <span className="text-xs font-semibold font-mono uppercase tracking-wider text-primary">AI Delay Optimizer</span>
       </div>
       {!optimizeDelay.data && !optimizeDelay.isPending && (
         <div className="space-y-1">
@@ -301,7 +301,7 @@ function AmountStep({
         </div>
 
         {parsedAmount > 0 && (
-          <Card className="p-4 border-border/50 bg-card/50 space-y-3">
+          <Card className="p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 text-sm">
               <span className="text-muted-foreground">Amount</span>
               <span className="font-mono">{parsedAmount.toFixed(8)} {currency.toUpperCase()}</span>
@@ -324,7 +324,7 @@ function AmountStep({
         )}
 
         {insufficientLiquidity && (
-          <div className="flex items-start gap-2 p-3 rounded-md bg-destructive/10 border border-destructive/20 text-sm" data-testid="warning-insufficient-liquidity">
+          <div className="flex items-start gap-2 p-3 rounded-sm bg-destructive/10 border-2 border-destructive/20 text-sm" data-testid="warning-insufficient-liquidity">
             <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
             <p className="text-muted-foreground">
               Insufficient {outputCurrency.toUpperCase()} liquidity. Available: {outputPoolLiquidity.toFixed(8)} {outputCurrency.toUpperCase()}.
@@ -376,9 +376,9 @@ function AmountStep({
 }
 
 function RiskBadge({ risk }: { risk: string }) {
-  if (risk === "low") return <ShieldCheck className="w-4 h-4 text-green-500 shrink-0" />;
-  if (risk === "medium") return <ShieldQuestion className="w-4 h-4 text-amber-500 shrink-0" />;
-  return <ShieldAlert className="w-4 h-4 text-red-500 shrink-0" />;
+  if (risk === "low") return <ShieldCheck className="w-4 h-4 retro-turquoise-accent shrink-0" />;
+  if (risk === "medium") return <ShieldQuestion className="w-4 h-4 retro-orange-accent shrink-0" />;
+  return <ShieldAlert className="w-4 h-4 text-destructive shrink-0" />;
 }
 
 function DestinationsStep({
@@ -441,10 +441,10 @@ function DestinationsStep({
       </p>
 
       {walletAddress && outputCurrency === "eth" && (
-        <Card className="p-3 border-primary/20 bg-primary/5 mb-4">
+        <Card className="p-3 border-2 border-primary/30 bg-primary/5 mb-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Wallet className="w-4 h-4 text-primary shrink-0" />
+              <Wallet className="w-4 h-4 retro-turquoise-accent shrink-0" />
               <span className="text-xs text-muted-foreground truncate">
                 Connected: <span className="font-mono">{walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}</span>
               </span>
@@ -484,7 +484,7 @@ function DestinationsStep({
                 )}
               </div>
               {addrRisk && (
-                <p className={`text-xs mt-1 ml-1 ${addrRisk.risk === "low" ? "text-green-500" : addrRisk.risk === "medium" ? "text-amber-500" : "text-red-500"}`} data-testid={`text-risk-${i}`}>
+                <p className={`text-xs mt-1 ml-1 ${addrRisk.risk === "low" ? "retro-turquoise-accent" : addrRisk.risk === "medium" ? "retro-orange-accent" : "text-destructive"}`} data-testid={`text-risk-${i}`}>
                   {addrRisk.reason}
                 </p>
               )}
@@ -501,10 +501,10 @@ function DestinationsStep({
       </div>
 
       {validAddresses.length > 0 && (
-        <Card className="p-3 border-primary/20 bg-primary/5 mb-6">
+        <Card className="p-3 border-2 border-primary/30 bg-primary/5 mb-6">
           <div className="flex items-center gap-2 mb-2">
-            <Brain className="w-4 h-4 text-primary" />
-            <span className="text-xs font-semibold text-primary">AI Risk Analysis</span>
+            <Brain className="w-4 h-4 retro-turquoise-accent" />
+            <span className="text-xs font-semibold font-mono uppercase tracking-wider text-primary">AI Risk Analysis</span>
           </div>
           {!riskCheck.data && !riskCheck.isPending && (
             <div className="space-y-1">
@@ -543,8 +543,8 @@ function DestinationsStep({
         </Card>
       )}
 
-      <Card className="p-4 border-border/50 bg-card/50 mb-6">
-        <h4 className="font-medium text-sm mb-3">Order summary</h4>
+      <Card className="p-4 mb-6">
+        <h4 className="font-medium text-sm mb-3 font-mono uppercase tracking-wider">Order summary</h4>
         <div className="space-y-2 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Deposit Currency</span>
@@ -577,8 +577,8 @@ function DestinationsStep({
         </div>
       </Card>
 
-      <div className="flex items-start gap-2 p-3 rounded-md bg-amber-500/10 border border-amber-500/20 mb-6 text-sm">
-        <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+      <div className="flex items-start gap-2 p-3 rounded-sm bg-[hsl(var(--retro-orange)/0.10)] border-2 border-[hsl(var(--retro-orange)/0.30)] mb-6 text-sm">
+        <AlertTriangle className="w-4 h-4 retro-orange-accent mt-0.5 shrink-0" />
         <p className="text-muted-foreground">
           Double-check all destination addresses. Transactions cannot be reversed once initiated.
         </p>
@@ -628,7 +628,7 @@ function ConfirmationStep({
       transition={{ duration: 0.4 }}
     >
       <div className="text-center mb-8">
-        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+        <div className="w-16 h-16 rounded-sm bg-primary/10 border-2 border-primary/20 flex items-center justify-center mx-auto mb-4">
           <Check className="w-8 h-8 text-primary" />
         </div>
         <h2 className="text-2xl font-bold mb-2">Mix order created</h2>
@@ -639,8 +639,8 @@ function ConfirmationStep({
       </div>
 
       <div className="space-y-4">
-        <Card className="p-4 border-border/50 bg-card/50">
-          <Label className="text-xs text-muted-foreground mb-2 block">Session Code</Label>
+        <Card className="p-4">
+          <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">Session Code</Label>
           <div className="flex items-center gap-2">
             <code className="font-mono text-lg font-bold text-primary flex-1" data-testid="text-session-code">
               {order.sessionCode}
@@ -654,8 +654,8 @@ function ConfirmationStep({
           </p>
         </Card>
 
-        <Card className="p-4 border-border/50 bg-card/50">
-          <Label className="text-xs text-muted-foreground mb-2 block">Deposit Address</Label>
+        <Card className="p-4">
+          <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">Deposit Address</Label>
           <div className="flex items-center gap-2">
             <code className="font-mono text-sm break-all flex-1" data-testid="text-deposit-address">
               {order.depositAddress}
@@ -666,7 +666,7 @@ function ConfirmationStep({
           </div>
         </Card>
 
-        <Card className="p-4 border-border/50 bg-card/50 space-y-2 text-sm">
+        <Card className="p-4 space-y-2 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Expected amount</span>
             <span className="font-mono">{order.amount} {currency.toUpperCase()}</span>
@@ -679,7 +679,7 @@ function ConfirmationStep({
           )}
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Status</span>
-            <span className="font-mono text-amber-500">Awaiting deposit</span>
+            <span className="font-mono retro-orange-accent">Awaiting deposit</span>
           </div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Delay</span>
@@ -726,10 +726,10 @@ function StrategyGenerator({
   });
 
   return (
-    <Card className="p-4 border-primary/20 bg-primary/5 mb-6">
+    <Card className="p-4 border-2 border-primary/30 bg-primary/5 mb-6">
       <div className="flex items-center gap-2 mb-3">
-        <Sparkles className="w-4 h-4 text-primary" />
-        <span className="text-sm font-semibold text-primary">AI Mix Strategy</span>
+        <Sparkles className="w-4 h-4 retro-turquoise-accent" />
+        <span className="text-sm font-semibold font-mono uppercase tracking-wider text-primary">AI Mix Strategy</span>
       </div>
       <p className="text-xs text-muted-foreground mb-3">
         Describe what you want to achieve and let AI configure your mix.
@@ -952,15 +952,15 @@ export default function MixPage() {
                 {[1, 2, 3].map((s) => (
                   <div key={s} className="flex items-center gap-2 flex-1">
                     <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium shrink-0 transition-colors ${
-                        s <= step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                      className={`w-8 h-8 rounded-sm flex items-center justify-center text-sm font-mono font-bold shrink-0 transition-colors border-2 ${
+                        s <= step ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border"
                       }`}
                       data-testid={`step-indicator-${s}`}
                     >
                       {s}
                     </div>
                     {s < 3 && (
-                      <div className={`h-0.5 flex-1 rounded-full transition-colors ${s < step ? "bg-primary" : "bg-muted"}`} />
+                      <div className={`h-0.5 flex-1 rounded-sm transition-colors ${s < step ? "bg-primary" : "bg-muted"}`} />
                     )}
                   </div>
                 ))}

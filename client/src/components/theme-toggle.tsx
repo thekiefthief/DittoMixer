@@ -8,11 +8,12 @@ export function ThemeToggle() {
   return (
     <Button
       size="icon"
-      variant="ghost"
+      variant="outline"
       onClick={toggleTheme}
       data-testid="button-theme-toggle"
+      className="border-2"
     >
-      {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+      {theme === "dark" ? <Sun className="w-4 h-4 retro-orange-accent" /> : <Moon className="w-4 h-4" />}
     </Button>
   );
 }

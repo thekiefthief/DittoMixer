@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle, Coins, BarChart3, Users, Activity, ShieldCheck } from "lucide-react";
+import { ArrowRight, Lock, ChevronRight, TrendingUp, Wallet, FileText, HelpCircle, Coins, BarChart3, Users, Activity } from "lucide-react";
 import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
 import { motion } from "framer-motion";
@@ -12,7 +12,6 @@ import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 import { SEO } from "@/components/seo";
 import { Infographic } from "@/components/infographic";
-import { SecurityBanner } from "@/components/encryption-badge";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
@@ -453,91 +452,6 @@ export default function Home() {
                     <ChevronRight className="w-4 h-4 ml-1" />
                   </Button>
                 </Link>
-              </div>
-            </div>
-          </section>
-
-          <div className="memphis-zigzag w-full" />
-
-          <section aria-label="Privacy and security features" className="py-20 sm:py-28 px-4 sm:px-6">
-            <div className="max-w-5xl mx-auto">
-              <div className="text-center mb-16">
-                <h2 className="text-3xl sm:text-4xl font-bold mb-4">Built for privacy</h2>
-                <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                  Enterprise-grade security with zero-knowledge architecture
-                </p>
-              </div>
-
-              <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-50px" }}
-                variants={fadeUp}
-                custom={0}
-                className="mb-10"
-              >
-                <SecurityBanner />
-              </motion.div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {[
-                  {
-                    icon: Eye,
-                    title: "No Logs Policy",
-                    desc: "We never store IP addresses, browser fingerprints, or any personally identifiable information.",
-                    accentBg: "bg-[var(--memphis-mint)]",
-                    accentText: "text-black",
-                  },
-                  {
-                    icon: Route,
-                    title: "Multi-Hop Routing",
-                    desc: "Funds are routed through multiple intermediary wallets before reaching the destination.",
-                    accentBg: "bg-[var(--memphis-purple)]",
-                    accentText: "text-white",
-                  },
-                  {
-                    icon: Clock,
-                    title: "Time-Delayed Transfers",
-                    desc: "Configurable delays break temporal correlation between deposits and withdrawals.",
-                    accentBg: "bg-[var(--memphis-pink)]",
-                    accentText: "text-white",
-                  },
-                  {
-                    icon: Lock,
-                    title: "Session-Based Access",
-                    desc: "No accounts needed. Track your order with a one-time session code that expires after completion.",
-                    accentBg: "bg-[var(--memphis-yellow)]",
-                    accentText: "text-black",
-                  },
-                  {
-                    icon: ShieldCheck,
-                    title: "AES-256 Encrypted Storage",
-                    desc: "All wallet addresses and sensitive data are encrypted with AES-256-GCM before storage. Even database access reveals nothing.",
-                    accentBg: "bg-[var(--memphis-mint)]",
-                    accentText: "text-black",
-                  },
-                ].map((item, i) => (
-                  <motion.div
-                    key={item.title}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-50px" }}
-                    variants={fadeUp}
-                    custom={i}
-                  >
-                    <Card className="p-6 memphis-card" data-testid={`feature-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
-                      <div className="flex gap-4">
-                        <div className={`w-11 h-11 rounded-xl ${item.accentBg} ${item.accentText} border-[3px] border-black dark:border-white/30 flex items-center justify-center shrink-0 mt-0.5`}>
-                          <item.icon className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-lg mb-1">{item.title}</h3>
-                          <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
-                        </div>
-                      </div>
-                    </Card>
-                  </motion.div>
-                ))}
               </div>
             </div>
           </section>

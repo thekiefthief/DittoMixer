@@ -1,4 +1,5 @@
-import { Lock, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { Lock, ShieldCheck, Trash2, ChevronDown } from "lucide-react";
 
 export function EncryptionBadge({ className = "" }: { className?: string }) {
   return (
@@ -18,34 +19,48 @@ export function EncryptionIndicator({ className = "" }: { className?: string }) 
   );
 }
 
-export function SecurityBanner() {
+export function SecurityBar() {
+  const [open, setOpen] = useState(false);
+
+  const tiles = [
+    { Icon: Lock, label: "AES-256 Encrypted", color: "text-[var(--memphis-mint)]", bg: "bg-[var(--memphis-mint)]/10" },
+    { Icon: ShieldCheck, label: "Zero-Knowledge", color: "text-[var(--memphis-purple)]", bg: "bg-[var(--memphis-purple)]/10" },
+    { Icon: Trash2, label: "72hr Auto-Purge", color: "text-[var(--memphis-pink)]", bg: "bg-[var(--memphis-pink)]/10" },
+  ];
+
   return (
-    <div className="relative overflow-hidden rounded-2xl border-[3px] border-black dark:border-white/30 bg-gradient-to-r from-[var(--memphis-mint)]/10 via-[var(--memphis-purple)]/10 to-[var(--memphis-mint)]/10 p-6 sm:p-8" data-testid="banner-security">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--memphis-mint)]/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-      <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="w-14 h-14 rounded-xl bg-[var(--memphis-mint)] text-black border-[3px] border-black dark:border-white/30 flex items-center justify-center shrink-0">
-          <ShieldCheck className="w-7 h-7" />
+    <div className="fixed top-16 left-0 right-0 z-40" data-testid="security-bar">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full bg-background/95 backdrop-blur-md border-b border-border hover:bg-muted/50 transition-colors cursor-pointer"
+        data-testid="button-toggle-security-bar"
+        aria-expanded={open}
+        aria-controls="security-bar-content"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-center gap-2">
+          <Lock className="w-3 h-3 text-[var(--memphis-mint)]" />
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Security</span>
+          <ChevronDown className={`w-3 h-3 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
         </div>
-        <div className="flex-1">
-          <h3 className="text-lg font-bold mb-1">Your Data is Encrypted</h3>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            All sensitive data — wallet addresses, destination addresses, and webhook URLs — is encrypted
-            with AES-256-GCM before being stored. Combined with our zero-knowledge architecture and
-            automatic 72-hour data purge, your privacy is our top priority.
-          </p>
-          <div className="flex items-center gap-4 mt-3 flex-wrap">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--memphis-mint)]">
-              <Lock className="w-3 h-3" />
-              AES-256-GCM Encryption
-            </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--memphis-mint)]">
-              <ShieldCheck className="w-3 h-3" />
-              Zero-Knowledge Architecture
-            </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--memphis-mint)]">
-              <Lock className="w-3 h-3" />
-              72-Hour Auto-Purge
-            </div>
+      </button>
+
+      <div
+        id="security-bar-content"
+        className={`bg-background/95 backdrop-blur-md border-b border-border overflow-hidden transition-all duration-200 ease-in-out ${open ? "max-h-24" : "max-h-0 border-b-0"}`}
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5">
+          <div className="flex items-center justify-center gap-3 sm:gap-6">
+            {tiles.map((tile) => (
+              <div
+                key={tile.label}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${tile.bg}`}
+                data-testid={`security-tile-${tile.label.toLowerCase().replace(/\s/g, '-')}`}
+              >
+                <tile.Icon className={`w-3.5 h-3.5 ${tile.color}`} />
+                <span className={`text-xs font-bold ${tile.color} hidden sm:inline`}>{tile.label}</span>
+                <span className={`text-xs font-bold ${tile.color} sm:hidden`}>{tile.label.split(' ').pop()}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

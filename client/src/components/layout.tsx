@@ -5,6 +5,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { WalletButton } from "@/components/wallet-button";
 import { Menu, X } from "lucide-react";
 import { SiGithub } from "react-icons/si";
+import { SecurityBar } from "@/components/encryption-badge";
 import type { ReactNode } from "react";
 
 interface LayoutProps {
@@ -102,6 +103,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
           </div>
         )}
       </nav>
+      <SecurityBar />
       {children}
       <footer className="border-t-3 border-black dark:border-white/20 py-8 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">

@@ -3,7 +3,6 @@ import rateLimit from "express-rate-limit";
 const commonOpts = {
   standardHeaders: true,
   legacyHeaders: false,
-  validate: { xForwardedForHeader: false },
 } as const;
 
 export const apiLimiter = rateLimit({

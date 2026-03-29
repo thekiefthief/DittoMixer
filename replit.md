@@ -102,12 +102,19 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - Stake page: Each pool card shows estimated APY with defensive number parsing
 
 ## Backend Hardening
+- **Security headers**: `helmet` with full CSP (default-src 'self', script/style/font/img/connect directives), HSTS, X-Frame-Options, referrer-policy
+- **Response compression**: `compression` middleware for gzip/deflate on all responses
+- **Trust proxy**: `app.set("trust proxy", 1)` for correct client IP behind Replit's proxy
+- **Body size limits**: `express.json({ limit: "1mb" })` and `express.urlencoded({ limit: "1mb" })` to prevent payload abuse
+- **Graceful shutdown**: SIGTERM/SIGINT handlers close HTTP server, clear purge interval, drain DB pool with 10s forced timeout
+- **DB pool tuning**: `max: 20`, `idleTimeoutMillis: 30_000`, `connectionTimeoutMillis: 5_000` on pg Pool
 - **Decimal math**: `decimal.js` (precision 20, ROUND_HALF_UP) for all financial calculations
 - **DB transactions**: Mix creation and withdrawal use database transactions
-- **Rate limiting**: `express-rate-limit` with tiered limits (AI: 10/min, mix: 5/min, stake: 10/min, general API: 100/min)
-- **DB indexes**: Applied on frequently-queried columns (sessionCode, currency, status, createdAt, etc.)
+- **Rate limiting**: `express-rate-limit` with tiered limits (AI: 30/15min, mix: 20/hr, stake: 20/hr, general API: 100/15min) with proxy header validation enabled
+- **DB indexes**: Applied on frequently-queried columns (sessionCode, currency, status, createdAt, ownerFees.mixOrderId, ownerFees.currency, webhookDeliveries.mixOrderId/status)
 - **Seed guards**: Prevents re-seeding after purge in production
 - **N+1 fix**: Pool stats use aggregated SQL query instead of per-currency queries
+- **Client bundle optimization**: Vite manual chunk splitting (vendor, ui, query, motion) for optimal caching and parallel loading
 
 ## Key Files
 - `shared/schema.ts` - Data models (mixOrders, stakes, liquidityPool, referralCodes, webhookDeliveries tables), Zod validation schemas

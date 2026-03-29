@@ -64,7 +64,10 @@ export const ownerFees = pgTable("owner_fees", {
   amount: numeric("amount", { precision: 18, scale: 8 }).notNull(),
   ownerWallet: text("owner_wallet").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("owner_fees_order_idx").on(table.mixOrderId),
+  index("owner_fees_currency_idx").on(table.currency),
+]);
 
 export const referralCodes = pgTable("referral_codes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

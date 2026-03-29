@@ -1,8 +1,11 @@
 import express, { type Request, Response, NextFunction } from "express";
+import helmet from "helmet";
+import compression from "compression";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { storage } from "./storage";
+import { pool } from "./db";
 import { apiLimiter, aiLimiter, mixLimiter, stakeLimiter } from "./middleware/rate-limit";
 
 const app = express();
@@ -14,15 +17,40 @@ declare module "http" {
   }
 }
 
+app.set("trust proxy", 1);
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.jsdelivr.net"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com"],
+        imgSrc: ["'self'", "data:", "blob:", "https:"],
+        connectSrc: ["'self'", "wss:", "https:"],
+        frameSrc: ["'self'", "https:"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+  }),
+);
+
+app.use(compression());
+
 app.use(
   express.json({
+    limit: "1mb",
     verify: (req, _res, buf) => {
       req.rawBody = buf;
     },
   }),
 );
 
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: false, limit: "1mb" }));
 
 app.use("/api/ai", aiLimiter);
 app.use("/api/mix", mixLimiter);
@@ -61,6 +89,8 @@ app.use((req, res, next) => {
 
   next();
 });
+
+let purgeInterval: ReturnType<typeof setInterval> | undefined;
 
 (async () => {
   const { validateEncryptionKey } = await import("./encryption");
@@ -107,7 +137,7 @@ app.use((req, res, next) => {
   );
 
   const PURGE_INTERVAL_MS = 60 * 60 * 1000;
-  setInterval(async () => {
+  purgeInterval = setInterval(async () => {
     try {
       const deletedCount = await storage.deleteExpiredOrders();
       if (deletedCount > 0) {
@@ -118,3 +148,27 @@ app.use((req, res, next) => {
     }
   }, PURGE_INTERVAL_MS);
 })();
+
+function shutdown(signal: string) {
+  log(`${signal} received — shutting down gracefully`);
+  if (purgeInterval) clearInterval(purgeInterval);
+
+  httpServer.close(async () => {
+    log("HTTP server closed");
+    try {
+      await pool.end();
+      log("Database pool closed");
+    } catch (err) {
+      console.error("Error closing database pool:", err);
+    }
+    process.exit(0);
+  });
+
+  setTimeout(() => {
+    console.error("Graceful shutdown timed out — forcing exit");
+    process.exit(1);
+  }, 10_000);
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

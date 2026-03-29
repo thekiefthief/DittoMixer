@@ -30,7 +30,7 @@ function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
         const config = CURRENCY_REGISTRY[key];
         const entry = pool?.[key];
         return (
-          <Card key={key} className="p-5 border-border/50 bg-card/50" data-testid={`card-pool-${key}`}>
+          <Card key={key} className="p-5 memphis-card" data-testid={`card-pool-${key}`}>
             <div className="flex items-center gap-2 mb-3">
               <CurrencyIcon currency={key} className="w-6 h-6" />
               <span className="font-semibold">{config.name} Pool</span>
@@ -69,10 +69,10 @@ function PoolInsightsPanel() {
   });
 
   return (
-    <Card className="p-4 border border-primary/20 bg-primary/5 rounded-xl mb-6">
+    <Card className="p-4 memphis-card mb-6">
       <div className="flex items-center gap-2 mb-3">
         <Brain className="w-4 h-4 pop-mint" />
-        <span className="text-sm font-semibold text-primary">AI Pool Insights</span>
+        <span className="text-sm font-bold text-[var(--memphis-purple)] uppercase tracking-wider">AI Pool Insights</span>
       </div>
       {!insights.data && !insights.isPending && (
         <div className="space-y-1">
@@ -205,11 +205,11 @@ export default function StakePage() {
         </Link>
       }
     >
-      <main className="pt-14 pb-20">
+      <main className="pt-16 pb-20">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
           <div className="text-center mb-8">
-            <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
-              <TrendingUp className="w-7 h-7 text-primary" />
+            <div className="w-14 h-14 rounded-xl bg-[var(--memphis-mint)] border-[3px] border-black dark:border-white/30 flex items-center justify-center mx-auto mb-4">
+              <TrendingUp className="w-7 h-7 text-black" />
             </div>
             <h1 className="text-3xl font-bold mb-2">Provide Liquidity</h1>
             <p className="text-muted-foreground max-w-lg mx-auto">
@@ -222,31 +222,37 @@ export default function StakePage() {
 
           <PoolInsightsPanel />
 
-          <div className="flex gap-2 mb-6">
-            <Button
-              variant={tab === "deposit" ? "default" : "secondary"}
-              className="flex-1"
+          <div className="flex gap-3 mb-6">
+            <button
+              className={`flex-1 px-4 py-3 rounded-xl border-[3px] font-bold uppercase tracking-wider text-sm flex items-center justify-center gap-2 transition-all ${
+                tab === "deposit" 
+                  ? "border-black dark:border-white/30 bg-[var(--memphis-pink)] text-white shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)]" 
+                  : "border-black/20 dark:border-white/15 bg-card hover:border-black dark:hover:border-white/30"
+              }`}
               onClick={() => { setTab("deposit"); setStakeResult(null); }}
               data-testid="button-tab-deposit"
             >
-              <Wallet className="w-4 h-4 mr-1" />
+              <Wallet className="w-4 h-4" />
               Deposit
-            </Button>
-            <Button
-              variant={tab === "check" ? "default" : "secondary"}
-              className="flex-1"
+            </button>
+            <button
+              className={`flex-1 px-4 py-3 rounded-xl border-[3px] font-bold uppercase tracking-wider text-sm flex items-center justify-center gap-2 transition-all ${
+                tab === "check" 
+                  ? "border-black dark:border-white/30 bg-[var(--memphis-yellow)] text-black shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)]" 
+                  : "border-black/20 dark:border-white/15 bg-card hover:border-black dark:hover:border-white/30"
+              }`}
               onClick={() => setTab("check")}
               data-testid="button-tab-check"
             >
-              <Search className="w-4 h-4 mr-1" />
+              <Search className="w-4 h-4" />
               Check Stake
-            </Button>
+            </button>
           </div>
 
           {tab === "deposit" && !stakeResult && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4">Deposit to Pool</h3>
+              <Card className="p-6 memphis-card">
+                <h3 className="text-lg font-bold mb-4 uppercase tracking-wider">Deposit to Pool</h3>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
                   {SUPPORTED_CURRENCIES.map(key => {
@@ -255,8 +261,8 @@ export default function StakePage() {
                       <button
                         key={key}
                         onClick={() => setCurrency(key)}
-                        className={`p-4 rounded-md border-2 transition-all text-left ${
-                          currency === key ? "border-primary bg-primary/5" : "border-border/50 bg-card/30"
+                        className={`p-4 rounded-xl border-[3px] transition-all text-left ${
+                          currency === key ? "border-black dark:border-white/30 bg-[var(--memphis-mint)]/10 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)]" : "border-black/20 dark:border-white/15 hover:border-black dark:hover:border-white/30"
                         }`}
                         data-testid={`button-stake-${key}`}
                       >
@@ -300,8 +306,8 @@ export default function StakePage() {
                 </div>
 
                 {parsedAmount > 0 && (
-                  <Card className="p-4 bg-muted/30 mb-6">
-                    <h4 className="text-sm font-medium mb-2">Earnings estimate</h4>
+                  <Card className="p-4 memphis-card mb-6">
+                    <h4 className="text-sm font-bold mb-2 uppercase tracking-wider">Earnings estimate</h4>
                     <p className="text-xs text-muted-foreground">
                       Your projected pool share: <span className="font-mono text-primary">{(projectedPoolShare * 100).toFixed(2)}%</span>.
                       For every 1 {currency.toUpperCase()} mixed through the pool, you would earn approximately{" "}
@@ -311,24 +317,24 @@ export default function StakePage() {
                   </Card>
                 )}
 
-                <Button
-                  className="w-full"
+                <button
+                  className="memphis-btn rounded-xl w-full py-3 text-sm disabled:opacity-50"
                   disabled={!canStake || createStake.isPending}
                   onClick={() => createStake.mutate()}
                   data-testid="button-confirm-stake"
                 >
                   {createStake.isPending ? (
-                    <span className="flex items-center gap-2">
-                      <span className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                    <span className="flex items-center justify-center gap-2">
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                       Creating...
                     </span>
                   ) : (
                     <>
                       Deposit {parsedAmount > 0 ? `${parsedAmount} ${currency.toUpperCase()}` : ""}
-                      <ArrowRight className="w-4 h-4 ml-1" />
+                      <ArrowRight className="w-4 h-4 ml-1 inline" />
                     </>
                   )}
-                </Button>
+                </button>
               </Card>
             </motion.div>
           )}
@@ -340,8 +346,8 @@ export default function StakePage() {
               transition={{ duration: 0.4 }}
             >
               <div className="text-center mb-6">
-                <div className="w-16 h-16 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
-                  <Check className="w-8 h-8 text-primary" />
+                <div className="w-16 h-16 rounded-xl bg-[var(--memphis-mint)] border-[3px] border-black dark:border-white/30 flex items-center justify-center mx-auto mb-4">
+                  <Check className="w-8 h-8 text-black" />
                 </div>
                 <h2 className="text-2xl font-bold mb-2">Stake created</h2>
                 <p className="text-muted-foreground">
@@ -350,14 +356,14 @@ export default function StakePage() {
               </div>
 
               <div className="space-y-4">
-                <Card className="p-4">
-                  <Label className="text-xs text-muted-foreground mb-2 block font-medium">Session Code</Label>
+                <Card className="p-4 memphis-card">
+                  <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">Session Code</Label>
                   <div className="flex items-center gap-2">
-                    <code className="font-mono text-lg font-bold text-primary flex-1" data-testid="text-stake-session-code">
+                    <code className="font-mono text-lg font-bold text-[var(--memphis-purple)] flex-1" data-testid="text-stake-session-code">
                       {stakeResult.sessionCode}
                     </code>
                     <Button size="icon" variant="ghost" onClick={() => handleCopy(stakeResult.sessionCode)} data-testid="button-copy-stake-session">
-                      {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <Check className="w-4 h-4 text-[var(--memphis-mint)]" /> : <Copy className="w-4 h-4" />}
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
@@ -365,8 +371,8 @@ export default function StakePage() {
                   </p>
                 </Card>
 
-                <Card className="p-4">
-                  <Label className="text-xs text-muted-foreground mb-2 block font-medium">Deposit Address</Label>
+                <Card className="p-4 memphis-card">
+                  <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">Deposit Address</Label>
                   <div className="flex items-center gap-2">
                     <code className="font-mono text-sm break-all flex-1" data-testid="text-stake-deposit-address">
                       {stakeResult.depositAddress}
@@ -377,7 +383,7 @@ export default function StakePage() {
                   </div>
                 </Card>
 
-                <Card className="p-4 space-y-2 text-sm">
+                <Card className="p-4 space-y-2 text-sm memphis-card">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">Amount</span>
                     <span className="font-mono">{stakeResult.amount} {stakeResult.currency.toUpperCase()}</span>
@@ -392,13 +398,13 @@ export default function StakePage() {
                   )}
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">Status</span>
-                    <span className="font-mono text-primary">Active</span>
+                    <span className="font-mono text-[var(--memphis-mint)] font-bold">Active</span>
                   </div>
                 </Card>
 
                 <div className="flex gap-3 pt-2">
-                  <Button
-                    className="flex-1"
+                  <button
+                    className="memphis-btn rounded-xl flex-1 py-3 text-sm"
                     onClick={() => {
                       setTab("check");
                       setLookupCode(stakeResult.sessionCode);
@@ -407,11 +413,11 @@ export default function StakePage() {
                     data-testid="button-check-my-stake"
                   >
                     Check My Stake
-                    <ArrowRight className="w-4 h-4 ml-1" />
-                  </Button>
-                  <Button variant="secondary" onClick={() => { setStakeResult(null); setAmount(""); }} data-testid="button-new-stake">
+                    <ArrowRight className="w-4 h-4 ml-1 inline" />
+                  </button>
+                  <button className="memphis-btn-yellow rounded-xl px-6 py-3 text-sm" onClick={() => { setStakeResult(null); setAmount(""); }} data-testid="button-new-stake">
                     New Stake
-                  </Button>
+                  </button>
                 </div>
               </div>
             </motion.div>
@@ -446,9 +452,9 @@ export default function StakePage() {
               )}
 
               {stakeError && searchCode && (
-                <Card className="p-6 text-center">
+                <Card className="p-6 text-center memphis-card">
                   <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-                  <h3 className="font-semibold mb-1">Stake not found</h3>
+                  <h3 className="font-bold mb-1">Stake not found</h3>
                   <p className="text-sm text-muted-foreground">
                     No stake matches that session code. Please check and try again.
                   </p>
@@ -461,11 +467,11 @@ export default function StakePage() {
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-4"
                 >
-                  <Card className="p-5">
+                  <Card className="p-5 memphis-card">
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-2">
                         <CurrencyIcon currency={foundStake.currency} className="w-6 h-6" />
-                        <span className="font-bold text-lg">{foundStake.currency.toUpperCase()} Stake</span>
+                        <span className="font-bold text-lg uppercase">{foundStake.currency} Stake</span>
                       </div>
                       <span
                         className={`text-sm font-medium ${foundStake.status === "active" ? "text-primary" : "text-muted-foreground"}`}
@@ -510,25 +516,24 @@ export default function StakePage() {
                   </Card>
 
                   {foundStake.status === "active" && (
-                    <Button
-                      variant="destructive"
-                      className="w-full"
+                    <button
+                      className="memphis-btn-yellow rounded-xl w-full py-3 text-sm disabled:opacity-50"
                       disabled={withdrawStake.isPending}
                       onClick={() => withdrawStake.mutate(foundStake.sessionCode)}
                       data-testid="button-withdraw-stake"
                     >
                       {withdrawStake.isPending ? (
-                        <span className="flex items-center gap-2">
-                          <span className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                        <span className="flex items-center justify-center gap-2">
+                          <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
                           Withdrawing...
                         </span>
                       ) : (
                         <>
-                          <LogOut className="w-4 h-4 mr-1" />
+                          <LogOut className="w-4 h-4 mr-1 inline" />
                           Withdraw Stake + Rewards
                         </>
                       )}
-                    </Button>
+                    </button>
                   )}
                 </motion.div>
               )}

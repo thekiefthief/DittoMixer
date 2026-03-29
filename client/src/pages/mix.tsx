@@ -67,8 +67,8 @@ function CurrencyStep({
                   setOutputCurrency(key);
                 }
               }}
-              className={`p-6 rounded-xl border transition-all text-left ${
-                currency === key ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/30"
+              className={`p-6 rounded-xl border-[3px] transition-all text-left ${
+                currency === key ? "border-black dark:border-white/30 bg-[var(--memphis-mint)]/10 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)]" : "border-black/20 dark:border-white/15 hover:border-black dark:hover:border-white/30"
               }`}
               data-testid={`button-select-${key}`}
             >
@@ -616,8 +616,8 @@ function ConfirmationStep({
       transition={{ duration: 0.4 }}
     >
       <div className="text-center mb-8">
-        <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
-          <Check className="w-8 h-8 text-primary" />
+        <div className="w-16 h-16 rounded-xl bg-[var(--memphis-mint)] border-[3px] border-black dark:border-white/30 flex items-center justify-center mx-auto mb-4">
+          <Check className="w-8 h-8 text-black" />
         </div>
         <h2 className="text-2xl font-bold mb-2">Mix order created</h2>
         <p className="text-muted-foreground">
@@ -627,14 +627,14 @@ function ConfirmationStep({
       </div>
 
       <div className="space-y-4">
-        <Card className="p-4">
-          <Label className="text-xs text-muted-foreground mb-2 block font-medium">Session Code</Label>
+        <Card className="p-4 memphis-card">
+          <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">Session Code</Label>
           <div className="flex items-center gap-2">
-            <code className="font-mono text-lg font-bold text-primary flex-1" data-testid="text-session-code">
+            <code className="font-mono text-lg font-bold text-[var(--memphis-purple)] flex-1" data-testid="text-session-code">
               {order.sessionCode}
             </code>
             <Button size="icon" variant="ghost" onClick={() => onCopy(order.sessionCode)} data-testid="button-copy-session">
-              {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-[var(--memphis-mint)]" /> : <Copy className="w-4 h-4" />}
             </Button>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
@@ -642,8 +642,8 @@ function ConfirmationStep({
           </p>
         </Card>
 
-        <Card className="p-4">
-          <Label className="text-xs text-muted-foreground mb-2 block font-medium">Deposit Address</Label>
+        <Card className="p-4 memphis-card">
+          <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">Deposit Address</Label>
           <div className="flex items-center gap-2">
             <code className="font-mono text-sm break-all flex-1" data-testid="text-deposit-address">
               {order.depositAddress}
@@ -654,7 +654,7 @@ function ConfirmationStep({
           </div>
         </Card>
 
-        <Card className="p-4 space-y-2 text-sm">
+        <Card className="p-4 space-y-2 text-sm memphis-card">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Expected amount</span>
             <span className="font-mono">{order.amount} {currency.toUpperCase()}</span>
@@ -677,15 +677,15 @@ function ConfirmationStep({
 
         <div className="flex gap-3 pt-2">
           <Link href={`/status?code=${order.sessionCode}`} className="flex-1">
-            <Button className="w-full" data-testid="button-track-order">
+            <button className="memphis-btn rounded-xl w-full py-3 text-sm" data-testid="button-track-order">
               Track Order
-              <ArrowRight className="w-4 h-4 ml-1" />
-            </Button>
+              <ArrowRight className="w-4 h-4 ml-1 inline" />
+            </button>
           </Link>
           <Link href="/">
-            <Button variant="secondary" data-testid="button-return-home">
+            <button className="memphis-btn-yellow rounded-xl px-6 py-3 text-sm" data-testid="button-return-home">
               Home
-            </Button>
+            </button>
           </Link>
         </div>
       </div>
@@ -714,10 +714,10 @@ function StrategyGenerator({
   });
 
   return (
-    <Card className="p-4 border border-primary/20 bg-primary/5 rounded-xl mb-6">
+    <Card className="p-4 memphis-card mb-6">
       <div className="flex items-center gap-2 mb-3">
         <Sparkles className="w-4 h-4 pop-mint" />
-        <span className="text-sm font-semibold text-primary">AI Mix Strategy</span>
+        <span className="text-sm font-bold text-[var(--memphis-purple)] uppercase tracking-wider">AI Mix Strategy</span>
       </div>
       <p className="text-xs text-muted-foreground mb-3">
         Describe what you want to achieve and let AI configure your mix.
@@ -931,28 +931,32 @@ export default function MixPage() {
         </Link>
       }
     >
-      <main className="pt-14 pb-20">
+      <main className="pt-16 pb-20">
         <div className="max-w-xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
           {step < 4 && (
             <div className="mb-8">
               <div className="flex items-center gap-2 mb-4">
-                {[1, 2, 3].map((s) => (
-                  <div key={s} className="flex items-center gap-2 flex-1">
-                    <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 transition-colors border ${
-                        s <= step ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border"
-                      }`}
-                      data-testid={`step-indicator-${s}`}
-                    >
-                      {s}
+                {[1, 2, 3].map((s) => {
+                  const colors = ["bg-[var(--memphis-pink)]", "bg-[var(--memphis-mint)]", "bg-[var(--memphis-yellow)]"];
+                  const textColors = ["text-white", "text-black", "text-black"];
+                  return (
+                    <div key={s} className="flex items-center gap-2 flex-1">
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold shrink-0 transition-colors border-[3px] border-black dark:border-white/30 ${
+                          s <= step ? `${colors[s-1]} ${textColors[s-1]}` : "bg-muted text-muted-foreground"
+                        }`}
+                        data-testid={`step-indicator-${s}`}
+                      >
+                        {s}
+                      </div>
+                      {s < 3 && (
+                        <div className={`h-1 flex-1 rounded-full transition-colors border border-black/10 dark:border-white/10 ${s < step ? "bg-[var(--memphis-purple)]" : "bg-muted"}`} />
+                      )}
                     </div>
-                    {s < 3 && (
-                      <div className={`h-0.5 flex-1 rounded-full transition-colors ${s < step ? "bg-primary" : "bg-muted"}`} />
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground font-bold uppercase tracking-wider">
                 Step {step} of 3:{" "}
                 {step === 1 ? "Choose currency" : step === 2 ? "Enter amount" : "Set destinations"}
               </p>

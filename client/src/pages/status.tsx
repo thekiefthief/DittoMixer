@@ -15,10 +15,10 @@ import type { MixOrder } from "@shared/schema";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
   pending: { label: "Awaiting Deposit", color: "pop-coral", progress: 10 },
-  received: { label: "Deposit Received", color: "text-primary", progress: 30 },
-  mixing: { label: "Mixing in Progress", color: "text-primary", progress: 60 },
-  sending: { label: "Sending to Destinations", color: "text-primary", progress: 85 },
-  completed: { label: "Completed", color: "text-primary", progress: 100 },
+  received: { label: "Deposit Received", color: "text-[var(--memphis-purple)]", progress: 30 },
+  mixing: { label: "Mixing in Progress", color: "text-[var(--memphis-purple)]", progress: 60 },
+  sending: { label: "Sending to Destinations", color: "text-[var(--memphis-mint)]", progress: 85 },
+  completed: { label: "Completed", color: "text-[var(--memphis-mint)]", progress: 100 },
   failed: { label: "Failed", color: "text-destructive", progress: 0 },
 };
 
@@ -70,10 +70,15 @@ export default function StatusPage() {
         </Link>
       }
     >
-      <main className="pt-14 pb-20">
+      <main className="pt-16 pb-20">
         <div className="max-w-xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
-          <h2 className="text-2xl font-bold mb-2">Track your order</h2>
-          <p className="text-muted-foreground mb-6">Enter your session code to check the status of your mix</p>
+          <div className="text-center mb-8">
+            <div className="w-14 h-14 rounded-xl bg-[var(--memphis-yellow)] border-[3px] border-black dark:border-white/30 flex items-center justify-center mx-auto mb-4">
+              <Search className="w-7 h-7 text-black" />
+            </div>
+            <h2 className="text-2xl font-bold mb-2">Track your order</h2>
+            <p className="text-muted-foreground">Enter your session code to check the status of your mix</p>
+          </div>
 
           <div className="flex gap-2 mb-8">
             <Input
@@ -81,13 +86,18 @@ export default function StatusPage() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              className="font-mono"
+              className="font-mono border-[3px] border-black/20 dark:border-white/20 rounded-xl"
               data-testid="input-session-code"
             />
-            <Button onClick={handleSearch} disabled={!code.trim()} data-testid="button-search-order">
-              <Search className="w-4 h-4 mr-1" />
+            <button
+              onClick={handleSearch}
+              disabled={!code.trim()}
+              className="memphis-btn rounded-xl px-5 py-2 text-sm disabled:opacity-50"
+              data-testid="button-search-order"
+            >
+              <Search className="w-4 h-4 mr-1 inline" />
               Search
-            </Button>
+            </button>
           </div>
 
           {isLoading && searchCode && (
@@ -97,7 +107,7 @@ export default function StatusPage() {
               className="flex flex-col items-center py-16 text-muted-foreground"
             >
               <Loader2 className="w-8 h-8 animate-spin mb-3" />
-              <p className="text-sm">Looking up order...</p>
+              <p className="text-sm font-bold uppercase tracking-wider">Looking up order...</p>
             </motion.div>
           )}
 
@@ -106,29 +116,29 @@ export default function StatusPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <Card className="p-6 text-center">
+              <Card className="p-6 text-center memphis-card">
                 <AlertCircle className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
                 {(error as Error).message?.includes("404") ? (
                   <>
-                    <h3 className="font-semibold mb-1">Order not found</h3>
+                    <h3 className="font-bold mb-1">Order not found</h3>
                     <p className="text-sm text-muted-foreground mb-4">
                       No mix order matches that session code. Please check the code and try again.
                     </p>
                     <Link href="/mix">
-                      <Button size="sm" data-testid="button-create-new">
+                      <button className="memphis-btn-mint rounded-xl px-6 py-2 text-sm" data-testid="button-create-new">
                         Create a new mix
-                      </Button>
+                      </button>
                     </Link>
                   </>
                 ) : (
                   <>
-                    <h3 className="font-semibold mb-1">Connection error</h3>
+                    <h3 className="font-bold mb-1">Connection error</h3>
                     <p className="text-sm text-muted-foreground mb-4">
                       Unable to reach the server. Please check your connection and try again.
                     </p>
-                    <Button size="sm" onClick={() => refetch()} data-testid="button-retry">
+                    <button className="memphis-btn rounded-xl px-6 py-2 text-sm" onClick={() => refetch()} data-testid="button-retry">
                       Retry
-                    </Button>
+                    </button>
                   </>
                 )}
               </Card>
@@ -141,32 +151,32 @@ export default function StatusPage() {
               animate={{ opacity: 1, y: 0 }}
               className="space-y-4"
             >
-              <Card className="p-5">
+              <Card className="p-5 memphis-card">
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
                     <CurrencyIcon currency={order.currency} className="w-6 h-6" />
-                    <span className="font-bold text-lg">{order.currency.toUpperCase()} Mix</span>
+                    <span className="font-bold text-lg uppercase">{order.currency} Mix</span>
                   </div>
-                  <span className={`text-sm font-medium ${statusInfo.color}`} data-testid="text-order-status">
+                  <span className={`text-sm font-bold uppercase tracking-wider ${statusInfo.color}`} data-testid="text-order-status">
                     {statusInfo.label}
                   </span>
                 </div>
 
-                <Progress value={statusInfo.progress} className="h-2 mb-2" />
-                <p className="text-xs text-muted-foreground text-right">{statusInfo.progress}%</p>
+                <Progress value={statusInfo.progress} className="h-2.5 mb-2" />
+                <p className="text-xs text-muted-foreground text-right font-mono">{statusInfo.progress}%</p>
               </Card>
 
-              <Card className="p-5 space-y-3">
+              <Card className="p-5 space-y-3 memphis-card">
                 <div className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-muted-foreground">Session Code</span>
+                  <span className="text-muted-foreground font-bold uppercase text-xs tracking-wider">Session Code</span>
                   <div className="flex items-center gap-1.5">
-                    <code className="font-mono text-primary" data-testid="text-status-session-code">{order.sessionCode}</code>
+                    <code className="font-mono text-[var(--memphis-purple)]" data-testid="text-status-session-code">{order.sessionCode}</code>
                     <button
                       onClick={() => handleCopy(order.sessionCode)}
                       className="text-muted-foreground"
                       data-testid="button-copy-status-session"
                     >
-                      {copied ? <Check className="w-3.5 h-3.5 text-primary" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copied ? <Check className="w-3.5 h-3.5 text-[var(--memphis-mint)]" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
@@ -197,27 +207,27 @@ export default function StatusPage() {
                 {order.outputCurrency && order.outputCurrency !== order.currency && (
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="text-muted-foreground">Output Currency</span>
-                    <span className="font-mono text-primary">{order.outputCurrency.toUpperCase()}</span>
+                    <span className="font-mono text-[var(--memphis-purple)]">{order.outputCurrency.toUpperCase()}</span>
                   </div>
                 )}
 
-                <div className="border-t border-border pt-3 flex items-center justify-between gap-2">
-                  <span className="font-medium text-sm">You receive</span>
-                  <span className="font-mono font-bold text-primary">
+                <div className="border-t-[3px] border-black/10 dark:border-white/10 pt-3 flex items-center justify-between gap-2">
+                  <span className="font-bold text-sm uppercase tracking-wider">You receive</span>
+                  <span className="font-mono font-bold gradient-text text-lg">
                     {order.totalReceived || (parseFloat(order.amount) - parseFloat(order.serviceFee) - parseFloat(order.networkFee)).toFixed(8)} {(order.outputCurrency || order.currency).toUpperCase()}
                   </span>
                 </div>
               </Card>
 
-              <Card className="p-5">
-                <Label className="text-xs text-muted-foreground mb-2 block font-medium">Deposit Address</Label>
+              <Card className="p-5 memphis-card">
+                <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">Deposit Address</Label>
                 <code className="font-mono text-sm break-all block" data-testid="text-status-deposit-address">
                   {order.depositAddress}
                 </code>
               </Card>
 
-              <Card className="p-5">
-                <Label className="text-xs text-muted-foreground mb-2 block font-medium">
+              <Card className="p-5 memphis-card">
+                <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">
                   Destination Addresses ({(order.destinationAddresses as string[]).length})
                 </Label>
                 <div className="space-y-2">
@@ -229,7 +239,7 @@ export default function StatusPage() {
                 </div>
               </Card>
 
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-primary/5 border border-primary/20 text-sm">
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-[var(--memphis-mint)]/10 border-[3px] border-black/10 dark:border-white/10 text-sm">
                 <Shield className="w-4 h-4 pop-mint mt-0.5 shrink-0" />
                 <p className="text-muted-foreground">
                   This page auto-refreshes every 10 seconds. All order data is automatically purged 72 hours after creation.
@@ -237,14 +247,13 @@ export default function StatusPage() {
               </div>
 
               <div className="pt-2">
-                <Button
-                  variant="secondary"
-                  className="w-full"
+                <button
+                  className="memphis-btn-yellow rounded-xl w-full py-3 text-sm"
                   onClick={() => refetch()}
                   data-testid="button-refresh-status"
                 >
                   Refresh Status
-                </Button>
+                </button>
               </div>
             </motion.div>
           )}
@@ -255,7 +264,9 @@ export default function StatusPage() {
               animate={{ opacity: 1 }}
               className="text-center py-16"
             >
-              <Search className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
+              <div className="w-16 h-16 rounded-xl bg-muted border-[3px] border-black/10 dark:border-white/10 flex items-center justify-center mx-auto mb-4">
+                <Search className="w-8 h-8 text-muted-foreground/40" />
+              </div>
               <p className="text-muted-foreground text-sm">
                 Enter your session code above to track your mix order
               </p>

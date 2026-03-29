@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { createMixRequestSchema, createStakeRequestSchema } from "@shared/schema";
-import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, FEE_SPLIT, OWNER_WALLET } from "@shared/constants";
+import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, FEE_SPLIT } from "@shared/constants";
+import { getOwnerWallet } from "./owner-wallet";
 import { getCurrency, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { randomBytes } from "crypto";
 import { registerAIRoutes } from "./ai-routes";
@@ -163,7 +164,7 @@ export async function registerRoutes(
         ownerFee: {
           currency: outCurrency,
           amount: ownerFeeDec.toFixed(8),
-          ownerWallet: OWNER_WALLET[outCurrency] || OWNER_WALLET.btc,
+          ownerWallet: getOwnerWallet(outCurrency),
         },
         feeDistributions,
         poolUpdates,

@@ -198,9 +198,9 @@ para(
 );
 
 subheading("Fee Structure");
-mono("Mix Fee:        1.5% of transaction amount");
-mono("LP Share:       50% of fee (0.75%)");
-mono("Operations:     50% of fee (0.75%)");
+mono("Mix Fee:        2% of transaction amount");
+mono("LP Share:       50% of fee (1%)");
+mono("Operations:     50% of fee (1%)");
 mono("Network Fees:   Passed through at cost");
 
 subheading("How Liquidity Provision Works");

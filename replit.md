@@ -26,7 +26,7 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 4. System generates a unique deposit address and session code
 5. User sends crypto to deposit address
 6. After delay, clean funds from the liquidity pool are distributed to destinations
-7. 1.5% service fee deducted: 50% to liquidity providers (proportional to pool share), 50% to owner wallet
+7. 2% service fee deducted: 50% to liquidity providers (proportional to pool share), 50% to owner wallet
 
 ## Flow — Staking (Liquidity Provision)
 1. User selects currency from all supported currencies and enters amount to deposit

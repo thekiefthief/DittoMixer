@@ -41,7 +41,7 @@ const faqItems = [
   {
     question: "What are the fees for using CryptoShaker?",
     answer:
-      "CryptoShaker charges a flat 1.5% fee per mix transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts vary by currency.",
+      "CryptoShaker charges a flat 2% fee per mix transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts vary by currency.",
   },
   {
     question: "Do I need to create an account to use CryptoShaker?",

@@ -1,17 +1,17 @@
 # CryptoShaker - Privacy-First Crypto Mixer
 
 ## Overview
-CryptoShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a community-funded liquidity pool. Liquidity providers deposit BTC/ETH to fund the mixer and earn a share of transaction fees.
+CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a community-funded liquidity pool. Supports BTC, ETH, LTC, XMR, SOL, and USDT. Liquidity providers deposit any supported currency to fund the mixer and earn a share of transaction fees.
 
 ## Architecture
 - **Frontend**: React + TypeScript with Vite, Tailwind CSS, shadcn/ui components
 - **Backend**: Express.js REST API
 - **Database**: PostgreSQL with Drizzle ORM
 - **Routing**: wouter (frontend), Express (backend API)
-- **Shared**: Common constants (`shared/constants.ts`) and schema types (`shared/schema.ts`) used by both frontend and backend
+- **Shared**: Centralized currency registry (`shared/currencies.ts`), derived constants (`shared/constants.ts`), and schema types (`shared/schema.ts`) used by both frontend and backend
 
 ## Flow — Mixing
-1. User selects input currency (BTC/ETH) and optionally enables cross-currency output
+1. User selects input currency from all supported currencies and optionally enables cross-currency output
 2. User enters amount and sets time delay for anonymity
 3. User provides 1-5 destination addresses
 4. System generates a unique deposit address and session code
@@ -20,7 +20,7 @@ CryptoShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-
 7. 1.5% service fee deducted: 50% to liquidity providers (proportional to pool share), 50% to owner wallet
 
 ## Flow — Staking (Liquidity Provision)
-1. User selects currency (BTC/ETH) and enters amount to deposit
+1. User selects currency from all supported currencies and enters amount to deposit
 2. System generates a session code and deposit address
 3. User sends crypto to deposit address
 4. Rewards accumulate from the 50% fee share of every mix using that currency's pool
@@ -45,11 +45,15 @@ CryptoShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-
 - **Config**: `client/src/lib/web3modal.ts` - Web3Modal initialization with chain configs (Ethereum, Sepolia, Polygon, Arbitrum), project metadata, theme settings
 - **Context**: `client/src/hooks/use-wallet.tsx` - WalletProvider wrapping the app using Web3Modal React hooks (useWeb3ModalAccount, useWeb3Modal, useDisconnect)
 - **UI**: `client/src/components/wallet-button.tsx` - Header button showing "Connect Wallet" (opens Web3Modal picker) or truncated address with dropdown menu (copy address, network info, disconnect)
+- **Mix Page Integration**: When wallet is connected and output currency uses EVM addresses (ETH, USDT), the connected address auto-populates the first destination field on step 3. A "Use Wallet" button also allows manual re-fill. Manual entry always remains as fallback.
+- **Stake Page Integration**: When wallet is connected and currency uses EVM addresses (ETH, USDT), shows the connected wallet address as the staker identity
 - **Env Var**: `VITE_WALLETCONNECT_PROJECT_ID` - WalletConnect project ID (get free from cloud.walletconnect.com)
 
 ## Key Files
 - `shared/schema.ts` - Data models (mixOrders, stakes, liquidityPool tables), Zod validation schemas
-- `shared/constants.ts` - Shared constants (FEE_RATE, FEE_SPLIT, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, OWNER_WALLET)
+- `shared/currencies.ts` - Centralized currency registry defining all supported currencies (symbol, name, fees, address regex, mock address config, owner wallets)
+- `shared/constants.ts` - Derived shared constants (FEE_RATE, FEE_SPLIT, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, OWNER_WALLET) from currency registry
+- `client/src/components/currency-icon.tsx` - Dynamic currency icon component mapping currency keys to react-icons/si icons
 - `server/routes.ts` - API endpoints: POST/GET /api/mix, POST /api/stake, GET /api/stake/:sessionCode, POST /api/stake/:sessionCode/withdraw, GET /api/pool
 - `server/ai-routes.ts` - All five AI-powered API endpoints (chat, delay optimizer, risk check, pool insights, mix strategy)
 - `server/openai.ts` - Shared OpenAI client module with lazy initialization and helpers for chat/JSON completions
@@ -82,8 +86,8 @@ CryptoShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-
 - No logs of personal data stored
 - All order data auto-purges after 72 hours (implemented via hourly cleanup in server/index.ts)
 - Simulated blockchain addresses (demo mode)
-- Destination address format validation (BTC: bc1/1/3 prefix; ETH: 0x + 40 hex chars)
+- Destination address format validation per-currency via centralized regex patterns in currency registry
 - Fee split: 50% to liquidity providers (proportional to stake), 50% to owner wallet
-- Cross-currency mixing: opt-in via outputCurrency field; deposit BTC receive ETH or vice versa
+- Cross-currency mixing: opt-in via outputCurrency field; mix between any supported currency pair
 - Rewards paid in native currency (BTC fees → BTC rewards, ETH fees → ETH rewards)
 - Liquidity providers can withdraw staked amount + rewards at any time

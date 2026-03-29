@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Search, Copy, Check, Clock, Shield, AlertCircle, Loader2 } from "lucide-react";
-import { SiBitcoin, SiEthereum } from "react-icons/si";
+import { CurrencyIcon } from "@/components/currency-icon";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -144,11 +144,7 @@ export default function StatusPage() {
               <Card className="p-5">
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
-                    {order.currency === "btc" ? (
-                      <SiBitcoin className="w-6 h-6 pop-coral" />
-                    ) : (
-                      <SiEthereum className="w-6 h-6 text-primary" />
-                    )}
+                    <CurrencyIcon currency={order.currency} className="w-6 h-6" />
                     <span className="font-bold text-lg">{order.currency.toUpperCase()} Mix</span>
                   </div>
                   <span className={`text-sm font-medium ${statusInfo.color}`} data-testid="text-order-status">

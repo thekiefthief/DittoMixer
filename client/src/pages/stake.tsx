@@ -11,7 +11,8 @@ import {
   ArrowLeft, ArrowRight, Copy, Check, Search, Wallet,
   TrendingUp, AlertCircle, Loader2, LogOut, Brain, Sparkles,
 } from "lucide-react";
-import { SiBitcoin, SiEthereum } from "react-icons/si";
+import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
+import { CurrencyIcon } from "@/components/currency-icon";
 import { Layout } from "@/components/layout";
 import { copyToClipboard } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -19,64 +20,42 @@ import type { Stake } from "@shared/schema";
 import { MIN_STAKE_AMOUNTS, FEE_RATE, FEE_SPLIT } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 
-type Currency = "btc" | "eth";
-type PoolStats = {
-  btc: { totalStaked: string; totalRewards: string; providers: number };
-  eth: { totalStaked: string; totalRewards: string; providers: number };
-};
+type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
+type PoolStats = Record<string, PoolEntry>;
 
 function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-      <Card className="p-5" data-testid="card-pool-btc">
-        <div className="flex items-center gap-2 mb-3">
-          <SiBitcoin className="w-6 h-6 pop-coral" />
-          <span className="font-semibold">Bitcoin Pool</span>
-        </div>
-        <div className="space-y-2 text-sm">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Total Staked</span>
-            <span className="font-mono" data-testid="text-pool-btc-staked">
-              {pool ? parseFloat(pool.btc.totalStaked).toFixed(4) : "0"} BTC
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Total Rewards</span>
-            <span className="font-mono text-primary" data-testid="text-pool-btc-rewards">
-              {pool ? parseFloat(pool.btc.totalRewards).toFixed(8) : "0"} BTC
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Providers</span>
-            <span className="font-mono" data-testid="text-pool-btc-providers">{pool?.btc.providers || 0}</span>
-          </div>
-        </div>
-      </Card>
-
-      <Card className="p-5" data-testid="card-pool-eth">
-        <div className="flex items-center gap-2 mb-3">
-          <SiEthereum className="w-6 h-6 text-primary" />
-          <span className="font-semibold">Ethereum Pool</span>
-        </div>
-        <div className="space-y-2 text-sm">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Total Staked</span>
-            <span className="font-mono" data-testid="text-pool-eth-staked">
-              {pool ? parseFloat(pool.eth.totalStaked).toFixed(4) : "0"} ETH
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Total Rewards</span>
-            <span className="font-mono text-primary" data-testid="text-pool-eth-rewards">
-              {pool ? parseFloat(pool.eth.totalRewards).toFixed(8) : "0"} ETH
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Providers</span>
-            <span className="font-mono" data-testid="text-pool-eth-providers">{pool?.eth.providers || 0}</span>
-          </div>
-        </div>
-      </Card>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+      {SUPPORTED_CURRENCIES.map(key => {
+        const config = CURRENCY_REGISTRY[key];
+        const entry = pool?.[key];
+        return (
+          <Card key={key} className="p-5 border-border/50 bg-card/50" data-testid={`card-pool-${key}`}>
+            <div className="flex items-center gap-2 mb-3">
+              <CurrencyIcon currency={key} className="w-6 h-6" />
+              <span className="font-semibold">{config.name} Pool</span>
+            </div>
+            <div className="space-y-2 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Total Staked</span>
+                <span className="font-mono" data-testid={`text-pool-${key}-staked`}>
+                  {entry ? parseFloat(entry.totalStaked).toFixed(4) : "0"} {config.symbol}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Total Rewards</span>
+                <span className="font-mono text-primary" data-testid={`text-pool-${key}-rewards`}>
+                  {entry ? parseFloat(entry.totalRewards).toFixed(8) : "0"} {config.symbol}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Providers</span>
+                <span className="font-mono" data-testid={`text-pool-${key}-providers`}>{entry?.providers || 0}</span>
+              </div>
+            </div>
+          </Card>
+        );
+      })}
     </div>
   );
 }
@@ -146,7 +125,7 @@ function PoolInsightsPanel() {
 
 export default function StakePage() {
   const [tab, setTab] = useState<"deposit" | "check">("deposit");
-  const [currency, setCurrency] = useState<Currency>("btc");
+  const [currency, setCurrency] = useState("btc");
   const [amount, setAmount] = useState("");
   const [stakeResult, setStakeResult] = useState<Stake | null>(null);
   const [copied, setCopied] = useState(false);
@@ -168,7 +147,7 @@ export default function StakePage() {
   const createStake = useMutation({
     mutationFn: async () => {
       const payload: Record<string, string | undefined> = { currency, amount };
-      if (walletAddress && currency === "eth") {
+      if (walletAddress && CURRENCY_REGISTRY[currency]?.mockAddressPrefix === "0x") {
         payload.stakerAddress = walletAddress;
       }
       const res = await apiRequest("POST", "/api/stake", payload);
@@ -234,7 +213,7 @@ export default function StakePage() {
             </div>
             <h1 className="text-3xl font-bold mb-2">Provide Liquidity</h1>
             <p className="text-muted-foreground max-w-lg mx-auto">
-              Deposit BTC or ETH into the liquidity pool. Earn a share of the {(FEE_RATE * 100).toFixed(1)}% transaction fee
+              Deposit assets into the liquidity pool. Earn a share of the {(FEE_RATE * 100).toFixed(1)}% transaction fee
               every time the pool is used for mixing — proportional to your contribution.
             </p>
           </div>
@@ -269,33 +248,28 @@ export default function StakePage() {
               <Card className="p-6">
                 <h3 className="text-lg font-semibold mb-4">Deposit to Pool</h3>
 
-                <div className="grid grid-cols-2 gap-3 mb-6">
-                  <button
-                    onClick={() => setCurrency("btc")}
-                    className={`p-4 rounded-xl border transition-all text-left ${
-                      currency === "btc" ? "border-primary bg-primary/5" : "border-border bg-card/50"
-                    }`}
-                    data-testid="button-stake-btc"
-                  >
-                    <SiBitcoin className="w-8 h-8 pop-coral mb-2" />
-                    <p className="font-semibold">Bitcoin</p>
-                    <p className="text-xs text-muted-foreground">BTC</p>
-                  </button>
-                  <button
-                    onClick={() => setCurrency("eth")}
-                    className={`p-4 rounded-xl border transition-all text-left ${
-                      currency === "eth" ? "border-primary bg-primary/5" : "border-border bg-card/50"
-                    }`}
-                    data-testid="button-stake-eth"
-                  >
-                    <SiEthereum className="w-8 h-8 text-primary mb-2" />
-                    <p className="font-semibold">Ethereum</p>
-                    <p className="text-xs text-muted-foreground">ETH</p>
-                  </button>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+                  {SUPPORTED_CURRENCIES.map(key => {
+                    const config = CURRENCY_REGISTRY[key];
+                    return (
+                      <button
+                        key={key}
+                        onClick={() => setCurrency(key)}
+                        className={`p-4 rounded-md border-2 transition-all text-left ${
+                          currency === key ? "border-primary bg-primary/5" : "border-border/50 bg-card/30"
+                        }`}
+                        data-testid={`button-stake-${key}`}
+                      >
+                        <CurrencyIcon currency={key} className="w-8 h-8 mb-2" />
+                        <p className="font-semibold">{config.name}</p>
+                        <p className="text-xs text-muted-foreground">{config.symbol}</p>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {walletConnected && currency === "eth" && walletAddress && (
-                  <Card className="p-3 border border-primary/20 bg-primary/5 rounded-xl mb-6">
+                {walletConnected && CURRENCY_REGISTRY[currency]?.mockAddressPrefix === "0x" && walletAddress && (
+                  <Card className="p-3 border-primary/20 bg-primary/5 mb-6">
                     <div className="flex items-center gap-2">
                       <Wallet className="w-4 h-4 text-primary shrink-0" />
                       <div className="min-w-0 flex-1">
@@ -490,11 +464,7 @@ export default function StakePage() {
                   <Card className="p-5">
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-2">
-                        {foundStake.currency === "btc" ? (
-                          <SiBitcoin className="w-6 h-6 pop-coral" />
-                        ) : (
-                          <SiEthereum className="w-6 h-6 text-primary" />
-                        )}
+                        <CurrencyIcon currency={foundStake.currency} className="w-6 h-6" />
                         <span className="font-bold text-lg">{foundStake.currency.toUpperCase()} Stake</span>
                       </div>
                       <span

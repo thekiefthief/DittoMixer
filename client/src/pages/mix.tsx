@@ -10,7 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight, Brain, Loader2, Sparkles, ShieldAlert, ShieldCheck, ShieldQuestion, Wallet } from "lucide-react";
-import { SiBitcoin, SiEthereum } from "react-icons/si";
+import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
+import { CurrencyIcon } from "@/components/currency-icon";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -18,12 +19,8 @@ import type { MixOrder } from "@shared/schema";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 
-type PoolStats = {
-  btc: { totalStaked: string; totalRewards: string; providers: number };
-  eth: { totalStaked: string; totalRewards: string; providers: number };
-};
-
-type Currency = "btc" | "eth";
+type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
+type PoolStats = Record<string, PoolEntry>;
 
 const stepTransition = {
   initial: { opacity: 0, x: 20 },
@@ -41,56 +38,46 @@ function CurrencyStep({
   setCrossCurrency,
   onNext,
 }: {
-  currency: Currency;
-  setCurrency: (c: Currency) => void;
-  outputCurrency: Currency;
-  setOutputCurrency: (c: Currency) => void;
+  currency: string;
+  setCurrency: (c: string) => void;
+  outputCurrency: string;
+  setOutputCurrency: (c: string) => void;
   crossCurrency: boolean;
   setCrossCurrency: (v: boolean) => void;
   onNext: () => void;
 }) {
+  const otherCurrencies = SUPPORTED_CURRENCIES.filter(c => c !== currency);
   return (
     <motion.div key="step1" {...stepTransition}>
       <h2 className="text-2xl font-bold mb-2">Select currency</h2>
       <p className="text-muted-foreground mb-6">Which cryptocurrency would you like to mix?</p>
 
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        <button
-          onClick={() => {
-            setCurrency("btc");
-            if (crossCurrency) {
-              setOutputCurrency("eth");
-            } else {
-              setOutputCurrency("btc");
-            }
-          }}
-          className={`p-6 rounded-xl border transition-all text-left ${
-            currency === "btc" ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/30"
-          }`}
-          data-testid="button-select-btc"
-        >
-          <SiBitcoin className="w-10 h-10 pop-coral mb-3" />
-          <p className="font-semibold text-lg">Bitcoin</p>
-          <p className="text-sm text-muted-foreground">BTC</p>
-        </button>
-        <button
-          onClick={() => {
-            setCurrency("eth");
-            if (crossCurrency) {
-              setOutputCurrency("btc");
-            } else {
-              setOutputCurrency("eth");
-            }
-          }}
-          className={`p-6 rounded-xl border transition-all text-left ${
-            currency === "eth" ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/30"
-          }`}
-          data-testid="button-select-eth"
-        >
-          <SiEthereum className="w-10 h-10 text-primary mb-3" />
-          <p className="font-semibold text-lg">Ethereum</p>
-          <p className="text-sm text-muted-foreground">ETH</p>
-        </button>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+        {SUPPORTED_CURRENCIES.map(key => {
+          const config = CURRENCY_REGISTRY[key];
+          return (
+            <button
+              key={key}
+              onClick={() => {
+                setCurrency(key);
+                if (crossCurrency) {
+                  const first = SUPPORTED_CURRENCIES.find(c => c !== key);
+                  setOutputCurrency(first || key);
+                } else {
+                  setOutputCurrency(key);
+                }
+              }}
+              className={`p-6 rounded-xl border transition-all text-left ${
+                currency === key ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/30"
+              }`}
+              data-testid={`button-select-${key}`}
+            >
+              <CurrencyIcon currency={key} className="w-10 h-10 mb-3" />
+              <p className="font-semibold text-lg">{config.name}</p>
+              <p className="text-sm text-muted-foreground">{config.symbol}</p>
+            </button>
+          );
+        })}
       </div>
 
       <Card className="p-4 mb-6">
@@ -104,7 +91,8 @@ function CurrencyStep({
               const next = !crossCurrency;
               setCrossCurrency(next);
               if (next) {
-                setOutputCurrency(currency === "btc" ? "eth" : "btc");
+                const first = SUPPORTED_CURRENCIES.find(c => c !== currency);
+                setOutputCurrency(first || currency);
               } else {
                 setOutputCurrency(currency);
               }
@@ -127,10 +115,10 @@ function CurrencyStep({
             : "Receive the same currency you deposit. Enable to receive a different currency."}
         </p>
         {crossCurrency && (
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex items-center gap-2 flex-wrap">
             <span className="text-xs text-muted-foreground">Receive as:</span>
-            <div className="flex gap-2">
-              {(["btc", "eth"] as Currency[]).filter(c => c !== currency).map(c => (
+            <div className="flex gap-2 flex-wrap">
+              {otherCurrencies.map(c => (
                 <button
                   key={c}
                   onClick={() => setOutputCurrency(c)}
@@ -139,7 +127,7 @@ function CurrencyStep({
                   }`}
                   data-testid={`button-output-${c}`}
                 >
-                  {c === "btc" ? <SiBitcoin className="w-3.5 h-3.5 pop-coral" /> : <SiEthereum className="w-3.5 h-3.5 text-primary" />}
+                  <CurrencyIcon currency={c} className="w-3.5 h-3.5" />
                   {c.toUpperCase()}
                 </button>
               ))}
@@ -163,10 +151,10 @@ function DelayOptimizer({
   outputCurrency,
   onApply,
 }: {
-  currency: Currency;
+  currency: string;
   amount: string;
   destinationCount: number;
-  outputCurrency: Currency;
+  outputCurrency: string;
   onApply: (delay: number) => void;
 }) {
   const optimizeDelay = useMutation({
@@ -256,7 +244,7 @@ function AmountStep({
   onBack,
   onNext,
 }: {
-  currency: Currency;
+  currency: string;
   amount: string;
   setAmount: (v: string) => void;
   delay: number[];
@@ -266,7 +254,7 @@ function AmountStep({
   networkFee: number;
   amountReceived: number;
   canProceed: boolean;
-  outputCurrency: Currency;
+  outputCurrency: string;
   insufficientLiquidity: boolean;
   outputPoolLiquidity: number;
   destinationCount: number;
@@ -290,7 +278,7 @@ function AmountStep({
           <Input
             id="amount"
             type="number"
-            placeholder={`e.g. ${currency === "btc" ? "0.1" : "1.5"}`}
+            placeholder={`e.g. ${MIN_AMOUNTS[currency]}`}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             step="any"
@@ -397,8 +385,8 @@ function DestinationsStep({
   onBack,
   onSubmit,
 }: {
-  currency: Currency;
-  outputCurrency: Currency;
+  currency: string;
+  outputCurrency: string;
   addresses: string[];
   parsedAmount: number;
   delay: number[];
@@ -440,7 +428,7 @@ function DestinationsStep({
         {isCross && <span className="text-primary"> (cross-currency: {currency.toUpperCase()} → {outputCurrency.toUpperCase()})</span>}
       </p>
 
-      {walletAddress && outputCurrency === "eth" && (
+      {walletAddress && CURRENCY_REGISTRY[outputCurrency]?.mockAddressPrefix === "0x" && (
         <Card className="p-3 border border-primary/20 bg-primary/5 rounded-xl mb-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -614,8 +602,8 @@ function ConfirmationStep({
   onCopy,
 }: {
   order: MixOrder;
-  currency: Currency;
-  outputCurrency: Currency;
+  currency: string;
+  outputCurrency: string;
   copied: boolean;
   onCopy: (text: string) => void;
 }) {
@@ -709,9 +697,9 @@ function StrategyGenerator({
   onApply,
 }: {
   onApply: (strategy: {
-    currency: Currency;
+    currency: string;
     amount: string;
-    outputCurrency: Currency;
+    outputCurrency: string;
     delayMinutes: number;
     destinationCount: number;
   }) => void;
@@ -797,9 +785,9 @@ function StrategyGenerator({
             className="w-full text-xs"
             onClick={() =>
               onApply({
-                currency: generateStrategy.data.currency as Currency,
+                currency: generateStrategy.data.currency as string,
                 amount: generateStrategy.data.amount,
-                outputCurrency: generateStrategy.data.outputCurrency as Currency,
+                outputCurrency: generateStrategy.data.outputCurrency as string,
                 delayMinutes: generateStrategy.data.delayMinutes,
                 destinationCount: generateStrategy.data.destinationCount,
               })
@@ -816,8 +804,8 @@ function StrategyGenerator({
 
 export default function MixPage() {
   const [step, setStep] = useState(1);
-  const [currency, setCurrency] = useState<Currency>("btc");
-  const [outputCurrency, setOutputCurrency] = useState<Currency>("btc");
+  const [currency, setCurrency] = useState("btc");
+  const [outputCurrency, setOutputCurrency] = useState("btc");
   const [crossCurrency, setCrossCurrency] = useState(false);
   const [amount, setAmount] = useState("");
   const [addresses, setAddresses] = useState<string[]>([""]);
@@ -832,7 +820,7 @@ export default function MixPage() {
     if (
       step === 3 &&
       walletAddress &&
-      outputCurrency === "eth" &&
+      CURRENCY_REGISTRY[outputCurrency]?.mockAddressPrefix === "0x" &&
       !walletAutoFilled.current &&
       addresses.length > 0 &&
       addresses[0].trim() === ""
@@ -861,7 +849,7 @@ export default function MixPage() {
   const amountReceived = Math.max(0, parsedAmount - serviceFee - networkFee);
 
   const isCross = crossCurrency && outputCurrency !== currency;
-  const outputPoolLiquidity = pool ? parseFloat(pool[outputCurrency].totalStaked) : 0;
+  const outputPoolLiquidity = pool && pool[outputCurrency] ? parseFloat(pool[outputCurrency].totalStaked) : 0;
   const insufficientLiquidity = isCross && parsedAmount > 0 && amountReceived > outputPoolLiquidity;
 
   const createMix = useMutation({
@@ -916,9 +904,8 @@ export default function MixPage() {
     delayMinutes: number;
     destinationCount: number;
   }) => {
-    const validCurrencies: Currency[] = ["btc", "eth"];
-    const safeCurrency = validCurrencies.includes(strategy.currency as Currency) ? (strategy.currency as Currency) : "btc";
-    const safeOutput = validCurrencies.includes(strategy.outputCurrency as Currency) ? (strategy.outputCurrency as Currency) : safeCurrency;
+    const safeCurrency = SUPPORTED_CURRENCIES.includes(strategy.currency) ? strategy.currency : "btc";
+    const safeOutput = SUPPORTED_CURRENCIES.includes(strategy.outputCurrency) ? strategy.outputCurrency : safeCurrency;
     const safeAmount = Number(strategy.amount) > 0 ? strategy.amount : "0.01";
     const safeDelay = Math.max(0, Math.min(1440, Math.round(Number(strategy.delayMinutes) || 60)));
     const safeCount = Math.max(1, Math.min(5, Math.round(Number(strategy.destinationCount) || 3)));

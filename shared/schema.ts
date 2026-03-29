@@ -2,6 +2,9 @@ import { sql } from "drizzle-orm";
 import { pgTable, text, varchar, numeric, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { SUPPORTED_CURRENCIES } from "./currencies";
+
+const currencyEnum = z.enum(SUPPORTED_CURRENCIES as [string, ...string[]]);
 
 export const mixOrders = pgTable("mix_orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -56,11 +59,11 @@ export const insertMixOrderSchema = createInsertSchema(mixOrders, {
 });
 
 export const createMixRequestSchema = z.object({
-  currency: z.enum(["btc", "eth"]),
+  currency: currencyEnum,
   amount: z.string().refine((v) => parseFloat(v) > 0, "Amount must be positive"),
   destinationAddresses: z.array(z.string().min(10)).min(1).max(5),
   delayMinutes: z.number().min(0).max(1440).default(30),
-  outputCurrency: z.enum(["btc", "eth"]).optional(),
+  outputCurrency: currencyEnum.optional(),
 });
 
 export const insertStakeSchema = createInsertSchema(stakes).omit({
@@ -70,7 +73,7 @@ export const insertStakeSchema = createInsertSchema(stakes).omit({
 });
 
 export const createStakeRequestSchema = z.object({
-  currency: z.enum(["btc", "eth"]),
+  currency: currencyEnum,
   amount: z.string().refine((v) => parseFloat(v) > 0, "Amount must be positive"),
   stakerAddress: z.string().optional(),
 });

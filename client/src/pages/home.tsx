@@ -2,17 +2,16 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle, Coins } from "lucide-react";
-import { SiBitcoin, SiEthereum } from "react-icons/si";
+import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
+import { CurrencyIcon } from "@/components/currency-icon";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import { CoinShakerLogo } from "@/components/logo";
-import { FEE_RATE, FEE_SPLIT } from "@shared/constants";
+import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
 
-type PoolStats = {
-  btc: { totalStaked: string; totalRewards: string; providers: number };
-  eth: { totalStaked: string; totalRewards: string; providers: number };
-};
+type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
+type PoolStats = Record<string, PoolEntry>;
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -37,12 +36,12 @@ const faqItems = [
   {
     question: "Which cryptocurrencies does CryptoShaker support?",
     answer:
-      "CryptoShaker currently supports Bitcoin (BTC) and Ethereum (ETH). You can mix within the same currency or convert between BTC and ETH during the tumbling process.",
+      "CryptoShaker supports Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). You can mix within the same currency or convert between any supported pair during the tumbling process.",
   },
   {
     question: "What are the fees for using CryptoShaker?",
     answer:
-      "CryptoShaker charges a flat 1.5% fee per mix transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts are 0.001 BTC and 0.01 ETH.",
+      "CryptoShaker charges a flat 1.5% fee per mix transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts vary by currency.",
   },
   {
     question: "Do I need to create an account to use CryptoShaker?",
@@ -157,18 +156,15 @@ export default function Home() {
                 custom={4}
                 className="flex items-center justify-center gap-6 mt-14 flex-wrap"
               >
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <SiBitcoin className="w-5 h-5 pop-coral" />
-                  Bitcoin
-                </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <SiEthereum className="w-5 h-5 text-primary" />
-                  Ethereum
-                </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Coins className="w-4 h-4 pop-mint" />
-                  ERC-20 & Altcoins
-                </div>
+                {SUPPORTED_CURRENCIES.map(key => {
+                  const config = CURRENCY_REGISTRY[key];
+                  return (
+                    <div key={key} className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <CurrencyIcon currency={key} className="w-5 h-5" />
+                      {config.name}
+                    </div>
+                  );
+                })}
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Shield className="w-4 h-4 pop-pink" />
                   No logs kept
@@ -244,10 +240,10 @@ export default function Home() {
 
           <section aria-label="Earn rewards by providing liquidity" className="py-20 sm:py-28 px-4 sm:px-6 bg-muted/30">
             <div className="max-w-5xl mx-auto">
-              <div className="text-center mb-16">
-                <h2 className="text-3xl sm:text-4xl font-bold mb-4">Provide Liquidity, Earn Rewards</h2>
-                <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                  Deposit BTC or ETH into our liquidity pool. Earn {(FEE_RATE * FEE_SPLIT * 100).toFixed(2)}% of every
+              <div className="text-center mb-14">
+                <h2 className="text-2xl sm:text-3xl font-bold mb-3">Provide Liquidity, Earn Rewards</h2>
+                <p className="text-muted-foreground max-w-xl mx-auto">
+                  Deposit any supported cryptocurrency into our liquidity pool. Earn {(FEE_RATE * FEE_SPLIT * 100).toFixed(2)}% of every
                   mix transaction, distributed proportionally to your share.
                 </p>
               </div>
@@ -257,7 +253,7 @@ export default function Home() {
                   {
                     icon: Wallet,
                     title: "Deposit",
-                    desc: "Add BTC or ETH to the pool and receive a session code to track your stake.",
+                    desc: "Add any supported currency to the pool and receive a session code to track your stake.",
                     color: "text-primary",
                     bgColor: "bg-primary/8",
                   },
@@ -303,29 +299,26 @@ export default function Home() {
                   variants={fadeUp}
                   custom={0}
                 >
-                  <Card className="p-8 border border-border" data-testid="card-pool-stats">
-                    <h3 className="text-xl font-bold mb-6 text-center">Live Pool Stats</h3>
-                    <div className="grid grid-cols-2 gap-8">
-                      <div className="text-center">
-                        <SiBitcoin className="w-10 h-10 pop-coral mx-auto mb-3" />
-                        <p className="text-3xl font-bold font-mono" data-testid="text-home-btc-staked">
-                          {parseFloat(pool.btc.totalStaked).toFixed(4)}
-                        </p>
-                        <p className="text-sm text-muted-foreground mt-1">BTC Staked</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {pool.btc.providers} provider{pool.btc.providers !== 1 ? "s" : ""}
-                        </p>
-                      </div>
-                      <div className="text-center">
-                        <SiEthereum className="w-10 h-10 text-primary mx-auto mb-3" />
-                        <p className="text-3xl font-bold font-mono" data-testid="text-home-eth-staked">
-                          {parseFloat(pool.eth.totalStaked).toFixed(4)}
-                        </p>
-                        <p className="text-sm text-muted-foreground mt-1">ETH Staked</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {pool.eth.providers} provider{pool.eth.providers !== 1 ? "s" : ""}
-                        </p>
-                      </div>
+                  <Card className="p-6" data-testid="card-pool-stats">
+                    <h3 className="text-lg font-semibold mb-4 text-center">Live Pool Stats</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
+                      {SUPPORTED_CURRENCIES.map(key => {
+                        const config = CURRENCY_REGISTRY[key];
+                        const entry = pool[key];
+                        if (!entry) return null;
+                        return (
+                          <div key={key} className="text-center">
+                            <CurrencyIcon currency={key} className="w-8 h-8 mx-auto mb-2" />
+                            <p className="text-2xl font-bold font-mono" data-testid={`text-home-${key}-staked`}>
+                              {parseFloat(entry.totalStaked).toFixed(4)}
+                            </p>
+                            <p className="text-xs text-muted-foreground">{config.symbol} Staked</p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {entry.providers} provider{entry.providers !== 1 ? "s" : ""}
+                            </p>
+                          </div>
+                        );
+                      })}
                     </div>
                   </Card>
                 </motion.div>
@@ -413,22 +406,19 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <Card className="p-8 text-center border border-border" data-testid="card-fee-btc">
-                  <SiBitcoin className="w-12 h-12 pop-coral mx-auto mb-5" />
-                  <h3 className="text-xl font-bold mb-1">Bitcoin</h3>
-                  <p className="text-4xl font-bold gradient-text mb-2">{(FEE_RATE * 100).toFixed(1)}%</p>
-                  <p className="text-sm text-muted-foreground">+ network gas fee</p>
-                  <p className="text-xs text-muted-foreground mt-3">Min: 0.001 BTC</p>
-                </Card>
-
-                <Card className="p-8 text-center border border-border" data-testid="card-fee-eth">
-                  <SiEthereum className="w-12 h-12 text-primary mx-auto mb-5" />
-                  <h3 className="text-xl font-bold mb-1">Ethereum</h3>
-                  <p className="text-4xl font-bold gradient-text mb-2">{(FEE_RATE * 100).toFixed(1)}%</p>
-                  <p className="text-sm text-muted-foreground">+ network gas fee</p>
-                  <p className="text-xs text-muted-foreground mt-3">Min: 0.01 ETH</p>
-                </Card>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {SUPPORTED_CURRENCIES.map(key => {
+                  const config = CURRENCY_REGISTRY[key];
+                  return (
+                    <Card key={key} className="p-6 border-border/50 bg-card/50 text-center" data-testid={`card-fee-${key}`}>
+                      <CurrencyIcon currency={key} className="w-10 h-10 mx-auto mb-4" />
+                      <h3 className="text-xl font-bold mb-1">{config.name}</h3>
+                      <p className="text-3xl font-bold gradient-text mb-2">{(FEE_RATE * 100).toFixed(1)}%</p>
+                      <p className="text-sm text-muted-foreground">+ network gas fee</p>
+                      <p className="text-xs text-muted-foreground mt-3">Min: {MIN_AMOUNTS[key]} {config.symbol}</p>
+                    </Card>
+                  );
+                })}
               </div>
             </div>
           </section>

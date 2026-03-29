@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { createMixRequestSchema, createStakeRequestSchema } from "@shared/schema";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, FEE_SPLIT, OWNER_WALLET } from "@shared/constants";
+import { getCurrency, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { randomBytes } from "crypto";
 import { registerAIRoutes } from "./ai-routes";
 
@@ -11,11 +12,10 @@ function generateSessionCode(): string {
 }
 
 function generateDepositAddress(currency: string): string {
-  const prefix = currency === "btc" ? "bc1q" : "0x";
-  const chars = "abcdef0123456789";
-  const length = currency === "btc" ? 38 : 40;
-  let addr = prefix;
-  for (let i = 0; i < length - prefix.length; i++) {
+  const config = getCurrency(currency);
+  const chars = config.mockAddressChars;
+  let addr = config.mockAddressPrefix;
+  for (let i = 0; i < config.mockAddressLength - config.mockAddressPrefix.length; i++) {
     addr += chars[Math.floor(Math.random() * chars.length)];
   }
   return addr;
@@ -78,15 +78,10 @@ export async function registerRoutes(
       }
 
       const addrCurrency = outCurrency;
+      const addrConfig = getCurrency(addrCurrency);
       for (const addr of destinationAddresses) {
-        if (addrCurrency === "btc") {
-          if (!/^(bc1|1|3)[a-zA-HJ-NP-Z0-9]{25,62}$/.test(addr)) {
-            return res.status(400).json({ message: `Invalid BTC address: ${addr}` });
-          }
-        } else {
-          if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
-            return res.status(400).json({ message: `Invalid ETH address: ${addr}` });
-          }
+        if (!addrConfig.addressRegex.test(addr)) {
+          return res.status(400).json({ message: `Invalid ${addrConfig.symbol} address: ${addr}` });
         }
       }
 
@@ -245,24 +240,19 @@ export async function registerRoutes(
   app.get("/api/pool", async (req, res) => {
     try {
       const pools = await storage.getAllLiquidityPools();
-      const btcPool = pools.find(p => p.currency === "btc");
-      const ethPool = pools.find(p => p.currency === "eth");
+      const result: Record<string, { totalStaked: string; totalRewards: string; providers: number }> = {};
 
-      const btcProviders = await storage.getActiveStakeCount("btc");
-      const ethProviders = await storage.getActiveStakeCount("eth");
+      for (const key of SUPPORTED_CURRENCIES) {
+        const pool = pools.find(p => p.currency === key);
+        const providers = await storage.getActiveStakeCount(key);
+        result[key] = {
+          totalStaked: pool?.totalStaked || "0",
+          totalRewards: pool?.totalRewards || "0",
+          providers,
+        };
+      }
 
-      return res.json({
-        btc: {
-          totalStaked: btcPool?.totalStaked || "0",
-          totalRewards: btcPool?.totalRewards || "0",
-          providers: btcProviders,
-        },
-        eth: {
-          totalStaked: ethPool?.totalStaked || "0",
-          totalRewards: ethPool?.totalRewards || "0",
-          providers: ethProviders,
-        },
-      });
+      return res.json(result);
     } catch (error) {
       console.error("Error fetching pool stats:", error);
       return res.status(500).json({ message: "Failed to fetch pool stats" });

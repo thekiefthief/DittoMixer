@@ -5,7 +5,7 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 
 ## Design System — Memphis Pop-Art Theme
 - **Color Palette**: Hot pink (#FF2D87), teal/mint (#00D4AA), bright yellow (#FFE135), purple (#6B5CE7), coral (#FF6B35), blue (#4A90D9) — defined as `--memphis-*` CSS vars in `index.css`
-- **Typography**: Syne (headings/body), Space Mono (monospace/code); bold uppercase tracking-wider for labels
+- **Typography**: Bangers (headings — comic book style), Inter (body text), Space Mono (monospace/code); bold uppercase tracking-wider for labels
 - **Buttons**: `memphis-btn` (pink), `memphis-btn-mint` (teal), `memphis-btn-yellow` (yellow) — 3px black borders, 4px box-shadow offset, hover lifts, focus-visible ring
 - **Cards**: `memphis-card` class — 3px black border, 5px offset shadow, hover lift animation
 - **Decorative Elements**: `MemphisShape` SVG components (triangles, circles, squares, zigzags), `memphis-zigzag` dividers, `grid-bg` dot patterns, `memphis-dots`/`memphis-triangles`/`memphis-stripe` pattern backgrounds
@@ -132,7 +132,7 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - Light mode default (white background), dark mode available via toggle
 - Primary color: vivid purple-blue (250 80% 58%)
 - Accent colors: pop-pink, pop-mint, pop-yellow, pop-coral — inspired by 90's Memphis/pop art
-- Font: Syne (headings/body), Space Mono (monospace)
+- Font: Bangers (headings), Inter (body), Space Mono (monospace)
 - Clean, modern design with rounded corners, subtle borders, gradient accents
 - Logo: Purple-to-pink gradient circle with stylized French Bulldog face (exported as CoinShakerLogo)
 

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -58,7 +58,7 @@
   --memphis-coral: #FF6B35;
   --memphis-blue: #4A90D9;
 
-  --font-sans: "Syne", "Inter", sans-serif;
+  --font-sans: "Inter", sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: "Space Mono", monospace;
   --radius: .75rem;
@@ -178,8 +178,9 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: "Syne", sans-serif;
-    font-weight: 700;
+    font-family: "Bangers", cursive;
+    font-weight: 400;
+    letter-spacing: 0.05em;
   }
 }
 

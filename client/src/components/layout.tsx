@@ -16,7 +16,6 @@ interface LayoutProps {
 const NAV_LINKS = [
   { href: "/stake", label: "Earn", hoverColor: "hover:text-[var(--memphis-pink)]", testId: "link-nav-stake" },
   { href: "/coins", label: "Coins", hoverColor: "hover:text-[var(--memphis-yellow)]", testId: "link-nav-coins" },
-  { href: "/how-it-works", label: "Under the Hood", hoverColor: "hover:text-[var(--memphis-purple)]", testId: "link-nav-how-it-works" },
 ];
 
 export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutProps) {
@@ -104,6 +103,34 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
         )}
       </nav>
       {children}
+      <footer className="border-t-3 border-black dark:border-white/20 py-8 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <CoinShakerLogo className="w-7 h-7" />
+            <span className="font-bold text-lg">CryptoShaker</span>
+          </div>
+          <div className="flex items-center gap-5">
+            <Link href="/how-it-works">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-purple)] transition-colors cursor-pointer" data-testid="link-footer-how-it-works">
+                Under the Hood
+              </span>
+            </Link>
+            <a href="/cryptoshaker-whitepaper.pdf" download="cryptoshaker-whitepaper.pdf" className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-footer-whitepaper">
+              Whitepaper
+            </a>
+            <a
+              href="https://github.com/thekiefthief/cryptoshaker"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="link-footer-github"
+              aria-label="GitHub"
+            >
+              <SiGithub className="w-5 h-5" />
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

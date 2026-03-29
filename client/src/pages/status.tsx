@@ -7,13 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import { ArrowLeft, Search, Copy, Check, Clock, Shield, AlertCircle, Loader2, Download, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Search, Copy, Check, Clock, Shield, AlertCircle, Loader2, Download, Wifi, WifiOff, ExternalLink } from "lucide-react";
 import { CurrencyIcon } from "@/components/currency-icon";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
 import { motion } from "framer-motion";
 import type { MixOrder } from "@shared/schema";
 import { useOrderWebSocket } from "@/hooks/use-websocket";
+import { findTokenByAddress } from "@shared/uniswap-tokens";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
   pending: { label: "Awaiting Deposit", color: "pop-coral", progress: 10 },
@@ -228,17 +229,66 @@ export default function StatusPage() {
                   <span className="font-mono">{formatDelay(order.delayMinutes)}</span>
                 </div>
 
-                {order.outputCurrency && order.outputCurrency !== order.currency && (
+                {order.outputCurrency && order.outputCurrency !== order.currency && !order.swapOutputToken && (
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="text-muted-foreground">Output Currency</span>
                     <span className="font-mono text-[var(--memphis-purple)]">{order.outputCurrency.toUpperCase()}</span>
                   </div>
                 )}
 
+                {order.swapOutputToken && (() => {
+                  const swapToken = findTokenByAddress(order.swapOutputToken);
+                  const tokenSymbol = swapToken?.symbol || "ERC-20";
+                  return (
+                    <>
+                      <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="text-muted-foreground flex items-center gap-1">
+                          <ExternalLink className="w-3 h-3" />
+                          DEX Swap Output
+                        </span>
+                        <span className="font-mono text-[var(--memphis-purple)]">{tokenSymbol}</span>
+                      </div>
+                      {order.swapRate && (
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span className="text-muted-foreground">Swap Rate</span>
+                          <span className="font-mono text-muted-foreground">
+                            1 {order.currency.toUpperCase()} ≈ {parseFloat(order.swapRate).toFixed(6)} {tokenSymbol}
+                          </span>
+                        </div>
+                      )}
+                      {order.swapFee && (
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span className="text-muted-foreground">Swap Fee</span>
+                          <span className="font-mono text-muted-foreground">
+                            {parseFloat(order.swapFee).toFixed(6)} {tokenSymbol}
+                          </span>
+                        </div>
+                      )}
+                      {order.swapEstimatedOutput && (
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span className="text-muted-foreground">Estimated Output</span>
+                          <span className="font-mono text-primary font-semibold">
+                            {parseFloat(order.swapEstimatedOutput).toFixed(6)} {tokenSymbol}
+                          </span>
+                        </div>
+                      )}
+                      {order.swapRoute && (
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span className="text-muted-foreground">Route</span>
+                          <span className="font-mono text-xs text-muted-foreground">{order.swapRoute}</span>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+
                 <div className="border-t-[3px] border-black/10 dark:border-white/10 pt-3 flex items-center justify-between gap-2">
                   <span className="font-bold text-sm uppercase tracking-wider">You receive</span>
                   <span className="font-mono font-bold gradient-text text-lg">
-                    {order.totalReceived || (parseFloat(order.amount) - parseFloat(order.serviceFee) - parseFloat(order.networkFee)).toFixed(8)} {(order.outputCurrency || order.currency).toUpperCase()}
+                    {order.swapEstimatedOutput
+                      ? `${parseFloat(order.swapEstimatedOutput).toFixed(6)} ${findTokenByAddress(order.swapOutputToken || "")?.symbol || "ERC-20"}`
+                      : `${order.totalReceived || (parseFloat(order.amount) - parseFloat(order.serviceFee) - parseFloat(order.networkFee)).toFixed(8)} ${(order.outputCurrency || order.currency).toUpperCase()}`
+                    }
                   </span>
                 </div>
               </Card>

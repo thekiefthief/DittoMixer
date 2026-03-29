@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight, Brain, Loader2, Sparkles, ShieldAlert, ShieldCheck, ShieldQuestion, Wallet } from "lucide-react";
+import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight, Brain, Loader2, Sparkles, ShieldAlert, ShieldCheck, ShieldQuestion, Wallet, Search, ExternalLink } from "lucide-react";
 import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
 import { Layout } from "@/components/layout";
@@ -18,6 +18,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { MixOrder } from "@shared/schema";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
+import { NON_EVM_CURRENCIES, isEvmCurrency } from "@shared/uniswap-tokens";
+import type { UniswapToken } from "@shared/uniswap-tokens";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
@@ -29,6 +31,136 @@ const stepTransition = {
   transition: { duration: 0.2 },
 };
 
+function TokenSearchPicker({
+  currency,
+  outputCurrency,
+  setOutputCurrency,
+  selectedToken,
+  setSelectedToken,
+}: {
+  currency: string;
+  outputCurrency: string;
+  setOutputCurrency: (c: string) => void;
+  selectedToken: UniswapToken | null;
+  setSelectedToken: (t: UniswapToken | null) => void;
+}) {
+  const [tokenSearch, setTokenSearch] = useState("");
+  const [showDexTokens, setShowDexTokens] = useState(false);
+  const otherCurrencies = SUPPORTED_CURRENCIES.filter(c => c !== currency);
+  const isInputEvm = isEvmCurrency(currency);
+
+  const { data: dexTokens } = useQuery<UniswapToken[]>({
+    queryKey: ["/api/swap/tokens", tokenSearch],
+    enabled: isInputEvm && showDexTokens,
+  });
+
+  const filteredDexTokens = dexTokens?.filter(t => {
+    if (!tokenSearch.trim()) return true;
+    const q = tokenSearch.toLowerCase();
+    return t.symbol.toLowerCase().includes(q) || t.name.toLowerCase().includes(q);
+  }) || [];
+
+  return (
+    <div className="mt-3 space-y-3">
+      <div>
+        <span className="text-xs text-muted-foreground font-medium block mb-2">Pool currencies:</span>
+        <div className="flex gap-2 flex-wrap">
+          {otherCurrencies.map(c => (
+            <button
+              key={c}
+              onClick={() => {
+                setOutputCurrency(c);
+                setSelectedToken(null);
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all border ${
+                outputCurrency === c && !selectedToken ? "bg-primary/10 border-primary text-primary" : "bg-muted border-border text-muted-foreground"
+              }`}
+              data-testid={`button-output-${c}`}
+            >
+              <CurrencyIcon currency={c} className="w-3.5 h-3.5" />
+              {c.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {isInputEvm && (
+        <div>
+          <button
+            onClick={() => setShowDexTokens(!showDexTokens)}
+            className="flex items-center gap-1.5 text-xs text-primary font-medium hover:underline"
+            data-testid="button-show-dex-tokens"
+          >
+            <ExternalLink className="w-3 h-3" />
+            {showDexTokens ? "Hide" : "Show"} Uniswap tokens (any ERC-20)
+          </button>
+
+          {showDexTokens && (
+            <div className="mt-2 space-y-2">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-muted-foreground" />
+                <Input
+                  placeholder="Search tokens by name or symbol..."
+                  value={tokenSearch}
+                  onChange={(e) => setTokenSearch(e.target.value)}
+                  className="pl-8 text-xs h-9"
+                  data-testid="input-token-search"
+                />
+              </div>
+              <div className="max-h-48 overflow-y-auto space-y-1 rounded-lg border border-border p-2 bg-background">
+                {filteredDexTokens.map(token => (
+                  <button
+                    key={token.address}
+                    onClick={() => {
+                      setSelectedToken(token);
+                      setOutputCurrency(currency);
+                    }}
+                    className={`flex items-center gap-2 w-full px-2.5 py-2 rounded-lg text-left text-xs transition-all ${
+                      selectedToken?.address === token.address
+                        ? "bg-primary/10 border border-primary"
+                        : "hover:bg-muted border border-transparent"
+                    }`}
+                    data-testid={`button-token-${token.symbol}`}
+                  >
+                    <span className={`w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold ${token.logoColor}`}>
+                      {token.symbol.slice(0, 2)}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <span className="font-semibold">{token.symbol}</span>
+                      <span className="text-muted-foreground ml-1.5">{token.name}</span>
+                    </div>
+                    {selectedToken?.address === token.address && (
+                      <Check className="w-3.5 h-3.5 text-primary shrink-0" />
+                    )}
+                  </button>
+                ))}
+                {filteredDexTokens.length === 0 && (
+                  <p className="text-xs text-muted-foreground text-center py-3">No tokens found</p>
+                )}
+              </div>
+              {selectedToken && (
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-primary/5 border border-primary/20 text-xs">
+                  <span className={`w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold ${selectedToken.logoColor}`}>
+                    {selectedToken.symbol.slice(0, 2)}
+                  </span>
+                  <span className="font-medium">Swap to {selectedToken.symbol} via Uniswap V3</span>
+                  <button
+                    onClick={() => setSelectedToken(null)}
+                    className="ml-auto text-muted-foreground hover:text-foreground"
+                    data-testid="button-clear-token"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CurrencyStep({
   currency,
   setCurrency,
@@ -36,6 +168,8 @@ function CurrencyStep({
   setOutputCurrency,
   crossCurrency,
   setCrossCurrency,
+  selectedToken,
+  setSelectedToken,
   onNext,
 }: {
   currency: string;
@@ -44,9 +178,11 @@ function CurrencyStep({
   setOutputCurrency: (c: string) => void;
   crossCurrency: boolean;
   setCrossCurrency: (v: boolean) => void;
+  selectedToken: UniswapToken | null;
+  setSelectedToken: (t: UniswapToken | null) => void;
   onNext: () => void;
 }) {
-  const otherCurrencies = SUPPORTED_CURRENCIES.filter(c => c !== currency);
+  const outputLabel = selectedToken ? selectedToken.symbol : outputCurrency.toUpperCase();
   return (
     <motion.div key="step1" {...stepTransition}>
       <h2 className="text-2xl font-bold mb-2">Select currency</h2>
@@ -60,6 +196,7 @@ function CurrencyStep({
               key={key}
               onClick={() => {
                 setCurrency(key);
+                setSelectedToken(null);
                 if (crossCurrency) {
                   const first = SUPPORTED_CURRENCIES.find(c => c !== key);
                   setOutputCurrency(first || key);
@@ -90,6 +227,7 @@ function CurrencyStep({
             onClick={() => {
               const next = !crossCurrency;
               setCrossCurrency(next);
+              setSelectedToken(null);
               if (next) {
                 const first = SUPPORTED_CURRENCIES.find(c => c !== currency);
                 setOutputCurrency(first || currency);
@@ -111,28 +249,17 @@ function CurrencyStep({
         </div>
         <p className="text-xs text-muted-foreground mt-2">
           {crossCurrency
-            ? `Deposit ${currency.toUpperCase()}, receive ${outputCurrency.toUpperCase()} at your destination addresses.`
+            ? `Deposit ${currency.toUpperCase()}, receive ${outputLabel} at your destination addresses.`
             : "Receive the same currency you deposit. Enable to receive a different currency."}
         </p>
         {crossCurrency && (
-          <div className="mt-3 flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-muted-foreground">Receive as:</span>
-            <div className="flex gap-2 flex-wrap">
-              {otherCurrencies.map(c => (
-                <button
-                  key={c}
-                  onClick={() => setOutputCurrency(c)}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all border ${
-                    outputCurrency === c ? "bg-primary/10 border-primary text-primary" : "bg-muted border-border text-muted-foreground"
-                  }`}
-                  data-testid={`button-output-${c}`}
-                >
-                  <CurrencyIcon currency={c} className="w-3.5 h-3.5" />
-                  {c.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
+          <TokenSearchPicker
+            currency={currency}
+            outputCurrency={outputCurrency}
+            setOutputCurrency={setOutputCurrency}
+            selectedToken={selectedToken}
+            setSelectedToken={setSelectedToken}
+          />
         )}
       </Card>
 
@@ -226,6 +353,108 @@ function DelayOptimizer({
   );
 }
 
+type SwapQuoteData = {
+  inputToken: string;
+  outputToken: string;
+  inputAmount: string;
+  estimatedOutput: string;
+  priceImpact: string;
+  swapFee: string;
+  gasEstimate: string;
+  gasEstimateUsd: string;
+  exchangeRate: string;
+  route: string;
+  validUntil: number;
+};
+
+function SwapQuotePreview({
+  currency,
+  selectedToken,
+  amountAfterFees,
+}: {
+  currency: string;
+  selectedToken: UniswapToken;
+  amountAfterFees: number;
+}) {
+  const { data: quote, isLoading, error } = useQuery<SwapQuoteData>({
+    queryKey: ["/api/swap/quote", currency, selectedToken.address, amountAfterFees.toFixed(8)],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        inputCurrency: currency,
+        outputToken: selectedToken.address,
+        amount: amountAfterFees.toFixed(8),
+      });
+      const res = await fetch(`/api/swap/quote?${params}`);
+      if (!res.ok) throw new Error("Failed to fetch quote");
+      return res.json();
+    },
+    enabled: amountAfterFees > 0,
+    refetchInterval: 15000,
+  });
+
+  if (amountAfterFees <= 0) return null;
+
+  return (
+    <Card className="p-4 border-primary/20 bg-primary/5" data-testid="card-swap-quote">
+      <div className="flex items-center gap-2 mb-3">
+        <ExternalLink className="w-4 h-4 pop-mint" />
+        <span className="text-xs font-bold text-primary uppercase tracking-wider">Uniswap V3 Swap Quote</span>
+      </div>
+      {isLoading && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Loader2 className="w-3 h-3 animate-spin" />
+          Fetching live quote...
+        </div>
+      )}
+      {error && (
+        <p className="text-xs text-destructive">Failed to fetch swap quote. Will retry.</p>
+      )}
+      {quote && (
+        <div className="space-y-2 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Swap amount</span>
+            <span className="font-mono">{amountAfterFees.toFixed(8)} {currency.toUpperCase()}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Estimated output</span>
+            <span className="font-mono font-semibold text-primary" data-testid="text-swap-estimated-output">
+              {parseFloat(quote.estimatedOutput).toFixed(6)} {selectedToken.symbol}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Exchange rate</span>
+            <span className="font-mono text-xs" data-testid="text-swap-rate">
+              1 {currency.toUpperCase()} ≈ {parseFloat(quote.exchangeRate).toFixed(6)} {selectedToken.symbol}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Swap fee (0.3%)</span>
+            <span className="font-mono text-muted-foreground" data-testid="text-swap-fee">
+              {parseFloat(quote.swapFee).toFixed(6)} {selectedToken.symbol}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Price impact</span>
+            <span className={`font-mono ${parseFloat(quote.priceImpact) > 1 ? "text-destructive" : "text-muted-foreground"}`} data-testid="text-price-impact">
+              {parseFloat(quote.priceImpact).toFixed(2)}%
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Gas estimate</span>
+            <span className="font-mono text-muted-foreground" data-testid="text-gas-estimate">
+              ~${quote.gasEstimateUsd}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Route</span>
+            <span className="font-mono text-xs text-muted-foreground" data-testid="text-swap-route">{quote.route}</span>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function AmountStep({
   currency,
   amount,
@@ -241,6 +470,7 @@ function AmountStep({
   insufficientLiquidity,
   outputPoolLiquidity,
   destinationCount,
+  selectedToken,
   onBack,
   onNext,
 }: {
@@ -258,16 +488,19 @@ function AmountStep({
   insufficientLiquidity: boolean;
   outputPoolLiquidity: number;
   destinationCount: number;
+  selectedToken: UniswapToken | null;
   onBack: () => void;
   onNext: () => void;
 }) {
-  const isCross = currency !== outputCurrency;
+  const isCross = currency !== outputCurrency || !!selectedToken;
+  const isDexSwap = !!selectedToken;
+  const outputLabel = selectedToken ? selectedToken.symbol : outputCurrency.toUpperCase();
   return (
     <motion.div key="step2" {...stepTransition}>
       <h2 className="text-2xl font-bold mb-2">Enter amount</h2>
       <p className="text-muted-foreground mb-6">
         Minimum: {MIN_AMOUNTS[currency]} {currency.toUpperCase()}
-        {isCross && <span className="text-primary"> (receiving {outputCurrency.toUpperCase()})</span>}
+        {isCross && <span className="text-primary"> (receiving {outputLabel})</span>}
       </p>
 
       <div className="space-y-6 mb-8">
@@ -302,16 +535,38 @@ function AmountStep({
               <span className="text-muted-foreground">Network fee</span>
               <span className="font-mono text-muted-foreground">-{networkFee.toFixed(8)}</span>
             </div>
+            {isDexSwap && (
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="text-muted-foreground flex items-center gap-1">
+                  <ExternalLink className="w-3 h-3" />
+                  DEX swap fee (0.3%)
+                </span>
+                <span className="font-mono text-muted-foreground">included in quote</span>
+              </div>
+            )}
             <div className="border-t border-border pt-3 flex items-center justify-between gap-2">
-              <span className="font-medium">You receive</span>
+              <span className="font-medium">
+                {isDexSwap ? "Amount to swap" : "You receive"}
+              </span>
               <span className="font-mono font-bold text-primary">
-                {amountReceived.toFixed(8)} {isCross ? `${outputCurrency.toUpperCase()} equiv.` : currency.toUpperCase()}
+                {isDexSwap
+                  ? `${amountReceived.toFixed(8)} ${currency.toUpperCase()}`
+                  : `${amountReceived.toFixed(8)} ${isCross ? `${outputCurrency.toUpperCase()} equiv.` : currency.toUpperCase()}`
+                }
               </span>
             </div>
           </Card>
         )}
 
-        {insufficientLiquidity && (
+        {isDexSwap && parsedAmount > 0 && selectedToken && (
+          <SwapQuotePreview
+            currency={currency}
+            selectedToken={selectedToken}
+            amountAfterFees={amountReceived}
+          />
+        )}
+
+        {insufficientLiquidity && !isDexSwap && (
           <div className="flex items-start gap-2 p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-sm" data-testid="warning-insufficient-liquidity">
             <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
             <p className="text-muted-foreground">
@@ -379,6 +634,7 @@ function DestinationsStep({
   canProceed,
   isPending,
   walletAddress,
+  selectedToken,
   onAddAddress,
   onRemoveAddress,
   onUpdateAddress,
@@ -394,13 +650,16 @@ function DestinationsStep({
   canProceed: boolean;
   isPending: boolean;
   walletAddress: string | null;
+  selectedToken: UniswapToken | null;
   onAddAddress: () => void;
   onRemoveAddress: (i: number) => void;
   onUpdateAddress: (i: number, v: string) => void;
   onBack: () => void;
   onSubmit: () => void;
 }) {
-  const isCross = currency !== outputCurrency;
+  const isDexSwap = !!selectedToken;
+  const isCross = currency !== outputCurrency || isDexSwap;
+  const outputLabel = selectedToken ? selectedToken.symbol : outputCurrency.toUpperCase();
   const validAddresses = addresses.filter((a) => a.trim().length >= 10);
 
   const riskCheck = useMutation({
@@ -424,11 +683,17 @@ function DestinationsStep({
     <motion.div key="step3" {...stepTransition}>
       <h2 className="text-2xl font-bold mb-2">Destination addresses</h2>
       <p className="text-muted-foreground mb-6">
-        Add up to 5 {outputCurrency.toUpperCase()} addresses. Funds will be split equally.
-        {isCross && <span className="text-primary"> (cross-currency: {currency.toUpperCase()} → {outputCurrency.toUpperCase()})</span>}
+        Add up to 5 {isDexSwap ? "EVM" : outputCurrency.toUpperCase()} addresses. Funds will be split equally.
+        {isCross && (
+          <span className="text-primary">
+            {isDexSwap
+              ? ` (DEX swap: ${currency.toUpperCase()} → ${outputLabel} via Uniswap)`
+              : ` (cross-currency: ${currency.toUpperCase()} → ${outputLabel})`}
+          </span>
+        )}
       </p>
 
-      {walletAddress && CURRENCY_REGISTRY[outputCurrency]?.mockAddressPrefix === "0x" && (
+      {walletAddress && (isDexSwap || CURRENCY_REGISTRY[outputCurrency]?.mockAddressPrefix === "0x") && (
         <Card className="p-3 border border-primary/20 bg-primary/5 rounded-xl mb-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -541,7 +806,13 @@ function DestinationsStep({
           {isCross && (
             <div className="flex items-center justify-between gap-2">
               <span className="text-muted-foreground">Receive Currency</span>
-              <span className="font-mono text-primary">{outputCurrency.toUpperCase()}</span>
+              <span className="font-mono text-primary">{outputLabel}</span>
+            </div>
+          )}
+          {isDexSwap && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Swap via</span>
+              <span className="font-mono text-xs text-primary">Uniswap V3</span>
             </div>
           )}
           <div className="flex items-center justify-between gap-2">
@@ -557,9 +828,12 @@ function DestinationsStep({
             <span className="font-mono">{addresses.filter((a) => a.trim()).length} address(es)</span>
           </div>
           <div className="border-t border-border pt-2 flex items-center justify-between gap-2">
-            <span className="font-medium">You receive</span>
+            <span className="font-medium">{isDexSwap ? "Amount to swap" : "You receive"}</span>
             <span className="font-mono font-bold text-primary">
-              {amountReceived.toFixed(8)} {isCross ? `${outputCurrency.toUpperCase()} equiv.` : currency.toUpperCase()}
+              {isDexSwap
+                ? `${amountReceived.toFixed(8)} ${currency.toUpperCase()}`
+                : `${amountReceived.toFixed(8)} ${isCross ? `${outputLabel} equiv.` : currency.toUpperCase()}`
+              }
             </span>
           </div>
         </div>
@@ -600,14 +874,18 @@ function ConfirmationStep({
   outputCurrency,
   copied,
   onCopy,
+  selectedToken,
 }: {
   order: MixOrder;
   currency: string;
   outputCurrency: string;
   copied: boolean;
   onCopy: (text: string) => void;
+  selectedToken?: UniswapToken | null;
 }) {
-  const isCross = currency !== outputCurrency;
+  const isDexSwap = !!selectedToken || !!order.swapOutputToken;
+  const isCross = currency !== outputCurrency || isDexSwap;
+  const outputLabel = selectedToken ? selectedToken.symbol : outputCurrency.toUpperCase();
   return (
     <motion.div
       key="step4"
@@ -622,7 +900,7 @@ function ConfirmationStep({
         <h2 className="text-2xl font-bold mb-2">Mix order created</h2>
         <p className="text-muted-foreground">
           Send your {currency.toUpperCase()} to the deposit address below
-          {isCross && <span className="text-primary"> — you will receive {outputCurrency.toUpperCase()}</span>}
+          {isCross && <span className="text-primary"> — you will receive {outputLabel}</span>}
         </p>
       </div>
 
@@ -662,7 +940,25 @@ function ConfirmationStep({
           {isCross && (
             <div className="flex items-center justify-between gap-2">
               <span className="text-muted-foreground">Output currency</span>
-              <span className="font-mono text-primary">{outputCurrency.toUpperCase()}</span>
+              <span className="font-mono text-primary">{outputLabel}</span>
+            </div>
+          )}
+          {isDexSwap && order.swapRoute && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Swap route</span>
+              <span className="font-mono text-xs text-primary">{order.swapRoute}</span>
+            </div>
+          )}
+          {isDexSwap && order.swapEstimatedOutput && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Estimated swap output</span>
+              <span className="font-mono text-primary">{parseFloat(order.swapEstimatedOutput).toFixed(6)} {outputLabel}</span>
+            </div>
+          )}
+          {isDexSwap && order.swapFee && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Swap fee</span>
+              <span className="font-mono text-muted-foreground">{parseFloat(order.swapFee).toFixed(6)} {outputLabel}</span>
             </div>
           )}
           <div className="flex items-center justify-between gap-2">
@@ -807,6 +1103,7 @@ export default function MixPage() {
   const [currency, setCurrency] = useState("btc");
   const [outputCurrency, setOutputCurrency] = useState("btc");
   const [crossCurrency, setCrossCurrency] = useState(false);
+  const [selectedToken, setSelectedToken] = useState<UniswapToken | null>(null);
   const [amount, setAmount] = useState("");
   const [addresses, setAddresses] = useState<string[]>([""]);
   const [delay, setDelay] = useState([30]);
@@ -852,9 +1149,10 @@ export default function MixPage() {
   const networkFee = NETWORK_FEES[currency];
   const amountReceived = Math.max(0, parsedAmount - serviceFee - networkFee);
 
-  const isCross = crossCurrency && outputCurrency !== currency;
+  const isCross = crossCurrency && (outputCurrency !== currency || !!selectedToken);
+  const isDexSwap = !!selectedToken;
   const outputPoolLiquidity = pool && pool[outputCurrency] ? parseFloat(pool[outputCurrency].totalStaked) : 0;
-  const insufficientLiquidity = isCross && parsedAmount > 0 && amountReceived > outputPoolLiquidity;
+  const insufficientLiquidity = isCross && !isDexSwap && parsedAmount > 0 && amountReceived > outputPoolLiquidity;
 
   const checkReferral = async (code: string) => {
     if (!code.trim()) {
@@ -884,8 +1182,11 @@ export default function MixPage() {
         amount,
         destinationAddresses: validAddresses,
         delayMinutes: delay[0],
-        outputCurrency: crossCurrency ? outputCurrency : undefined,
+        outputCurrency: crossCurrency && !selectedToken ? outputCurrency : undefined,
       };
+      if (selectedToken) {
+        body.swapOutputToken = selectedToken.address;
+      }
       if (referralValid) body.referralCode = referralValid.code;
       if (webhookUrl.trim()) body.webhookUrl = webhookUrl.trim();
       const res = await apiRequest("POST", "/api/mix", body);
@@ -940,6 +1241,7 @@ export default function MixPage() {
     setCurrency(safeCurrency);
     setOutputCurrency(safeOutput);
     setCrossCurrency(safeCurrency !== safeOutput);
+    setSelectedToken(null);
     setAmount(safeAmount);
     setDelay([safeDelay]);
     setAddresses(Array(safeCount).fill(""));
@@ -1059,6 +1361,8 @@ export default function MixPage() {
                   setOutputCurrency={setOutputCurrency}
                   crossCurrency={crossCurrency}
                   setCrossCurrency={setCrossCurrency}
+                  selectedToken={selectedToken}
+                  setSelectedToken={setSelectedToken}
                   onNext={() => setStep(2)}
                 />
                 <div className="mt-6">
@@ -1082,6 +1386,7 @@ export default function MixPage() {
                 insufficientLiquidity={insufficientLiquidity}
                 outputPoolLiquidity={outputPoolLiquidity}
                 destinationCount={addresses.filter(a => a.trim()).length || 1}
+                selectedToken={selectedToken}
                 onBack={() => setStep(1)}
                 onNext={() => setStep(3)}
               />
@@ -1089,7 +1394,7 @@ export default function MixPage() {
             {step === 3 && (
               <DestinationsStep
                 currency={currency}
-                outputCurrency={outputCurrency}
+                outputCurrency={selectedToken ? selectedToken.symbol.toLowerCase() : outputCurrency}
                 addresses={addresses}
                 parsedAmount={parsedAmount}
                 delay={delay}
@@ -1097,6 +1402,7 @@ export default function MixPage() {
                 canProceed={canProceedStep3}
                 isPending={createMix.isPending}
                 walletAddress={walletAddress}
+                selectedToken={selectedToken}
                 onAddAddress={addAddress}
                 onRemoveAddress={removeAddress}
                 onUpdateAddress={updateAddress}
@@ -1108,9 +1414,10 @@ export default function MixPage() {
               <ConfirmationStep
                 order={order}
                 currency={currency}
-                outputCurrency={outputCurrency}
+                outputCurrency={selectedToken ? selectedToken.symbol.toLowerCase() : outputCurrency}
                 copied={copied}
                 onCopy={handleCopy}
+                selectedToken={selectedToken}
               />
             )}
           </AnimatePresence>

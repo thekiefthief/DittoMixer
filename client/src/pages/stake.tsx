@@ -9,7 +9,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   ArrowLeft, ArrowRight, Copy, Check, Search, Wallet,
-  TrendingUp, AlertCircle, Loader2, LogOut, Brain, Sparkles,
+  TrendingUp, AlertCircle, Loader2, LogOut, Brain, Sparkles, ExternalLink, X,
 } from "lucide-react";
 import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
@@ -19,6 +19,8 @@ import { motion } from "framer-motion";
 import type { Stake } from "@shared/schema";
 import { MIN_STAKE_AMOUNTS, FEE_RATE, FEE_SPLIT } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
+import { isEvmCurrency } from "@shared/uniswap-tokens";
+import type { UniswapToken } from "@shared/uniswap-tokens";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
@@ -141,6 +143,190 @@ function PoolInsightsPanel() {
   );
 }
 
+type SwapQuoteData = {
+  estimatedOutput: string;
+  priceImpact: string;
+  swapFee: string;
+  gasEstimateUsd: string;
+  exchangeRate: string;
+  route: string;
+};
+
+function WithdrawSection({
+  stake,
+  withdrawStake,
+}: {
+  stake: Stake;
+  withdrawStake: { mutate: (args: { sessionCode: string; swapOutputToken?: string }) => void; isPending: boolean };
+}) {
+  const [showTokenPicker, setShowTokenPicker] = useState(false);
+  const [selectedToken, setSelectedToken] = useState<UniswapToken | null>(null);
+  const [tokenSearch, setTokenSearch] = useState("");
+  const isEvm = isEvmCurrency(stake.currency);
+  const totalValue = parseFloat(stake.amount) + parseFloat(stake.rewardBalance);
+
+  const { data: tokens } = useQuery<UniswapToken[]>({
+    queryKey: ["/api/swap/tokens"],
+    enabled: isEvm && showTokenPicker,
+  });
+
+  const filteredTokens = tokens?.filter(t => {
+    if (!tokenSearch.trim()) return true;
+    const q = tokenSearch.toLowerCase();
+    return t.symbol.toLowerCase().includes(q) || t.name.toLowerCase().includes(q);
+  }) || [];
+
+  const { data: quote } = useQuery<SwapQuoteData>({
+    queryKey: ["/api/swap/quote", stake.currency, selectedToken?.address, totalValue.toFixed(8)],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        inputCurrency: stake.currency,
+        outputToken: selectedToken!.address,
+        amount: totalValue.toFixed(8),
+      });
+      const res = await fetch(`/api/swap/quote?${params}`);
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+    enabled: !!selectedToken && totalValue > 0,
+    refetchInterval: 15000,
+  });
+
+  return (
+    <div className="space-y-3" data-testid="withdraw-section">
+      {isEvm && (
+        <Card className="p-4 memphis-card">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Withdraw as different token</span>
+            <button
+              onClick={() => {
+                setShowTokenPicker(!showTokenPicker);
+                if (showTokenPicker) setSelectedToken(null);
+              }}
+              className="text-xs text-primary font-medium flex items-center gap-1 hover:underline"
+              data-testid="button-toggle-withdraw-token"
+            >
+              <ExternalLink className="w-3 h-3" />
+              {showTokenPicker ? "Use same currency" : "Pick ERC-20 token"}
+            </button>
+          </div>
+
+          {showTokenPicker && (
+            <div className="space-y-2 mt-3">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-muted-foreground" />
+                <Input
+                  placeholder="Search tokens..."
+                  value={tokenSearch}
+                  onChange={(e) => setTokenSearch(e.target.value)}
+                  className="pl-8 text-xs h-9"
+                  data-testid="input-withdraw-token-search"
+                />
+              </div>
+              <div className="max-h-40 overflow-y-auto space-y-1 rounded-lg border border-border p-2 bg-background">
+                {filteredTokens.map(token => (
+                  <button
+                    key={token.address}
+                    onClick={() => setSelectedToken(token)}
+                    className={`flex items-center gap-2 w-full px-2.5 py-1.5 rounded-lg text-left text-xs transition-all ${
+                      selectedToken?.address === token.address
+                        ? "bg-primary/10 border border-primary"
+                        : "hover:bg-muted border border-transparent"
+                    }`}
+                    data-testid={`button-withdraw-token-${token.symbol}`}
+                  >
+                    <span className={`w-4 h-4 rounded-full bg-muted flex items-center justify-center text-[9px] font-bold ${token.logoColor}`}>
+                      {token.symbol.slice(0, 2)}
+                    </span>
+                    <span className="font-semibold">{token.symbol}</span>
+                    <span className="text-muted-foreground">{token.name}</span>
+                    {selectedToken?.address === token.address && (
+                      <Check className="w-3 h-3 text-primary ml-auto shrink-0" />
+                    )}
+                  </button>
+                ))}
+              </div>
+
+              {selectedToken && (
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-primary/5 border border-primary/20 text-xs">
+                  <span className={`w-4 h-4 rounded-full bg-muted flex items-center justify-center text-[9px] font-bold ${selectedToken.logoColor}`}>
+                    {selectedToken.symbol.slice(0, 2)}
+                  </span>
+                  <span className="font-medium">Withdraw as {selectedToken.symbol}</span>
+                  <button
+                    onClick={() => setSelectedToken(null)}
+                    className="ml-auto text-muted-foreground hover:text-foreground"
+                    data-testid="button-clear-withdraw-token"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+
+              {selectedToken && quote && (
+                <Card className="p-3 border-primary/20 bg-primary/5" data-testid="card-withdraw-quote">
+                  <div className="flex items-center gap-2 mb-2">
+                    <ExternalLink className="w-3.5 h-3.5 pop-mint" />
+                    <span className="text-xs font-bold text-primary uppercase tracking-wider">Swap Quote</span>
+                  </div>
+                  <div className="space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">You receive</span>
+                      <span className="font-mono font-semibold text-primary" data-testid="text-withdraw-swap-output">
+                        {parseFloat(quote.estimatedOutput).toFixed(6)} {selectedToken.symbol}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Rate</span>
+                      <span className="font-mono">
+                        1 {stake.currency.toUpperCase()} ≈ {parseFloat(quote.exchangeRate).toFixed(6)} {selectedToken.symbol}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Swap fee</span>
+                      <span className="font-mono text-muted-foreground">{parseFloat(quote.swapFee).toFixed(6)} {selectedToken.symbol}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Price impact</span>
+                      <span className={`font-mono ${parseFloat(quote.priceImpact) > 1 ? "text-destructive" : "text-muted-foreground"}`}>
+                        {parseFloat(quote.priceImpact).toFixed(2)}%
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Route</span>
+                      <span className="font-mono text-muted-foreground">{quote.route}</span>
+                    </div>
+                  </div>
+                </Card>
+              )}
+            </div>
+          )}
+        </Card>
+      )}
+
+      <button
+        className="memphis-btn-yellow rounded-xl w-full py-3 text-sm disabled:opacity-50"
+        disabled={withdrawStake.isPending}
+        onClick={() => withdrawStake.mutate({ sessionCode: stake.sessionCode, swapOutputToken: selectedToken?.address })}
+        data-testid="button-withdraw-stake"
+      >
+        {withdrawStake.isPending ? (
+          <span className="flex items-center justify-center gap-2">
+            <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+            Withdrawing...
+          </span>
+        ) : (
+          <>
+            <LogOut className="w-4 h-4 mr-1 inline" />
+            Withdraw Stake + Rewards
+            {selectedToken && <span className="ml-1 text-xs">(as {selectedToken.symbol})</span>}
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
 export default function StakePage() {
   const [tab, setTab] = useState<"deposit" | "check">("deposit");
   const [currency, setCurrency] = useState("btc");
@@ -181,9 +367,10 @@ export default function StakePage() {
   });
 
   const withdrawStake = useMutation({
-    mutationFn: async (sessionCode: string) => {
-      const res = await apiRequest("POST", `/api/stake/${sessionCode}/withdraw`, {});
-      return (await res.json()) as Stake;
+    mutationFn: async ({ sessionCode, swapOutputToken }: { sessionCode: string; swapOutputToken?: string }) => {
+      const body = swapOutputToken ? { swapOutputToken } : {};
+      const res = await apiRequest("POST", `/api/stake/${sessionCode}/withdraw`, body);
+      return (await res.json()) as Stake & { swapDetails?: { token: string; rate: string; estimatedOutput: string; route: string } };
     },
     onSuccess: () => {
       toast({ title: "Withdrawn", description: "Your stake and rewards have been withdrawn." });
@@ -534,24 +721,10 @@ export default function StakePage() {
                   </Card>
 
                   {foundStake.status === "active" && (
-                    <button
-                      className="memphis-btn-yellow rounded-xl w-full py-3 text-sm disabled:opacity-50"
-                      disabled={withdrawStake.isPending}
-                      onClick={() => withdrawStake.mutate(foundStake.sessionCode)}
-                      data-testid="button-withdraw-stake"
-                    >
-                      {withdrawStake.isPending ? (
-                        <span className="flex items-center justify-center gap-2">
-                          <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                          Withdrawing...
-                        </span>
-                      ) : (
-                        <>
-                          <LogOut className="w-4 h-4 mr-1 inline" />
-                          Withdraw Stake + Rewards
-                        </>
-                      )}
-                    </button>
+                    <WithdrawSection
+                      stake={foundStake}
+                      withdrawStake={withdrawStake}
+                    />
                   )}
                 </motion.div>
               )}

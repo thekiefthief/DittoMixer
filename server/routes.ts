@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { createMixRequestSchema, createStakeRequestSchema } from "@shared/schema";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, FEE_SPLIT } from "@shared/constants";
 import { getOwnerWallet } from "./owner-wallet";
-import { getCurrency, SUPPORTED_CURRENCIES } from "@shared/currencies";
+import { getCurrency, SUPPORTED_CURRENCIES, CURRENCY_REGISTRY } from "@shared/currencies";
 import { randomBytes } from "crypto";
 import { registerAIRoutes } from "./ai-routes";
 import { registerAdminRoutes } from "./admin-routes";
@@ -12,6 +12,8 @@ import Decimal from "decimal.js";
 import { db } from "./db";
 import { referralCodes, mixOrders, stakes } from "@shared/schema";
 import { eq, sql } from "drizzle-orm";
+import { getSwapQuote, getSwapQuoteFromPlatformCurrency, getAllTokens, searchTokens, getPopularTokens } from "./uniswap-service";
+import { findTokenByAddress, isEvmCurrency, NON_EVM_CURRENCIES } from "@shared/uniswap-tokens";
 
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 
@@ -41,7 +43,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid request" });
       }
 
-      const { currency, amount, destinationAddresses, delayMinutes, outputCurrency, referralCode, webhookUrl } = parsed.data;
+      const { currency, amount, destinationAddresses, delayMinutes, outputCurrency, swapOutputToken, referralCode, webhookUrl } = parsed.data;
       const amountDec = new Decimal(amount);
 
       let discountPercent = new Decimal(0);
@@ -58,7 +60,19 @@ export async function registerRoutes(
 
       const outCurrency = outputCurrency || currency;
 
-      if (outCurrency !== currency) {
+      if (swapOutputToken) {
+        if (!isEvmCurrency(currency)) {
+          return res.status(400).json({ message: "DEX swap payouts are only available for EVM-based input currencies (ETH, USDT)" });
+        }
+        if (!findTokenByAddress(swapOutputToken)) {
+          return res.status(400).json({ message: "Invalid swap output token address" });
+        }
+      }
+
+      const isDexSwap = !!swapOutputToken && !!findTokenByAddress(swapOutputToken);
+      const isPoolCrossCurrency = outCurrency !== currency && !isDexSwap;
+
+      if (isPoolCrossCurrency) {
         const serviceFeeDec = amountDec.mul(FEE_RATE);
         const networkFeeDec = new Decimal(NETWORK_FEES[currency]);
         const estimatedPayout = amountDec.minus(serviceFeeDec).minus(networkFeeDec);
@@ -71,11 +85,20 @@ export async function registerRoutes(
         }
       }
 
-      const addrCurrency = outCurrency;
-      const addrConfig = getCurrency(addrCurrency);
-      for (const addr of destinationAddresses) {
-        if (!addrConfig.addressRegex.test(addr)) {
-          return res.status(400).json({ message: `Invalid ${addrConfig.symbol} address: ${addr}` });
+      if (isDexSwap) {
+        const ethAddrRegex = /^0x[a-fA-F0-9]{40}$/;
+        for (const addr of destinationAddresses) {
+          if (!ethAddrRegex.test(addr)) {
+            return res.status(400).json({ message: `Invalid EVM address for DEX swap: ${addr}` });
+          }
+        }
+      } else {
+        const addrCurrency = outCurrency;
+        const addrConfig = getCurrency(addrCurrency);
+        for (const addr of destinationAddresses) {
+          if (!addrConfig.addressRegex.test(addr)) {
+            return res.status(400).json({ message: `Invalid ${addrConfig.symbol} address: ${addr}` });
+          }
         }
       }
 
@@ -117,11 +140,33 @@ export async function registerRoutes(
 
       const poolUpdates: Array<{ currency: string; totalStaked: string; totalRewards: string }> = [];
 
-      const outPool = await storage.getLiquidityPool(outCurrency);
+      const feePoolCurrency = isDexSwap ? currency : outCurrency;
+      const outPool = await storage.getLiquidityPool(feePoolCurrency);
       const currentRewards = outPool ? new Decimal(outPool.totalRewards) : new Decimal(0);
       const currentOutStaked = outPool ? new Decimal(outPool.totalStaked) : new Decimal(0);
 
-      if (outCurrency !== currency) {
+      let swapQuoteData: { rate: string; fee: string; priceImpact: string; estimatedOutput: string; route: string } | null = null;
+
+      if (isDexSwap) {
+        try {
+          const quote = getSwapQuoteFromPlatformCurrency(currency, swapOutputToken!, totalReceivedDec.toFixed(8));
+          swapQuoteData = {
+            rate: quote.exchangeRate,
+            fee: quote.swapFee,
+            priceImpact: quote.priceImpact,
+            estimatedOutput: quote.estimatedOutput,
+            route: quote.route,
+          };
+        } catch (err: any) {
+          return res.status(400).json({ message: `Swap quote failed: ${err.message}` });
+        }
+
+        poolUpdates.push({
+          currency,
+          totalStaked: currentOutStaked.toFixed(8),
+          totalRewards: currentRewards.plus(providerFeeDec).toFixed(8),
+        });
+      } else if (isPoolCrossCurrency) {
         const newOutStaked = Decimal.max(0, currentOutStaked.minus(totalReceivedDec)).toFixed(8);
         poolUpdates.push({
           currency: outCurrency,
@@ -145,6 +190,8 @@ export async function registerRoutes(
         });
       }
 
+      const ownerFeeCurrency = isDexSwap ? currency : outCurrency;
+
       const order = await storage.createMixOrderTransactional({
         order: {
           sessionCode,
@@ -157,14 +204,20 @@ export async function registerRoutes(
           depositAddress,
           destinationAddresses,
           delayMinutes,
-          outputCurrency: outCurrency,
+          outputCurrency: isDexSwap ? currency : outCurrency,
+          swapOutputToken: swapOutputToken || null,
+          swapRate: swapQuoteData?.rate || null,
+          swapFee: swapQuoteData?.fee || null,
+          swapPriceImpact: swapQuoteData?.priceImpact || null,
+          swapEstimatedOutput: swapQuoteData?.estimatedOutput || null,
+          swapRoute: swapQuoteData?.route || null,
           referralCode: referralCode || null,
           webhookUrl: webhookUrl || null,
         },
         ownerFee: {
-          currency: outCurrency,
+          currency: ownerFeeCurrency,
           amount: ownerFeeDec.toFixed(8),
-          ownerWallet: getOwnerWallet(outCurrency),
+          ownerWallet: getOwnerWallet(ownerFeeCurrency),
         },
         feeDistributions,
         poolUpdates,
@@ -304,6 +357,33 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Stake has already been withdrawn" });
       }
 
+      const { swapOutputToken } = req.body || {};
+      let swapDetails: { token: string; rate: string; fee: string; priceImpact: string; estimatedOutput: string; route: string } | null = null;
+
+      if (swapOutputToken) {
+        if (!isEvmCurrency(stake.currency)) {
+          return res.status(400).json({ message: "DEX swap withdrawals are only available for EVM-based currencies" });
+        }
+        const token = findTokenByAddress(swapOutputToken);
+        if (!token) {
+          return res.status(400).json({ message: "Invalid swap output token address" });
+        }
+        const totalWithdrawal = new Decimal(stake.amount).plus(stake.rewardBalance).toFixed(8);
+        try {
+          const quote = getSwapQuoteFromPlatformCurrency(stake.currency, swapOutputToken, totalWithdrawal);
+          swapDetails = {
+            token: swapOutputToken,
+            rate: quote.exchangeRate,
+            fee: quote.swapFee,
+            priceImpact: quote.priceImpact,
+            estimatedOutput: quote.estimatedOutput,
+            route: quote.route,
+          };
+        } catch (err: any) {
+          return res.status(400).json({ message: err.message || "Failed to generate swap quote" });
+        }
+      }
+
       const poolData = await storage.getLiquidityPool(stake.currency);
       const currentStaked = poolData ? new Decimal(poolData.totalStaked) : new Decimal(0);
       const newTotal = Decimal.max(0, currentStaked.minus(stake.amount)).toFixed(8);
@@ -317,10 +397,56 @@ export async function registerRoutes(
         },
       });
 
-      return res.json(withdrawn);
+      return res.json({ ...withdrawn, swapDetails });
     } catch (error) {
       console.error("Error withdrawing stake:", error);
       return res.status(500).json({ message: "Failed to withdraw stake" });
+    }
+  });
+
+  app.get("/api/swap/tokens", async (req, res) => {
+    try {
+      const query = (req.query.q as string) || "";
+      const popular = req.query.popular === "true";
+      const tokens = popular ? getPopularTokens() : query ? searchTokens(query) : getAllTokens();
+      return res.json(tokens);
+    } catch (error) {
+      console.error("Error fetching tokens:", error);
+      return res.status(500).json({ message: "Failed to fetch tokens" });
+    }
+  });
+
+  app.get("/api/swap/quote", async (req, res) => {
+    try {
+      const { inputToken, outputToken, amount, inputCurrency } = req.query as {
+        inputToken?: string;
+        outputToken?: string;
+        amount?: string;
+        inputCurrency?: string;
+      };
+
+      if (!outputToken || !amount) {
+        return res.status(400).json({ message: "Missing required parameters: outputToken, amount" });
+      }
+
+      const amountNum = parseFloat(amount);
+      if (isNaN(amountNum) || amountNum <= 0) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+
+      let quote;
+      if (inputCurrency) {
+        quote = getSwapQuoteFromPlatformCurrency(inputCurrency, outputToken, amount);
+      } else if (inputToken) {
+        quote = getSwapQuote(inputToken, outputToken, amount);
+      } else {
+        return res.status(400).json({ message: "Either inputToken or inputCurrency is required" });
+      }
+
+      return res.json(quote);
+    } catch (error: any) {
+      console.error("Error fetching swap quote:", error);
+      return res.status(400).json({ message: error.message || "Failed to get swap quote" });
     }
   });
 

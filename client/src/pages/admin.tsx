@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { CURRENCY_REGISTRY } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
+import { findTokenByAddress } from "@shared/uniswap-tokens";
 
 export default function AdminPage() {
   const [adminKey, setAdminKey] = useState("");
@@ -351,36 +352,61 @@ export default function AdminPage() {
                       <th className="text-left py-2 px-2">Session</th>
                       <th className="text-left py-2 px-2">Currency</th>
                       <th className="text-left py-2 px-2">Amount</th>
+                      <th className="text-left py-2 px-2">Swap</th>
                       <th className="text-left py-2 px-2">Status</th>
                       <th className="text-left py-2 px-2">Created</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {stats.data?.recentOrders?.map((order: any) => (
-                      <tr key={order.sessionCode} className="border-b border-border/50">
-                        <td className="py-2 px-2 font-mono text-xs">{order.sessionCode}</td>
-                        <td className="py-2 px-2">
-                          <div className="flex items-center gap-1">
-                            <CurrencyIcon currency={order.currency} className="w-4 h-4" />
-                            {order.currency.toUpperCase()}
-                            {order.outputCurrency !== order.currency && (
-                              <span className="text-muted-foreground">→ {order.outputCurrency?.toUpperCase()}</span>
+                    {stats.data?.recentOrders?.map((order: any) => {
+                      const swapToken = order.swapOutputToken ? findTokenByAddress(order.swapOutputToken) : null;
+                      return (
+                        <tr key={order.sessionCode} className="border-b border-border/50">
+                          <td className="py-2 px-2 font-mono text-xs">{order.sessionCode}</td>
+                          <td className="py-2 px-2">
+                            <div className="flex items-center gap-1">
+                              <CurrencyIcon currency={order.currency} className="w-4 h-4" />
+                              {order.currency.toUpperCase()}
+                              {swapToken ? (
+                                <span className="text-primary">→ {swapToken.symbol}</span>
+                              ) : order.outputCurrency !== order.currency ? (
+                                <span className="text-muted-foreground">→ {order.outputCurrency?.toUpperCase()}</span>
+                              ) : null}
+                            </div>
+                          </td>
+                          <td className="py-2 px-2 font-mono">{parseFloat(order.amount).toFixed(6)}</td>
+                          <td className="py-2 px-2 text-xs">
+                            {swapToken ? (
+                              <div className="space-y-0.5">
+                                <span className="text-primary font-medium">DEX</span>
+                                {order.swapRate && (
+                                  <div className="text-muted-foreground font-mono">
+                                    Rate: {parseFloat(order.swapRate).toFixed(4)}
+                                  </div>
+                                )}
+                                {order.swapFee && (
+                                  <div className="text-muted-foreground font-mono">
+                                    Fee: {parseFloat(order.swapFee).toFixed(6)}
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
                             )}
-                          </div>
-                        </td>
-                        <td className="py-2 px-2 font-mono">{parseFloat(order.amount).toFixed(6)}</td>
-                        <td className="py-2 px-2">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                            order.status === "completed" ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200" :
-                            order.status === "failed" ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" :
-                            "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
-                          }`}>
-                            {order.status}
-                          </span>
-                        </td>
-                        <td className="py-2 px-2 text-muted-foreground text-xs">{new Date(order.createdAt).toLocaleString()}</td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="py-2 px-2">
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                              order.status === "completed" ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200" :
+                              order.status === "failed" ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" :
+                              "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+                            }`}>
+                              {order.status}
+                            </span>
+                          </td>
+                          <td className="py-2 px-2 text-muted-foreground text-xs">{new Date(order.createdAt).toLocaleString()}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

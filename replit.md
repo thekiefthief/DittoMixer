@@ -99,7 +99,9 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - `shared/currencies.ts` - Centralized currency registry defining all supported currencies (symbol, name, fees, address regex, mock address config, owner wallets)
 - `shared/constants.ts` - Derived shared constants (FEE_RATE, FEE_SPLIT, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, OWNER_WALLET) from currency registry
 - `client/src/components/currency-icon.tsx` - Dynamic currency icon component mapping currency keys to react-icons/si icons
-- `server/routes.ts` - API endpoints: POST/GET /api/mix, POST /api/stake, GET /api/stake/:sessionCode, POST /api/stake/:sessionCode/withdraw, GET /api/pool, GET /api/pool/apy, GET /api/referral/:code, GET /api/mix/:sessionCode/receipt
+- `shared/uniswap-tokens.ts` - Curated ERC-20 token registry (20 tokens) with addresses, logos, decimals, and helper functions (isEvmCurrency, findTokenByAddress)
+- `server/uniswap-service.ts` - Simulated Uniswap V3 service: quote generation, gas estimation, swap execution with realistic price data and jitter
+- `server/routes.ts` - API endpoints: POST/GET /api/mix, POST /api/stake, GET /api/stake/:sessionCode, POST /api/stake/:sessionCode/withdraw, GET /api/pool, GET /api/pool/apy, GET /api/referral/:code, GET /api/mix/:sessionCode/receipt, GET /api/swap/tokens, GET /api/swap/quote
 - `server/admin-routes.ts` - Admin dashboard API endpoints (stats, referrals, order status updates)
 - `server/websocket.ts` - WebSocket server for real-time order updates (modular, WS_ENABLED flag)
 - `server/webhook-service.ts` - Webhook delivery service with retry logic
@@ -142,5 +144,6 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - Destination address format validation per-currency via centralized regex patterns in currency registry
 - Fee split: 50% to liquidity providers (proportional to stake), 50% to owner wallet
 - Cross-currency mixing: opt-in via outputCurrency field; mix between any supported currency pair
+- **Uniswap V3 DEX payout**: EVM-based inputs (ETH, USDT) can receive mixing payouts or staking withdrawals in any of 20 curated ERC-20 tokens (WETH, USDC, DAI, WBTC, UNI, LINK, AAVE, etc.) via simulated Uniswap V3 swap. Same-token payouts skip swap; different tokens show real-time quote with estimated output, price impact, swap fee, gas, and route. Non-EVM currencies (BTC, LTC, XMR, SOL) continue using pool-based cross-currency logic.
 - Rewards paid in native currency (BTC fees → BTC rewards, ETH fees → ETH rewards)
 - Liquidity providers can withdraw staked amount + rewards at any time

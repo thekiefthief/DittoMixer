@@ -75,6 +75,12 @@ export function registerAdminRoutes(app: Express): void {
           amount: o.amount,
           status: o.status,
           outputCurrency: o.outputCurrency,
+          swapOutputToken: o.swapOutputToken,
+          swapRate: o.swapRate,
+          swapFee: o.swapFee,
+          swapPriceImpact: o.swapPriceImpact,
+          swapEstimatedOutput: o.swapEstimatedOutput,
+          swapRoute: o.swapRoute,
           createdAt: o.createdAt,
         })),
       });

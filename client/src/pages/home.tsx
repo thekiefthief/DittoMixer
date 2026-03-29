@@ -11,6 +11,7 @@ import { CoinShakerLogo } from "@/components/logo";
 import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 import { SEO } from "@/components/seo";
+import { Infographic } from "@/components/infographic";
 import { SecurityBanner } from "@/components/encryption-badge";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
@@ -311,6 +312,10 @@ export default function Home() {
               </motion.div>
             </div>
           </section>
+
+          <div className="memphis-zigzag w-full" />
+
+          <Infographic />
 
           <div className="memphis-zigzag w-full" />
 

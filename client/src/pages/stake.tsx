@@ -523,7 +523,7 @@ export default function StakePage() {
                     <h4 className="text-sm font-bold mb-2 uppercase tracking-wider">Earnings estimate</h4>
                     <p className="text-xs text-muted-foreground">
                       Your projected pool share: <span className="font-mono text-primary">{(projectedPoolShare * 100).toFixed(2)}%</span>.
-                      For every 1 {currency.toUpperCase()} mixed through the pool, you would earn approximately{" "}
+                      For every 1 {currency.toUpperCase()} anonymized through the pool, you would earn approximately{" "}
                       <span className="font-mono text-primary">{estimatedRewardPerUnitMixed.toFixed(8)} {currency.toUpperCase()}</span>{" "}
                       in fees.
                     </p>

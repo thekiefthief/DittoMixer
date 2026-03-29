@@ -91,8 +91,8 @@ export default function StatusPage() {
       }
     >
       <SEO
-        title="Track Mix Order - Real-Time Status"
-        description="Track your CryptoShaker mix order in real-time. Enter your session code to see the current status, progress, and details of your cryptocurrency mix."
+        title="Track Order - Real-Time Status"
+        description="Track your CryptoShaker order in real-time. Enter your session code to see the current status, progress, and details of your cryptocurrency anonymizing transaction."
         canonical="/status"
       />
       <main className="pt-16 pb-20">
@@ -102,7 +102,7 @@ export default function StatusPage() {
               <Search className="w-7 h-7 text-black" />
             </div>
             <h2 className="text-2xl font-bold mb-2">Track your order</h2>
-            <p className="text-muted-foreground">Enter your session code to check the status of your mix</p>
+            <p className="text-muted-foreground">Enter your session code to check the status of your order</p>
           </div>
 
           <div className="flex gap-2 mb-8">
@@ -147,11 +147,11 @@ export default function StatusPage() {
                   <>
                     <h3 className="font-bold mb-1">Order not found</h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      No mix order matches that session code. Please check the code and try again.
+                      No order matches that session code. Please check the code and try again.
                     </p>
                     <Link href="/mix">
                       <button className="memphis-btn-mint rounded-xl px-6 py-2 text-sm" data-testid="button-create-new">
-                        Create a new mix
+                        Create a new order
                       </button>
                     </Link>
                   </>
@@ -180,7 +180,7 @@ export default function StatusPage() {
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
                     <CurrencyIcon currency={order.currency} className="w-6 h-6" />
-                    <span className="font-bold text-lg uppercase">{order.currency} Mix</span>
+                    <span className="font-bold text-lg uppercase">{order.currency} Anonymize</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {wsConnected ? (
@@ -371,7 +371,7 @@ export default function StatusPage() {
                 <Search className="w-8 h-8 text-muted-foreground/40" />
               </div>
               <p className="text-muted-foreground text-sm">
-                Enter your session code above to track your mix order
+                Enter your session code above to track your order
               </p>
             </motion.div>
           )}

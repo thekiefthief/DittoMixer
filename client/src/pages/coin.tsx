@@ -201,7 +201,7 @@ export default function CoinPage() {
                 <div className="w-8 h-8 rounded-lg bg-[var(--memphis-yellow)] border-2 border-black dark:border-white/30 flex items-center justify-center shrink-0 text-xs font-bold text-black">2</div>
                 <div>
                   <p className="font-bold text-sm">Time Delay</p>
-                  <p className="text-xs text-muted-foreground">Your mix enters a configurable delay period. This prevents timing correlation between your deposit and the outgoing transfers.</p>
+                  <p className="text-xs text-muted-foreground">Your transaction enters a configurable delay period. This prevents timing correlation between your deposit and the outgoing transfers.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -275,7 +275,7 @@ export default function CoinPage() {
               </div>
               <div className="mt-4 pt-4 border-t border-border">
                 <p className="text-xs text-muted-foreground">
-                  Earn a share of the {(FEE_SPLIT * 100).toFixed(0)}% provider fee on every {config.symbol} mix by depositing into the liquidity pool.
+                  Earn a share of the {(FEE_SPLIT * 100).toFixed(0)}% provider fee on every {config.symbol} transaction by depositing into the liquidity pool.
                 </p>
               </div>
             </Card>
@@ -284,7 +284,7 @@ export default function CoinPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
             <Link href="/mix">
               <button className="memphis-btn rounded-xl px-8 py-4 text-sm flex items-center gap-2" data-testid={`button-coin-${currency}-mix`}>
-                Mix {config.symbol} Now <ArrowRight className="w-4 h-4" />
+                Anonymize {config.symbol} Now <ArrowRight className="w-4 h-4" />
               </button>
             </Link>
             <Link href="/stake">

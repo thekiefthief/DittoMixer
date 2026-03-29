@@ -53,45 +53,15 @@ const faqItems = [
   {
     question: "What are the fees for using CryptoShaker?",
     answer:
-      "CryptoShaker charges a flat 2% fee per mix transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts vary by currency.",
+      "CryptoShaker charges a flat 2% fee per transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts vary by currency.",
   },
   {
     question: "Do I need to create an account to use CryptoShaker?",
     answer:
-      "No. CryptoShaker is fully session-based — no accounts, no emails, no personal data. You receive a one-time session code to track your mix order, which expires after the transaction is complete.",
+      "No. CryptoShaker is fully session-based — no accounts, no emails, no personal data. You receive a one-time session code to track your order, which expires after the transaction is complete.",
   },
 ];
 
-function MemphisShape({ type, className }: { type: string; className: string }) {
-  if (type === "triangle") {
-    return (
-      <div className={`${className} pointer-events-none`} aria-hidden="true">
-        <svg viewBox="0 0 40 40" className="w-full h-full">
-          <polygon points="20,2 38,38 2,38" fill="currentColor" className="stroke-black dark:stroke-white/30" strokeWidth="2.5" />
-        </svg>
-      </div>
-    );
-  }
-  if (type === "circle") {
-    return <div className={`rounded-full border-[3px] border-black dark:border-white/30 pointer-events-none ${className}`} aria-hidden="true" />;
-  }
-  if (type === "square") {
-    return <div className={`border-[3px] border-black dark:border-white/30 pointer-events-none ${className}`} aria-hidden="true" />;
-  }
-  if (type === "zigzag") {
-    return (
-      <div className={`${className} pointer-events-none`} aria-hidden="true">
-        <svg viewBox="0 0 80 20" className="w-full h-full">
-          <path d="M0 10 L10 2 L20 10 L30 2 L40 10 L50 2 L60 10 L70 2 L80 10" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" />
-        </svg>
-      </div>
-    );
-  }
-  if (type === "dots") {
-    return <div className={`memphis-dots pointer-events-none ${className}`} aria-hidden="true" />;
-  }
-  return null;
-}
 
 function WalletConnect() {
   const { address, chainName, isConnected, isConnecting, connect, disconnect } = useWallet();
@@ -157,8 +127,8 @@ function WalletConnect() {
 
 function PlatformMetrics({ metrics }: { metrics: Metrics | undefined }) {
   const items = [
-    { label: "Total Mixes", value: metrics?.totalMixes ?? "—", icon: Activity, color: "bg-[var(--memphis-pink)]", textColor: "text-white" },
-    { label: "Volume Mixed", value: metrics ? `${parseFloat(metrics.totalVolume).toFixed(2)}` : "—", icon: BarChart3, color: "bg-[var(--memphis-purple)]", textColor: "text-white" },
+    { label: "Transactions", value: metrics?.totalMixes ?? "—", icon: Activity, color: "bg-[var(--memphis-pink)]", textColor: "text-white" },
+    { label: "Volume Anonymized", value: metrics ? `${parseFloat(metrics.totalVolume).toFixed(2)}` : "—", icon: BarChart3, color: "bg-[var(--memphis-purple)]", textColor: "text-white" },
     { label: "Active Earners", value: metrics?.activeStakes ?? "—", icon: TrendingUp, color: "bg-[var(--memphis-mint)]", textColor: "text-black" },
     { label: "Liquidity Providers", value: metrics?.totalProviders ?? "—", icon: Users, color: "bg-[var(--memphis-yellow)]", textColor: "text-black" },
     { label: "Currencies", value: metrics?.currencies ?? "—", icon: Coins, color: "bg-[var(--memphis-coral)]", textColor: "text-white" },
@@ -360,7 +330,7 @@ export default function Home() {
                       <div className="flex items-start gap-3">
                         <div className="w-8 h-8 rounded-lg bg-[var(--memphis-yellow)] text-black border-2 border-black dark:border-white/30 flex items-center justify-center shrink-0 font-bold text-sm">2</div>
                         <div>
-                          <p className="font-semibold text-sm">Configure your mix</p>
+                          <p className="font-semibold text-sm">Configure your order</p>
                           <p className="text-xs text-muted-foreground">Choose currencies, set amounts, and your wallet auto-fills as a destination</p>
                         </div>
                       </div>
@@ -460,7 +430,7 @@ export default function Home() {
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">Provide Liquidity, Earn Rewards</h2>
                 <p className="text-muted-foreground max-w-xl mx-auto">
                   Deposit any supported cryptocurrency into our liquidity pool. Earn {(FEE_RATE * FEE_SPLIT * 100).toFixed(2)}% of every
-                  mix transaction, distributed proportionally to your share.
+                  anonymizing transaction, distributed proportionally to your share.
                 </p>
               </div>
 
@@ -476,7 +446,7 @@ export default function Home() {
                   {
                     icon: TrendingUp,
                     title: "Earn Fees",
-                    desc: `${(FEE_RATE * FEE_SPLIT * 100).toFixed(2)}% of each mix fee is split among providers proportional to their pool share.`,
+                    desc: `${(FEE_RATE * FEE_SPLIT * 100).toFixed(2)}% of each transaction fee is split among providers proportional to their pool share.`,
                     accentBg: "bg-[var(--memphis-coral)]",
                     accentText: "text-white",
                   },

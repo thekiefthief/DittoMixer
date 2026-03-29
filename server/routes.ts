@@ -253,7 +253,7 @@ export async function registerRoutes(
       const isCross = order.outputCurrency && order.outputCurrency !== order.currency;
       const lines = [
         "═══════════════════════════════════════════",
-        "        CRYPTOSHAKER - MIX RECEIPT         ",
+        "       CRYPTOSHAKER - TRANSACTION RECEIPT    ",
         "═══════════════════════════════════════════",
         "",
         `Session Code:    ${order.sessionCode}`,

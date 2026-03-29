@@ -188,7 +188,7 @@ function CurrencyStep({
   return (
     <motion.div key="step1" {...stepTransition}>
       <h2 className="text-2xl font-bold mb-2">Select currency</h2>
-      <p className="text-muted-foreground mb-6">Which cryptocurrency would you like to mix?</p>
+      <p className="text-muted-foreground mb-6">Which cryptocurrency would you like to anonymize?</p>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
         {SUPPORTED_CURRENCIES.map(key => {
@@ -324,7 +324,7 @@ function DelayOptimizer({
       {optimizeDelay.isPending && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <Loader2 className="w-3 h-3 animate-spin" />
-          Analyzing your mix parameters...
+          Analyzing your parameters...
         </div>
       )}
       {optimizeDelay.data && (
@@ -861,7 +861,7 @@ function DestinationsStep({
           ) : (
             <>
               <Shield className="w-4 h-4 mr-1" />
-              Confirm & Create Mix
+              Confirm & Start Anonymizing
             </>
           )}
         </Button>
@@ -899,7 +899,7 @@ function ConfirmationStep({
         <div className="w-16 h-16 rounded-xl bg-[var(--memphis-mint)] border-[3px] border-black dark:border-white/30 flex items-center justify-center mx-auto mb-4">
           <Check className="w-8 h-8 text-black" />
         </div>
-        <h2 className="text-2xl font-bold mb-2">Mix order created</h2>
+        <h2 className="text-2xl font-bold mb-2">Order created</h2>
         <p className="text-muted-foreground">
           Send your {currency.toUpperCase()} to the deposit address below
           {isCross && <span className="text-primary"> — you will receive {outputLabel}</span>}
@@ -1021,10 +1021,10 @@ function StrategyGenerator({
     <Card className="p-4 memphis-card mb-6">
       <div className="flex items-center gap-2 mb-3">
         <Sparkles className="w-4 h-4 pop-mint" />
-        <span className="text-sm font-bold text-[var(--memphis-purple)] uppercase tracking-wider">AI Mix Strategy</span>
+        <span className="text-sm font-bold text-[var(--memphis-purple)] uppercase tracking-wider">AI Anonymizing Strategy</span>
       </div>
       <p className="text-xs text-muted-foreground mb-3">
-        Describe what you want to achieve and let AI configure your mix.
+        Describe what you want to achieve and let AI configure your transaction.
       </p>
       <Textarea
         placeholder="e.g. I want to split 0.5 BTC across 3 wallets with maximum privacy"
@@ -1270,7 +1270,7 @@ export default function MixPage() {
     >
       <SEO
         title="Anonymize Cryptocurrency - Private Bitcoin & Ethereum Anonymizing"
-        description="Start a private cryptocurrency mix with CryptoShaker. Choose your currency, set a time delay, and receive clean coins at your destination addresses. Non-custodial, zero-knowledge privacy."
+        description="Start a private cryptocurrency anonymizing transaction with CryptoShaker. Choose your currency, set a time delay, and receive clean coins at your destination addresses. Non-custodial, zero-knowledge privacy."
         canonical="/mix"
         keywords="anonymize cryptocurrency, Bitcoin anonymizing, Ethereum anonymizing, crypto anonymizer, anonymous transfer, private Bitcoin transaction"
       />
@@ -1357,7 +1357,7 @@ export default function MixPage() {
                       data-testid="input-webhook-url"
                     />
                     <p className="text-xs text-muted-foreground mt-1">
-                      Receive a POST notification when your mix status changes.
+                      Receive a POST notification when your order status changes.
                     </p>
                   </div>
                 </div>

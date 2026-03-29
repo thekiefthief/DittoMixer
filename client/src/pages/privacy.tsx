@@ -25,8 +25,8 @@ export default function PrivacyPage() {
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">2. Data We Collect</h2>
               <p>During the anonymizing process, we temporarily process:</p>
               <ul className="list-disc pl-5 mt-2 space-y-1">
-                <li><strong className="text-foreground">Wallet addresses</strong> — Source and destination addresses required to execute the mix</li>
-                <li><strong className="text-foreground">Transaction amounts</strong> — The amount being mixed, used for pool matching</li>
+                <li><strong className="text-foreground">Wallet addresses</strong> — Source and destination addresses required to execute the transaction</li>
+                <li><strong className="text-foreground">Transaction amounts</strong> — The amount being anonymized, used for pool matching</li>
                 <li><strong className="text-foreground">Transaction status</strong> — Order state tracking (pending, processing, completed)</li>
               </ul>
               <p className="mt-3">We do <strong className="text-foreground">not</strong> collect:</p>

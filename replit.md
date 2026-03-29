@@ -1,7 +1,7 @@
-# CryptoShaker - Privacy-First Crypto Mixer
+# CryptoShaker - Privacy-First Crypto Anonymizer
 
 ## Overview
-CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a community-funded liquidity pool. Supports BTC, ETH, LTC, XMR, SOL, and USDT. Liquidity providers deposit any supported currency to fund the mixer and earn a share of transaction fees.
+CryptoShaker is a multi-currency cryptocurrency anonymizer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a community-funded liquidity pool. Supports BTC, ETH, LTC, XMR, SOL, and USDT. Liquidity providers deposit any supported currency to fund the anonymizer and earn a share of transaction fees.
 
 ## Design System — Memphis Pop-Art Theme
 - **Color Palette**: Hot pink (#FF2D87), teal/mint (#00D4AA), bright yellow (#FFE135), purple (#6B5CE7), coral (#FF6B35), blue (#4A90D9) — defined as `--memphis-*` CSS vars in `index.css`
@@ -19,7 +19,7 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - **Routing**: wouter (frontend), Express (backend API)
 - **Shared**: Centralized currency registry (`shared/currencies.ts`), derived constants (`shared/constants.ts`), and schema types (`shared/schema.ts`) used by both frontend and backend
 
-## Flow — Mixing
+## Flow — Anonymizing
 1. User selects input currency from all supported currencies and optionally enables cross-currency output
 2. User enters amount and sets time delay for anonymity
 3. User provides 1-5 destination addresses
@@ -32,22 +32,22 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 1. User selects currency from all supported currencies and enters amount to deposit
 2. System generates a session code and deposit address
 3. User sends crypto to deposit address
-4. Rewards accumulate from the 50% fee share of every mix using that currency's pool
+4. Rewards accumulate from the 50% fee share of every transaction using that currency's pool
 5. User can withdraw staked amount + accumulated rewards at any time using session code
 
 ## AI-Powered Features (OpenAI Integration)
-- **AI Privacy Advisor** — Floating chat widget (all pages) powered by GPT-4o-mini. Answers questions about mixing, privacy, platform usage. No conversation history stored.
-- **Smart Delay Optimizer** — On the mix page (step 2), users can request AI-recommended delay based on their mix parameters (amount, destinations, cross-currency). Shows reasoning and privacy score.
+- **AI Privacy Advisor** — Floating chat widget (all pages) powered by GPT-4o-mini. Answers questions about anonymizing, privacy, platform usage. No conversation history stored.
+- **Smart Delay Optimizer** — On the anonymize page (step 2), users can request AI-recommended delay based on their parameters (amount, destinations, cross-currency). Shows reasoning and privacy score.
 - **Destination Address Risk Scoring** — On the mix page (step 3), users can scan addresses for risk patterns. Per-address risk badges (low/medium/high) with explanations.
 - **Pool Analytics & Staking Insights** — On the stake page, AI generates plain-language pool health summary and staking recommendations using live pool data.
-- **Mix Strategy Generator** — On the mix page (step 1), users describe a goal in plain language and get a fully configured mix recommendation that pre-fills the form.
+- **Anonymizing Strategy Generator** — On the anonymize page (step 1), users describe a goal in plain language and get a fully configured recommendation that pre-fills the form.
 
 ### AI API Endpoints
 - `POST /api/ai/chat` — Chat with AI Privacy Advisor
 - `POST /api/ai/optimize-delay` — Get AI-recommended delay for mix parameters
 - `POST /api/ai/risk-check` — Analyze destination addresses for risk patterns
 - `GET /api/ai/pool-insights` — Get AI pool health analysis and staking recommendations
-- `POST /api/ai/mix-strategy` — Generate mix configuration from a plain-language goal
+- `POST /api/ai/mix-strategy` — Generate anonymizing configuration from a plain-language goal
 
 ## Wallet Connection (Web3Modal / WalletConnect)
 - **Provider**: Web3Modal (`@web3modal/ethers`) with ethers.js — supports MetaMask, WalletConnect QR, Coinbase Wallet, and other EIP-6963 injected wallets
@@ -143,9 +143,10 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - `client/src/components/seo.tsx` - Shared SEO component (react-helmet-async) for per-page title, description, canonical URL, Open Graph, Twitter Card, keywords
 - `client/src/pages/coins.tsx` - Supported Coins listing page with SEO (links to individual coin pages)
 - `client/src/pages/coin.tsx` - Individual coin landing page (SEO-optimized) with mixing flow, use cases, privacy features, pool stats, and cross-links
-- `client/src/pages/how-it-works.tsx` - "Under the Hood" infographic page: mixing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, transparency commitments
-- `client/src/pages/home.tsx` - Landing page with pool stats and staking CTA section
-- `client/src/pages/mix.tsx` - 4-step mix creation wizard with AI strategy generator, delay optimizer, risk scoring, wallet address auto-fill, referral code input, webhook URL input
+- `client/src/components/infographic.tsx` - Visual infographic component showing macro-level anonymizing flow (wallet → pool → destinations), privacy layers, fee breakdown, and trust pillars
+- `client/src/pages/how-it-works.tsx` - "Under the Hood" page: anonymizing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, transparency commitments
+- `client/src/pages/home.tsx` - Landing page with infographic, pool stats and staking CTA section
+- `client/src/pages/mix.tsx` - 4-step anonymizing wizard with AI strategy generator, delay optimizer, risk scoring, wallet address auto-fill, referral code input, webhook URL input
 - `client/src/pages/stake.tsx` - Earn page: deposit form, session-code lookup, pool stats with APY display, withdraw, AI pool insights, connected wallet display. BTC shows "Total Liquidity" / "Liquidity Provided" labels instead of "Total Staked" / "Staked Amount"
 - `client/src/pages/status.tsx` - Order tracking by session code with WebSocket live updates and receipt download
 - `client/src/pages/admin.tsx` - Admin dashboard with stats, pool overview, referral management, order status updates
@@ -165,7 +166,7 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - Simulated blockchain addresses (demo mode)
 - Destination address format validation per-currency via centralized regex patterns in currency registry
 - Fee split: 50% to liquidity providers (proportional to stake), 50% to owner wallet
-- Cross-currency mixing: opt-in via outputCurrency field; mix between any supported currency pair
+- Cross-currency anonymizing: opt-in via outputCurrency field; anonymize between any supported currency pair
 - **Uniswap V3 DEX payout**: EVM-based inputs (ETH, USDT) can receive mixing payouts or staking withdrawals in any of 20 curated ERC-20 tokens (WETH, USDC, DAI, WBTC, UNI, LINK, AAVE, etc.) via simulated Uniswap V3 swap. Same-token payouts skip swap; different tokens show real-time quote with estimated output, price impact, swap fee, gas, and route. Non-EVM currencies (BTC, LTC, XMR, SOL) continue using pool-based cross-currency logic.
 - Rewards paid in native currency (BTC fees → BTC rewards, ETH fees → ETH rewards)
 - Liquidity providers can withdraw staked amount + rewards at any time

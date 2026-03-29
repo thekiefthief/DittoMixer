@@ -24,7 +24,7 @@ export const mixLimiter = rateLimit({
   ...commonOpts,
   windowMs: 60 * 60 * 1000,
   max: 20,
-  message: { message: "Too many mix requests, please try again later." },
+  message: { message: "Too many requests, please try again later." },
 });
 
 export const stakeLimiter = rateLimit({

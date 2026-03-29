@@ -12,11 +12,11 @@ const currencyKeys = SUPPORTED_CURRENCIES.join(", ");
 const PRIVACY_ADVISOR_PROMPT = `You are CryptoShaker's AI Privacy Advisor — a knowledgeable, concise assistant specializing in cryptocurrency privacy, anonymizing best practices, and how the CryptoShaker platform works.
 
 Key facts about CryptoShaker:
-- Service fee: ${(FEE_RATE * 100).toFixed(1)}% per mix
+- Service fee: ${(FEE_RATE * 100).toFixed(1)}% per transaction
 - Supported currencies: ${currencyList}
 - Cross-currency anonymizing available between any supported pair
 - Configurable delays up to 24 hours for temporal privacy
-- Up to 5 destination addresses per mix
+- Up to 5 destination addresses per transaction
 - Community-funded liquidity pool — stakers earn 50% of fees
 - No accounts, no logs — session-code-based tracking
 - All data auto-purges after 72 hours
@@ -28,14 +28,14 @@ Rules:
 - If the question is unrelated to crypto privacy or the platform, politely redirect
 - Never provide financial or legal advice — stick to privacy and technical guidance`;
 
-const DELAY_OPTIMIZER_PROMPT = `You are an expert in cryptocurrency transaction privacy analysis. Given mix parameters, recommend an optimal delay in minutes (0-1440) that balances privacy strength against wait time.
+const DELAY_OPTIMIZER_PROMPT = `You are an expert in cryptocurrency transaction privacy analysis. Given anonymizing parameters, recommend an optimal delay in minutes (0-1440) that balances privacy strength against wait time.
 
 Supported currencies: ${currencyList}
 
 Consider these factors:
 - Larger amounts benefit from longer delays (harder to correlate)
 - More destination addresses increase privacy (splitting helps)
-- Cross-currency mixes already add a layer of obfuscation, so slightly shorter delays are acceptable
+- Cross-currency transactions already add a layer of obfuscation, so slightly shorter delays are acceptable
 - Very small amounts don't need extreme delays
 - Privacy-native coins like Monero (XMR) need less delay due to built-in privacy features
 - High-throughput chains like Solana may benefit from shorter delays due to higher transaction volume
@@ -129,7 +129,7 @@ export function registerAIRoutes(app: Express): void {
       const { currency, amount, destinationCount, outputCurrency } = parsed.data;
       const isCross = outputCurrency && outputCurrency !== currency;
 
-      const userMessage = `Mix parameters:
+      const userMessage = `Anonymizing parameters:
 - Currency: ${currency.toUpperCase()}
 - Amount: ${amount} ${currency.toUpperCase()}
 - Destination addresses: ${destinationCount}

@@ -134,19 +134,19 @@ export default function HowItWorksPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl mb-3">Under the Hood</h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Full transparency on how CryptoShaker works — from the moment you start a mix
+              Full transparency on how CryptoShaker works — from the moment you start anonymizing
               to where every fraction of every fee ends up.
             </p>
           </div>
 
-          {/* ── MIXING FLOW ─────────────────────────────── */}
+          {/* ── ANONYMIZING FLOW ─────────────────────────────── */}
           <section className="mb-14">
-            <SectionTitle color="bg-[var(--memphis-pink)]">How a Mix Works</SectionTitle>
+            <SectionTitle color="bg-[var(--memphis-pink)]">How Anonymizing Works</SectionTitle>
             <Card className="memphis-card p-6 sm:p-8">
               <FlowStep
                 step={1}
                 icon={Wallet}
-                title="Configure Your Mix"
+                title="Configure Your Order"
                 description="Choose your input currency, amount, time delay, and up to 5 destination addresses. Optionally enable cross-currency output to receive a different coin than you deposit."
                 color="bg-[var(--memphis-pink)]"
               />
@@ -154,14 +154,14 @@ export default function HowItWorksPage() {
                 step={2}
                 icon={CircleDollarSign}
                 title="Deposit to a Unique Address"
-                description="You receive a one-time deposit address and a private session code. Send your crypto to this address — it's used only for your mix and never reused."
+                description="You receive a one-time deposit address and a private session code. Send your crypto to this address — it's used only for your order and never reused."
                 color="bg-[var(--memphis-yellow)]"
               />
               <FlowStep
                 step={3}
                 icon={Clock}
                 title="Time-Delayed Processing"
-                description="Your mix enters a configurable delay period (minutes to hours). This breaks the timing correlation between your deposit and the outgoing transactions, making chain analysis significantly harder."
+                description="Your transaction enters a configurable delay period (minutes to hours). This breaks the timing correlation between your deposit and the outgoing transactions, making chain analysis significantly harder."
                 color="bg-[var(--memphis-mint)]"
               />
               <FlowStep
@@ -188,7 +188,7 @@ export default function HowItWorksPage() {
             <Card className="memphis-card p-6 sm:p-8">
               <p className="text-sm text-muted-foreground mb-6">
                 CryptoShaker charges a flat <span className="font-bold text-foreground">{feePercent}% service fee</span> on
-                every mix. Here's exactly how it's split:
+                every transaction. Here's exactly how it's split:
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 mb-6">
@@ -225,7 +225,7 @@ export default function HowItWorksPage() {
 
               <div className="rounded-xl bg-muted/50 border border-border p-4">
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  <span className="font-bold text-foreground">Example:</span> On a 1 BTC mix, the {feePercent}% fee
+                  <span className="font-bold text-foreground">Example:</span> On a 1 BTC transaction, the {feePercent}% fee
                   is {FEE_RATE} BTC. Of that, {(FEE_RATE * FEE_SPLIT).toFixed(3)} BTC goes to liquidity providers
                   and {(FEE_RATE * FEE_SPLIT).toFixed(3)} BTC goes to platform operations.
                   You receive {(1 - FEE_RATE).toFixed(2)} BTC at your destination(s).
@@ -255,7 +255,7 @@ export default function HowItWorksPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <ChevronRight className="w-3 h-3 mt-1 shrink-0 text-[var(--memphis-mint)]" />
-                      <span>Providers earn their proportional share of the {splitPercent}% provider fee on every mix</span>
+                      <span>Providers earn their proportional share of the {splitPercent}% provider fee on every transaction</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <ChevronRight className="w-3 h-3 mt-1 shrink-0 text-[var(--memphis-mint)]" />
@@ -314,7 +314,7 @@ export default function HowItWorksPage() {
                 <PrivacyFeature
                   icon={Ban}
                   title="No Accounts Required"
-                  description="No sign-ups, no emails, no KYC. Your session code is the only identifier, and it's generated randomly for each mix."
+                  description="No sign-ups, no emails, no KYC. Your session code is the only identifier, and it's generated randomly for each transaction."
                 />
                 <PrivacyFeature
                   icon={Clock}
@@ -329,7 +329,7 @@ export default function HowItWorksPage() {
                 <PrivacyFeature
                   icon={Fingerprint}
                   title="No Cross-Session Linking"
-                  description="Each mix is completely independent. There's no way to correlate two mixes from the same user — because we don't track users."
+                  description="Each transaction is completely independent. There's no way to correlate two sessions from the same user — because we don't track users."
                 />
               </div>
             </Card>
@@ -400,7 +400,7 @@ export default function HowItWorksPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/mix">
               <button className="memphis-btn rounded-xl px-8 py-4 text-sm flex items-center gap-2" data-testid="button-hood-start-mix">
-                Start a Mix <ChevronRight className="w-4 h-4" />
+                Start Anonymizing <ChevronRight className="w-4 h-4" />
               </button>
             </Link>
             <Link href="/stake">

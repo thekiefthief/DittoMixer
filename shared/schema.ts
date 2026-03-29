@@ -88,3 +88,5 @@ export type CreateStakeRequest = z.infer<typeof createStakeRequestSchema>;
 
 export type LiquidityPool = typeof liquidityPool.$inferSelect;
 export type OwnerFee = typeof ownerFees.$inferSelect;
+
+export * from "./models/chat";

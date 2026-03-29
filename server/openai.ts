@@ -4,7 +4,10 @@ let openaiClient: OpenAI | null = null;
 
 function getClient(): OpenAI {
   if (!openaiClient) {
-    openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "" });
+    openaiClient = new OpenAI({
+      apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY || "",
+      baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL || undefined,
+    });
   }
   return openaiClient;
 }
@@ -21,7 +24,7 @@ export async function chatCompletion(
       { role: "user", content: userMessage },
     ],
     temperature: options?.temperature ?? 0.7,
-    max_tokens: options?.maxTokens ?? 1024,
+    max_completion_tokens: options?.maxTokens ?? 1024,
   });
 
   return response.choices[0]?.message?.content || "";
@@ -39,7 +42,7 @@ export async function jsonCompletion<T>(
       { role: "user", content: userMessage },
     ],
     temperature: options?.temperature ?? 0.5,
-    max_tokens: options?.maxTokens ?? 1024,
+    max_completion_tokens: options?.maxTokens ?? 1024,
     response_format: { type: "json_object" },
   });
 

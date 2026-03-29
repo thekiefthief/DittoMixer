@@ -56,7 +56,9 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - `client/src/components/currency-icon.tsx` - Dynamic currency icon component mapping currency keys to react-icons/si icons
 - `server/routes.ts` - API endpoints: POST/GET /api/mix, POST /api/stake, GET /api/stake/:sessionCode, POST /api/stake/:sessionCode/withdraw, GET /api/pool
 - `server/ai-routes.ts` - All five AI-powered API endpoints (chat, delay optimizer, risk check, pool insights, mix strategy)
-- `server/openai.ts` - Shared OpenAI client module with lazy initialization and helpers for chat/JSON completions
+- `server/openai.ts` - Shared OpenAI client module using Replit AI Integrations (AI_INTEGRATIONS_OPENAI_API_KEY/BASE_URL) with lazy initialization and helpers for chat/JSON completions
+- `shared/models/chat.ts` - Conversations and messages tables for the AI integration blueprint
+- `server/replit_integrations/` - Replit AI integration blueprint files (chat, image, audio, batch)
 - `server/storage.ts` - Database operations via Drizzle (IStorage interface + DatabaseStorage)
 - `server/db.ts` - PostgreSQL connection pool
 - `server/seed.ts` - Seed data for demo orders, stakes, and liquidity pool

@@ -63,6 +63,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  const { validateEncryptionKey } = await import("./encryption");
+  validateEncryptionKey();
+
   const { seedDatabase } = await import("./seed");
   await seedDatabase().catch((err) => console.error("Seed error:", err));
 

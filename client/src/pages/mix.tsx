@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight, Brain, Loader2, Sparkles, ShieldAlert, ShieldCheck, ShieldQuestion, Wallet, Search, ExternalLink } from "lucide-react";
+import { ArrowLeft, Plus, X, Copy, Check, ArrowRight, Clock, Shield, AlertTriangle, ArrowLeftRight, Brain, Loader2, Sparkles, ShieldAlert, ShieldCheck, ShieldQuestion, Wallet, Search, ExternalLink, Lock } from "lucide-react";
 import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
 import { Layout } from "@/components/layout";
@@ -21,6 +21,7 @@ import { useWallet } from "@/hooks/use-wallet";
 import { SEO } from "@/components/seo";
 import { NON_EVM_CURRENCIES, isEvmCurrency } from "@shared/uniswap-tokens";
 import type { UniswapToken } from "@shared/uniswap-tokens";
+import { EncryptionBadge, EncryptionIndicator } from "@/components/encryption-badge";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
@@ -903,6 +904,9 @@ function ConfirmationStep({
           Send your {currency.toUpperCase()} to the deposit address below
           {isCross && <span className="text-primary"> — you will receive {outputLabel}</span>}
         </p>
+        <div className="mt-3">
+          <EncryptionBadge />
+        </div>
       </div>
 
       <div className="space-y-4">
@@ -922,7 +926,10 @@ function ConfirmationStep({
         </Card>
 
         <Card className="p-4 memphis-card">
-          <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">Deposit Address</Label>
+          <div className="flex items-center justify-between mb-2">
+            <Label className="text-xs text-muted-foreground block font-bold uppercase tracking-wider">Deposit Address</Label>
+            <EncryptionIndicator />
+          </div>
           <div className="flex items-center gap-2">
             <code className="font-mono text-sm break-all flex-1" data-testid="text-deposit-address">
               {order.depositAddress}

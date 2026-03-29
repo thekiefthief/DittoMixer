@@ -9,7 +9,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   ArrowLeft, ArrowRight, Copy, Check, Search, Wallet,
-  TrendingUp, AlertCircle, Loader2, LogOut, Brain, Sparkles, ExternalLink, X,
+  TrendingUp, AlertCircle, Loader2, LogOut, Brain, Sparkles, ExternalLink, X, Lock,
 } from "lucide-react";
 import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
@@ -22,6 +22,7 @@ import { useWallet } from "@/hooks/use-wallet";
 import { isEvmCurrency } from "@shared/uniswap-tokens";
 import { SEO } from "@/components/seo";
 import type { UniswapToken } from "@shared/uniswap-tokens";
+import { EncryptionBadge, EncryptionIndicator } from "@/components/encryption-badge";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
@@ -565,6 +566,9 @@ export default function StakePage() {
                 <p className="text-muted-foreground">
                   Send your {stakeResult.currency.toUpperCase()} to the deposit address below
                 </p>
+                <div className="mt-3">
+                  <EncryptionBadge />
+                </div>
               </div>
 
               <div className="space-y-4">
@@ -584,7 +588,10 @@ export default function StakePage() {
                 </Card>
 
                 <Card className="p-4 memphis-card">
-                  <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">Deposit Address</Label>
+                  <div className="flex items-center justify-between mb-2">
+                    <Label className="text-xs text-muted-foreground block font-bold uppercase tracking-wider">Deposit Address</Label>
+                    <EncryptionIndicator />
+                  </div>
                   <div className="flex items-center gap-2">
                     <code className="font-mono text-sm break-all flex-1" data-testid="text-stake-deposit-address">
                       {stakeResult.depositAddress}
@@ -700,7 +707,10 @@ export default function StakePage() {
                       </div>
                       {foundStake.stakerAddress && (
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-muted-foreground">Staker Wallet</span>
+                          <span className="text-muted-foreground flex items-center gap-1">
+                            Staker Wallet
+                            <Lock className="w-3 h-3 text-[var(--memphis-mint)]" />
+                          </span>
                           <code className="font-mono text-xs truncate max-w-[200px]" data-testid="text-found-staker-address">
                             {foundStake.stakerAddress}
                           </code>

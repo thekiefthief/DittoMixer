@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import { ArrowLeft, Search, Copy, Check, Clock, Shield, AlertCircle, Loader2, Download, Wifi, WifiOff, ExternalLink } from "lucide-react";
+import { ArrowLeft, Search, Copy, Check, Clock, Shield, AlertCircle, Loader2, Download, Wifi, WifiOff, ExternalLink, Lock } from "lucide-react";
 import { CurrencyIcon } from "@/components/currency-icon";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
@@ -16,6 +16,7 @@ import type { MixOrder } from "@shared/schema";
 import { useOrderWebSocket } from "@/hooks/use-websocket";
 import { SEO } from "@/components/seo";
 import { findTokenByAddress } from "@shared/uniswap-tokens";
+import { EncryptionBadge, EncryptionIndicator } from "@/components/encryption-badge";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
   pending: { label: "Awaiting Deposit", color: "pop-coral", progress: 10 },
@@ -300,16 +301,22 @@ export default function StatusPage() {
               </Card>
 
               <Card className="p-5 memphis-card">
-                <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">Deposit Address</Label>
+                <div className="flex items-center justify-between mb-2">
+                  <Label className="text-xs text-muted-foreground block font-bold uppercase tracking-wider">Deposit Address</Label>
+                  <EncryptionIndicator />
+                </div>
                 <code className="font-mono text-sm break-all block" data-testid="text-status-deposit-address">
                   {order.depositAddress}
                 </code>
               </Card>
 
               <Card className="p-5 memphis-card">
-                <Label className="text-xs text-muted-foreground mb-2 block font-bold uppercase tracking-wider">
-                  Destination Addresses ({(order.destinationAddresses as string[]).length})
-                </Label>
+                <div className="flex items-center justify-between mb-2">
+                  <Label className="text-xs text-muted-foreground block font-bold uppercase tracking-wider">
+                    Destination Addresses ({(order.destinationAddresses as string[]).length})
+                  </Label>
+                  <EncryptionIndicator />
+                </div>
                 <div className="space-y-2">
                   {(order.destinationAddresses as string[]).map((addr: string, i: number) => (
                     <code key={i} className="font-mono text-sm break-all block text-muted-foreground" data-testid={`text-dest-address-${i}`}>
@@ -319,12 +326,16 @@ export default function StatusPage() {
                 </div>
               </Card>
 
+              <div className="flex items-center justify-center mb-2">
+                <EncryptionBadge />
+              </div>
+
               <div className="flex items-start gap-2 p-3 rounded-xl bg-[var(--memphis-mint)]/10 border-[3px] border-black/10 dark:border-white/10 text-sm">
                 <Shield className="w-4 h-4 pop-mint mt-0.5 shrink-0" />
                 <p className="text-muted-foreground">
                   {wsConnected
-                    ? "Live updates active via WebSocket. All order data is automatically purged 72 hours after creation."
-                    : "This page auto-refreshes every 10 seconds. All order data is automatically purged 72 hours after creation."
+                    ? "Live updates active via WebSocket. All data is encrypted at rest and automatically purged 72 hours after creation."
+                    : "This page auto-refreshes every 10 seconds. All data is encrypted at rest and automatically purged 72 hours after creation."
                   }
                 </p>
               </div>

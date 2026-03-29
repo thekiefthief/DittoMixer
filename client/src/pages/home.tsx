@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle, Coins, BarChart3, Users, Activity } from "lucide-react";
+import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle, Coins, BarChart3, Users, Activity, ShieldCheck } from "lucide-react";
 import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
 import { motion } from "framer-motion";
@@ -11,6 +11,7 @@ import { CoinShakerLogo } from "@/components/logo";
 import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 import { SEO } from "@/components/seo";
+import { SecurityBanner } from "@/components/encryption-badge";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
@@ -569,6 +570,17 @@ export default function Home() {
                 </p>
               </div>
 
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-50px" }}
+                variants={fadeUp}
+                custom={0}
+                className="mb-10"
+              >
+                <SecurityBanner />
+              </motion.div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {[
                   {
@@ -597,6 +609,13 @@ export default function Home() {
                     title: "Session-Based Access",
                     desc: "No accounts needed. Track your order with a one-time session code that expires after completion.",
                     accentBg: "bg-[var(--memphis-yellow)]",
+                    accentText: "text-black",
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: "AES-256 Encrypted Storage",
+                    desc: "All wallet addresses and sensitive data are encrypted with AES-256-GCM before storage. Even database access reveals nothing.",
+                    accentBg: "bg-[var(--memphis-mint)]",
                     accentText: "text-black",
                   },
                 ].map((item, i) => (

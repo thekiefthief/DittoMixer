@@ -47,6 +47,8 @@ timeoutMs = 20000
 
 [userenv.shared]
 VITE_WALLETCONNECT_PROJECT_ID = "9997ee2d2625feb69384985011334e53"
+ENCRYPTION_KEY = "c6aac6b50d0e820358238d20ee0dfc422c61c4442fa69e2107aa30886c91fa04"
+SUPERADMIN_KEY = "cryptoshaker-superadmin-2024"
 
 [agent]
 integrations = ["javascript_openai_ai_integrations:2.0.0", "github:1.0.0"]

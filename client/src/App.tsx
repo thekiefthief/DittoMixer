@@ -15,6 +15,7 @@ import CoinsPage from "@/pages/coins";
 import CoinPage from "@/pages/coin";
 import TermsPage from "@/pages/terms";
 import PrivacyPage from "@/pages/privacy";
+import SuperAdminPage from "@/pages/superadmin";
 import NotFound from "@/pages/not-found";
 import { ChatWidget } from "@/components/chat-widget";
 
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/admin" component={AdminPage} />
       <Route path="/terms" component={TermsPage} />
       <Route path="/privacy" component={PrivacyPage} />
+      <Route path="/superadmin" component={SuperAdminPage} />
       <Route component={NotFound} />
     </Switch>
   );

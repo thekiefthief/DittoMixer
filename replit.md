@@ -58,11 +58,26 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - **Stake Page Integration**: When wallet is connected and currency uses EVM addresses (ETH, USDT), shows the connected wallet address as the staker identity
 - **Env Var**: `VITE_WALLETCONNECT_PROJECT_ID` - WalletConnect project ID (get free from cloud.walletconnect.com)
 
+## Encryption at Rest (AES-256-GCM)
+- **Module**: `server/encryption.ts` — AES-256-GCM encrypt/decrypt, JSON array helpers, address masking utilities
+- **Key**: `ENCRYPTION_KEY` env var (64 hex chars / 32 bytes); validated at server startup
+- **Encrypted fields**: `depositAddress`, `destinationAddresses`, `webhookUrl`, `stakerAddress`, `ownerWallet`
+- **Transparent**: Storage layer encrypts on write, decrypts on read — API consumers see plaintext
+- **Backward compat**: `safeDecrypt` fallback returns raw value for legacy plaintext rows
+- **Frontend indicators**: `EncryptionBadge`, `EncryptionIndicator`, `SecurityBanner` components in `client/src/components/encryption-badge.tsx`; lock icons on sensitive fields across mix, status, stake, and home pages
+
 ## Admin Dashboard
-- **Route**: `/admin` — protected by admin key (validated server-side via `x-admin-key` header)
+- **Route**: `/admin` — protected by admin key (validated server-side via `x-admin-key` header only)
 - **Default key**: `cryptoshaker-admin-2024` (configure via `ADMIN_KEY` env var)
 - **Features**: Live stats (total orders, active orders, active stakes, volume, owner fees, WS connections), pool overview, volume by currency, order status updates, referral code management (create/toggle/view usage)
+- **Data masking**: Admin sees masked/redacted addresses (e.g., `bc1q...w6ck`) for all sensitive fields
 - **Backend**: `server/admin-routes.ts` with all admin endpoints
+
+## Superadmin Dashboard
+- **Route**: `/superadmin` — protected by superadmin key (validated server-side via `x-superadmin-key` header only)
+- **Default key**: `cryptoshaker-superadmin-2024` (configure via `SUPERADMIN_KEY` env var)
+- **Features**: Full decrypted view of all orders, stakes, and owner fees with sensitive fields fully visible
+- **Endpoints**: `/api/superadmin/orders`, `/api/superadmin/stakes`, `/api/superadmin/fees`, `/api/superadmin/stats`
 
 ## WebSocket Real-Time Updates
 - **Server**: `server/websocket.ts` — modular, gated by `WS_ENABLED` env var (defaults to true)
@@ -102,7 +117,10 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - `shared/uniswap-tokens.ts` - Curated ERC-20 token registry (20 tokens) with addresses, logos, decimals, and helper functions (isEvmCurrency, findTokenByAddress)
 - `server/uniswap-service.ts` - Simulated Uniswap V3 service: quote generation, gas estimation, swap execution with realistic price data and jitter
 - `server/routes.ts` - API endpoints: POST/GET /api/mix, POST /api/stake, GET /api/stake/:sessionCode, POST /api/stake/:sessionCode/withdraw, GET /api/pool, GET /api/pool/apy, GET /api/referral/:code, GET /api/mix/:sessionCode/receipt, GET /api/swap/tokens, GET /api/swap/quote
-- `server/admin-routes.ts` - Admin dashboard API endpoints (stats, referrals, order status updates)
+- `server/encryption.ts` - AES-256-GCM encryption/decryption utilities, key validation, masking helpers
+- `server/admin-routes.ts` - Admin dashboard API endpoints (stats, referrals, order status updates) + superadmin decrypted data endpoints
+- `client/src/components/encryption-badge.tsx` - EncryptionBadge, EncryptionIndicator, SecurityBanner components
+- `client/src/pages/superadmin.tsx` - Superadmin dashboard with full decrypted data access
 - `server/websocket.ts` - WebSocket server for real-time order updates (modular, WS_ENABLED flag)
 - `server/webhook-service.ts` - Webhook delivery service with retry logic
 - `server/ai-routes.ts` - All five AI-powered API endpoints (chat, delay optimizer, risk check, pool insights, mix strategy)

@@ -9,6 +9,73 @@ import { pool } from "./db";
 import { eq, lt, and, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "@shared/schema";
+import { encrypt, decrypt, encryptJsonArray, decryptJsonArray } from "./encryption";
+
+function encryptMixOrder(order: InsertMixOrder): InsertMixOrder {
+  return {
+    ...order,
+    depositAddress: encrypt(order.depositAddress),
+    destinationAddresses: [encryptJsonArray(order.destinationAddresses as string[])],
+    webhookUrl: order.webhookUrl ? encrypt(order.webhookUrl) : null,
+  };
+}
+
+function decryptMixOrder(order: MixOrder): MixOrder {
+  try {
+    const destinationAddresses = order.destinationAddresses as string[];
+    let decryptedDestinations: string[];
+    if (destinationAddresses.length === 1) {
+      try {
+        decryptedDestinations = decryptJsonArray(destinationAddresses[0]);
+      } catch {
+        decryptedDestinations = destinationAddresses;
+      }
+    } else {
+      decryptedDestinations = destinationAddresses;
+    }
+
+    return {
+      ...order,
+      depositAddress: safeDecrypt(order.depositAddress),
+      destinationAddresses: decryptedDestinations,
+      webhookUrl: order.webhookUrl ? safeDecrypt(order.webhookUrl) : null,
+    };
+  } catch {
+    return order;
+  }
+}
+
+function encryptStake(stake: InsertStake): InsertStake {
+  return {
+    ...stake,
+    depositAddress: encrypt(stake.depositAddress),
+    stakerAddress: stake.stakerAddress ? encrypt(stake.stakerAddress) : null,
+  };
+}
+
+function decryptStake(stake: Stake): Stake {
+  try {
+    return {
+      ...stake,
+      depositAddress: safeDecrypt(stake.depositAddress),
+      stakerAddress: stake.stakerAddress ? safeDecrypt(stake.stakerAddress) : null,
+    };
+  } catch {
+    return stake;
+  }
+}
+
+function encryptOwnerWallet(wallet: string): string {
+  return encrypt(wallet);
+}
+
+function safeDecrypt(value: string): string {
+  try {
+    return decrypt(value);
+  } catch {
+    return value;
+  }
+}
 
 export interface IStorage {
   createMixOrder(order: InsertMixOrder): Promise<MixOrder>;
@@ -51,18 +118,19 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async createMixOrder(order: InsertMixOrder): Promise<MixOrder> {
-    const [result] = await db.insert(mixOrders).values(order).returning();
-    return result;
+    const encrypted = encryptMixOrder(order);
+    const [result] = await db.insert(mixOrders).values(encrypted).returning();
+    return decryptMixOrder(result);
   }
 
   async getMixOrderBySessionCode(sessionCode: string): Promise<MixOrder | undefined> {
     const [result] = await db.select().from(mixOrders).where(eq(mixOrders.sessionCode, sessionCode));
-    return result;
+    return result ? decryptMixOrder(result) : undefined;
   }
 
   async updateMixOrderStatus(id: string, status: string): Promise<MixOrder | undefined> {
     const [result] = await db.update(mixOrders).set({ status }).where(eq(mixOrders.id, id)).returning();
-    return result;
+    return result ? decryptMixOrder(result) : undefined;
   }
 
   async deleteExpiredOrders(): Promise<number> {
@@ -72,29 +140,31 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createStake(stake: InsertStake): Promise<Stake> {
-    const [result] = await db.insert(stakes).values(stake).returning();
-    return result;
+    const encrypted = encryptStake(stake);
+    const [result] = await db.insert(stakes).values(encrypted).returning();
+    return decryptStake(result);
   }
 
   async getStakeBySessionCode(sessionCode: string): Promise<Stake | undefined> {
     const [result] = await db.select().from(stakes).where(eq(stakes.sessionCode, sessionCode));
-    return result;
+    return result ? decryptStake(result) : undefined;
   }
 
   async getActiveStakesByCurrency(currency: string): Promise<Stake[]> {
-    return db.select().from(stakes).where(
+    const results = await db.select().from(stakes).where(
       and(eq(stakes.currency, currency), eq(stakes.status, "active"))
     );
+    return results.map(decryptStake);
   }
 
   async updateStakeRewardBalance(id: string, rewardBalance: string): Promise<Stake | undefined> {
     const [result] = await db.update(stakes).set({ rewardBalance }).where(eq(stakes.id, id)).returning();
-    return result;
+    return result ? decryptStake(result) : undefined;
   }
 
   async withdrawStake(id: string): Promise<Stake | undefined> {
     const [result] = await db.update(stakes).set({ status: "withdrawn" }).where(eq(stakes.id, id)).returning();
-    return result;
+    return result ? decryptStake(result) : undefined;
   }
 
   async getLiquidityPool(currency: string): Promise<LiquidityPool | undefined> {
@@ -127,7 +197,7 @@ export class DatabaseStorage implements IStorage {
       mixOrderId,
       currency,
       amount,
-      ownerWallet,
+      ownerWallet: encryptOwnerWallet(ownerWallet),
     }).returning();
     return result;
   }
@@ -164,13 +234,14 @@ export class DatabaseStorage implements IStorage {
       await client.query("BEGIN");
       const txDb = drizzle(client, { schema });
 
-      const [order] = await txDb.insert(mixOrders).values(params.order).returning();
+      const encrypted = encryptMixOrder(params.order);
+      const [order] = await txDb.insert(mixOrders).values(encrypted).returning();
 
       await txDb.insert(ownerFees).values({
         mixOrderId: order.id,
         currency: params.ownerFee.currency,
         amount: params.ownerFee.amount,
-        ownerWallet: params.ownerFee.ownerWallet,
+        ownerWallet: encryptOwnerWallet(params.ownerFee.ownerWallet),
       });
 
       for (const dist of params.feeDistributions) {
@@ -189,7 +260,7 @@ export class DatabaseStorage implements IStorage {
       }
 
       await client.query("COMMIT");
-      return order;
+      return decryptMixOrder(order);
     } catch (err) {
       await client.query("ROLLBACK");
       throw err;
@@ -207,7 +278,8 @@ export class DatabaseStorage implements IStorage {
       await client.query("BEGIN");
       const txDb = drizzle(client, { schema });
 
-      const [stake] = await txDb.insert(stakes).values(params.stake).returning();
+      const encrypted = encryptStake(params.stake);
+      const [stake] = await txDb.insert(stakes).values(encrypted).returning();
 
       await txDb.insert(liquidityPool)
         .values({ currency: params.poolUpdate.currency, totalStaked: params.poolUpdate.totalStaked, totalRewards: params.poolUpdate.totalRewards, updatedAt: new Date() })
@@ -217,7 +289,7 @@ export class DatabaseStorage implements IStorage {
         });
 
       await client.query("COMMIT");
-      return stake;
+      return decryptStake(stake);
     } catch (err) {
       await client.query("ROLLBACK");
       throw err;
@@ -248,7 +320,7 @@ export class DatabaseStorage implements IStorage {
         });
 
       await client.query("COMMIT");
-      return withdrawn;
+      return decryptStake(withdrawn);
     } catch (err) {
       await client.query("ROLLBACK");
       throw err;

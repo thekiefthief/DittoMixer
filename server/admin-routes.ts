@@ -6,15 +6,65 @@ import { SUPPORTED_CURRENCIES, CURRENCY_REGISTRY } from "@shared/currencies";
 import { randomBytes } from "crypto";
 import { storage } from "./storage";
 import { getConnectionCount } from "./websocket";
+import { maskAddress, decrypt, decryptJsonArray } from "./encryption";
 
 const ADMIN_KEY = process.env.ADMIN_KEY || "cryptoshaker-admin-2024";
+const SUPERADMIN_KEY = process.env.SUPERADMIN_KEY || "cryptoshaker-superadmin-2024";
 
 function requireAdmin(req: any, res: any, next: any) {
-  const key = req.headers["x-admin-key"] || req.query.adminKey;
+  const key = req.headers["x-admin-key"];
   if (key !== ADMIN_KEY) {
     return res.status(401).json({ message: "Unauthorized" });
   }
   next();
+}
+
+function requireSuperAdmin(req: any, res: any, next: any) {
+  const key = req.headers["x-superadmin-key"];
+  if (key !== SUPERADMIN_KEY) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  next();
+}
+
+function safeDecrypt(value: string): string {
+  try {
+    return decrypt(value);
+  } catch {
+    return value;
+  }
+}
+
+function safeDecryptJsonArray(arr: string[]): string[] {
+  if (arr.length === 1) {
+    try {
+      return decryptJsonArray(arr[0]);
+    } catch {
+      return arr;
+    }
+  }
+  return arr;
+}
+
+function maskOrderForAdmin(order: any) {
+  const destinations = order.destinationAddresses as string[];
+  let decryptedDestinations: string[];
+  if (destinations.length === 1) {
+    try {
+      decryptedDestinations = decryptJsonArray(destinations[0]);
+    } catch {
+      decryptedDestinations = destinations;
+    }
+  } else {
+    decryptedDestinations = destinations;
+  }
+
+  return {
+    ...order,
+    depositAddress: maskAddress(safeDecrypt(order.depositAddress)),
+    destinationAddresses: decryptedDestinations.map((a: string) => maskAddress(a)),
+    webhookUrl: order.webhookUrl ? maskAddress(safeDecrypt(order.webhookUrl)) : null,
+  };
 }
 
 export function registerAdminRoutes(app: Express): void {
@@ -69,20 +119,25 @@ export function registerAdminRoutes(app: Express): void {
           orderCount: Number(cv.count),
         })),
         pools,
-        recentOrders: recentOrders.map(o => ({
-          sessionCode: o.sessionCode,
-          currency: o.currency,
-          amount: o.amount,
-          status: o.status,
-          outputCurrency: o.outputCurrency,
-          swapOutputToken: o.swapOutputToken,
-          swapRate: o.swapRate,
-          swapFee: o.swapFee,
-          swapPriceImpact: o.swapPriceImpact,
-          swapEstimatedOutput: o.swapEstimatedOutput,
-          swapRoute: o.swapRoute,
-          createdAt: o.createdAt,
-        })),
+        recentOrders: recentOrders.map(o => {
+          const masked = maskOrderForAdmin(o);
+          return {
+            sessionCode: o.sessionCode,
+            currency: o.currency,
+            amount: o.amount,
+            status: o.status,
+            depositAddress: masked.depositAddress,
+            destinationAddresses: masked.destinationAddresses,
+            outputCurrency: o.outputCurrency,
+            swapOutputToken: o.swapOutputToken,
+            swapRate: o.swapRate,
+            swapFee: o.swapFee,
+            swapPriceImpact: o.swapPriceImpact,
+            swapEstimatedOutput: o.swapEstimatedOutput,
+            swapRoute: o.swapRoute,
+            createdAt: o.createdAt,
+          };
+        }),
       });
     } catch (error) {
       console.error("Admin stats error:", error);
@@ -139,7 +194,11 @@ export function registerAdminRoutes(app: Express): void {
   app.get("/api/admin/webhooks", requireAdmin, async (_req, res) => {
     try {
       const deliveries = await db.select().from(webhookDeliveries).orderBy(desc(webhookDeliveries.createdAt)).limit(50);
-      return res.json(deliveries);
+      const masked = deliveries.map(d => ({
+        ...d,
+        webhookUrl: maskAddress(safeDecrypt(d.webhookUrl)),
+      }));
+      return res.json(masked);
     } catch (error) {
       console.error("List webhooks error:", error);
       return res.status(500).json({ message: "Failed to list webhook deliveries" });
@@ -173,6 +232,70 @@ export function registerAdminRoutes(app: Express): void {
     } catch (error) {
       console.error("Update order status error:", error);
       return res.status(500).json({ message: "Failed to update order status" });
+    }
+  });
+
+  app.get("/api/superadmin/orders", requireSuperAdmin, async (_req, res) => {
+    try {
+      const orders = await db.select().from(mixOrders).orderBy(desc(mixOrders.createdAt)).limit(50);
+      const decrypted = orders.map(o => {
+        const destinations = o.destinationAddresses as string[];
+        return {
+          ...o,
+          depositAddress: safeDecrypt(o.depositAddress),
+          destinationAddresses: safeDecryptJsonArray(destinations),
+          webhookUrl: o.webhookUrl ? safeDecrypt(o.webhookUrl) : null,
+        };
+      });
+      return res.json(decrypted);
+    } catch (error) {
+      console.error("Superadmin orders error:", error);
+      return res.status(500).json({ message: "Failed to fetch orders" });
+    }
+  });
+
+  app.get("/api/superadmin/stakes", requireSuperAdmin, async (_req, res) => {
+    try {
+      const allStakes = await db.select().from(stakes).orderBy(desc(stakes.createdAt)).limit(50);
+      const decrypted = allStakes.map(s => ({
+        ...s,
+        depositAddress: safeDecrypt(s.depositAddress),
+        stakerAddress: s.stakerAddress ? safeDecrypt(s.stakerAddress) : null,
+      }));
+      return res.json(decrypted);
+    } catch (error) {
+      console.error("Superadmin stakes error:", error);
+      return res.status(500).json({ message: "Failed to fetch stakes" });
+    }
+  });
+
+  app.get("/api/superadmin/fees", requireSuperAdmin, async (_req, res) => {
+    try {
+      const fees = await db.select().from(ownerFees).orderBy(desc(ownerFees.createdAt)).limit(50);
+      const decrypted = fees.map(f => ({
+        ...f,
+        ownerWallet: safeDecrypt(f.ownerWallet),
+      }));
+      return res.json(decrypted);
+    } catch (error) {
+      console.error("Superadmin fees error:", error);
+      return res.status(500).json({ message: "Failed to fetch fees" });
+    }
+  });
+
+  app.get("/api/superadmin/stats", requireSuperAdmin, async (_req, res) => {
+    try {
+      const [orderCount] = await db.select({ count: sql<number>`count(*)` }).from(mixOrders);
+      const [stakeCount] = await db.select({ count: sql<number>`count(*)` }).from(stakes);
+      const [feeCount] = await db.select({ count: sql<number>`count(*)` }).from(ownerFees);
+      return res.json({
+        totalOrders: Number(orderCount.count),
+        totalStakes: Number(stakeCount.count),
+        totalFees: Number(feeCount.count),
+      });
+    } catch (error) {
+      console.error("Superadmin stats error:", error);
+      return res.status(500).json({ message: "Failed to fetch superadmin stats" });
     }
   });
 }

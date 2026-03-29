@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle, Coins } from "lucide-react";
+import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle, Coins, BarChart3, Users, Activity } from "lucide-react";
 import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
 import { motion } from "framer-motion";
@@ -9,9 +9,18 @@ import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import { CoinShakerLogo } from "@/components/logo";
 import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
+import { useWallet } from "@/hooks/use-wallet";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
+type Metrics = {
+  totalMixes: number;
+  totalVolume: string;
+  activeStakes: number;
+  totalLiquidity: string;
+  totalProviders: number;
+  currencies: number;
+};
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -81,9 +90,110 @@ function MemphisShape({ type, className }: { type: string; className: string }) 
   return null;
 }
 
+function WalletConnect() {
+  const { address, chainName, isConnected, isConnecting, connect, disconnect } = useWallet();
+
+  return (
+    <Card className="p-6 memphis-card" data-testid="card-wallet-connect">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-11 h-11 rounded-xl bg-[var(--memphis-purple)] text-white border-[3px] border-black dark:border-white/30 flex items-center justify-center">
+          <Wallet className="w-5 h-5" />
+        </div>
+        <div>
+          <h3 className="font-bold text-lg">Connect Your Wallet</h3>
+          <p className="text-xs text-muted-foreground">MetaMask, WalletConnect, Coinbase & more</p>
+        </div>
+      </div>
+
+      {isConnected ? (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 p-3 rounded-xl bg-[var(--memphis-mint)]/10 border-[3px] border-black/10 dark:border-white/10">
+            <div className="w-2.5 h-2.5 rounded-full bg-[var(--memphis-mint)] animate-pulse" />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Connected</p>
+              <p className="font-mono text-sm truncate" data-testid="text-home-wallet-address">{address}</p>
+              {chainName && <p className="text-xs text-muted-foreground">{chainName}</p>}
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Link href="/mix" className="flex-1">
+              <Button className="w-full memphis-btn rounded-xl text-sm" data-testid="button-wallet-start-mix">
+                Start a Mix
+                <ArrowRight className="w-4 h-4 ml-1" />
+              </Button>
+            </Link>
+            <Button
+              variant="outline"
+              onClick={disconnect}
+              className="text-sm"
+              data-testid="button-home-disconnect"
+            >
+              Disconnect
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Connect your Web3 wallet to auto-fill destination addresses when mixing EVM-compatible currencies (ETH, USDT).
+          </p>
+          <Button
+            className="w-full memphis-btn-mint rounded-xl"
+            onClick={connect}
+            disabled={isConnecting}
+            data-testid="button-home-connect-wallet"
+          >
+            <Wallet className="w-4 h-4 mr-2" />
+            {isConnecting ? "Connecting..." : "Connect Wallet"}
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function PlatformMetrics({ metrics }: { metrics: Metrics | undefined }) {
+  const items = [
+    { label: "Total Mixes", value: metrics?.totalMixes ?? "—", icon: Activity, color: "bg-[var(--memphis-pink)]", textColor: "text-white" },
+    { label: "Volume Mixed", value: metrics ? `${parseFloat(metrics.totalVolume).toFixed(2)}` : "—", icon: BarChart3, color: "bg-[var(--memphis-purple)]", textColor: "text-white" },
+    { label: "Active Stakes", value: metrics?.activeStakes ?? "—", icon: TrendingUp, color: "bg-[var(--memphis-mint)]", textColor: "text-black" },
+    { label: "Liquidity Providers", value: metrics?.totalProviders ?? "—", icon: Users, color: "bg-[var(--memphis-yellow)]", textColor: "text-black" },
+    { label: "Currencies", value: metrics?.currencies ?? "—", icon: Coins, color: "bg-[var(--memphis-coral)]", textColor: "text-white" },
+    { label: "Total Liquidity", value: metrics ? metrics.totalLiquidity : "—", icon: Wallet, color: "bg-[var(--memphis-purple)]", textColor: "text-white" },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      {items.map((item, i) => (
+        <motion.div
+          key={item.label}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-30px" }}
+          variants={fadeUp}
+          custom={i}
+        >
+          <Card className="p-4 memphis-card text-center" data-testid={`metric-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>
+            <div className={`w-10 h-10 rounded-xl ${item.color} ${item.textColor} border-[3px] border-black dark:border-white/30 flex items-center justify-center mx-auto mb-3`}>
+              <item.icon className="w-4 h-4" />
+            </div>
+            <p className="text-2xl font-bold font-mono">{item.value}</p>
+            <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">{item.label}</p>
+          </Card>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   const { data: pool } = useQuery<PoolStats>({
     queryKey: ["/api/pool"],
+    refetchInterval: 30000,
+  });
+
+  const { data: metrics } = useQuery<Metrics>({
+    queryKey: ["/api/metrics"],
     refetchInterval: 30000,
   });
 
@@ -204,6 +314,76 @@ export default function Home() {
                   No logs kept
                 </div>
               </motion.div>
+            </div>
+          </section>
+
+          <div className="memphis-zigzag w-full" />
+
+          <section aria-label="Platform metrics" className="py-16 sm:py-20 px-4 sm:px-6">
+            <div className="max-w-5xl mx-auto">
+              <div className="text-center mb-10">
+                <h2 className="text-3xl sm:text-4xl font-bold mb-4">Platform at a Glance</h2>
+                <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+                  Real-time stats from the CryptoShaker network
+                </p>
+              </div>
+              <PlatformMetrics metrics={metrics} />
+            </div>
+          </section>
+
+          <div className="memphis-zigzag w-full" style={{ transform: 'scaleY(-1)' }} />
+
+          <section aria-label="Connect wallet and get started" className="py-16 sm:py-20 px-4 sm:px-6 relative overflow-hidden">
+            <div className="absolute inset-0 memphis-stripe opacity-5 pointer-events-none" aria-hidden="true" />
+            <div className="max-w-5xl mx-auto relative">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div>
+                  <motion.div
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true, margin: "-50px" }}
+                    variants={fadeUp}
+                    custom={0}
+                  >
+                    <h2 className="text-3xl sm:text-4xl font-bold mb-4">Get Started in Seconds</h2>
+                    <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
+                      Connect your Web3 wallet to streamline your mixing experience. Your wallet address will auto-fill as a destination for EVM-compatible currencies.
+                    </p>
+                    <div className="space-y-4 mb-6">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-[var(--memphis-mint)] text-black border-2 border-black dark:border-white/30 flex items-center justify-center shrink-0 font-bold text-sm">1</div>
+                        <div>
+                          <p className="font-semibold text-sm">Connect your wallet</p>
+                          <p className="text-xs text-muted-foreground">Supports MetaMask, WalletConnect, Coinbase Wallet, and more</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-[var(--memphis-yellow)] text-black border-2 border-black dark:border-white/30 flex items-center justify-center shrink-0 font-bold text-sm">2</div>
+                        <div>
+                          <p className="font-semibold text-sm">Configure your mix</p>
+                          <p className="text-xs text-muted-foreground">Choose currencies, set amounts, and your wallet auto-fills as a destination</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-[var(--memphis-pink)] text-white border-2 border-black dark:border-white/30 flex items-center justify-center shrink-0 font-bold text-sm">3</div>
+                        <div>
+                          <p className="font-semibold text-sm">Receive clean funds</p>
+                          <p className="text-xs text-muted-foreground">Funds from the liquidity pool are sent to your wallet after the delay</p>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+                <motion.div
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, margin: "-50px" }}
+                  variants={fadeUp}
+                  custom={1}
+                >
+                  <WalletConnect />
+                </motion.div>
+              </div>
             </div>
           </section>
 

@@ -10,8 +10,8 @@ import { registerAIRoutes } from "./ai-routes";
 import { registerAdminRoutes } from "./admin-routes";
 import Decimal from "decimal.js";
 import { db } from "./db";
-import { referralCodes } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { referralCodes, mixOrders, stakes } from "@shared/schema";
+import { eq, sql } from "drizzle-orm";
 
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 
@@ -358,6 +358,34 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching pool stats:", error);
       return res.status(500).json({ message: "Failed to fetch pool stats" });
+    }
+  });
+
+  app.get("/api/metrics", async (_req, res) => {
+    try {
+      const [orderCount] = await db.select({ count: sql<string>`count(*)` }).from(mixOrders);
+      const [volumeResult] = await db.select({ total: sql<string>`COALESCE(sum(amount::numeric), 0)` }).from(mixOrders);
+      const [stakeCount] = await db.select({ count: sql<string>`count(*)` }).from(stakes).where(eq(stakes.status, "active"));
+      const poolStats = await storage.getPoolStatsWithProviders();
+
+      let totalLiquidity = new Decimal(0);
+      let totalProviders = 0;
+      for (const stat of poolStats) {
+        totalLiquidity = totalLiquidity.plus(stat.totalStaked || "0");
+        totalProviders += stat.providers || 0;
+      }
+
+      return res.json({
+        totalMixes: Number(orderCount.count),
+        totalVolume: volumeResult.total,
+        activeStakes: Number(stakeCount.count),
+        totalLiquidity: totalLiquidity.toFixed(4),
+        totalProviders,
+        currencies: SUPPORTED_CURRENCIES.length,
+      });
+    } catch (error) {
+      console.error("Error fetching metrics:", error);
+      return res.status(500).json({ message: "Failed to fetch metrics" });
     }
   });
 

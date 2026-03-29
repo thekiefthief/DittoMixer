@@ -12,7 +12,7 @@ const doc = new PDFDocument({
   info: {
     Title: "CryptoShaker Protocol — Whitepaper v1.0",
     Author: "CryptoShaker",
-    Subject: "Privacy-First Crypto Mixing Protocol",
+    Subject: "Privacy-First Crypto Anonymizing Protocol",
   },
 });
 
@@ -91,7 +91,7 @@ doc.font("Courier").fontSize(11).fillColor(COLORS.muted)
   .text("WHITEPAPER v1.0", { align: "center" });
 doc.moveDown(0.5);
 doc.font("Courier").fontSize(10).fillColor(COLORS.muted)
-  .text("Privacy-First Crypto Mixing Protocol", { align: "center" });
+  .text("Privacy-First Crypto Anonymizing Protocol", { align: "center" });
 doc.moveDown(4);
 doc.font("Helvetica").fontSize(9).fillColor(COLORS.muted)
   .text("This document is provided for informational purposes only.", { align: "center" });
@@ -103,7 +103,7 @@ para(
   "Financial privacy is not a preference — it is a prerequisite for freedom. Every transaction broadcast to a public ledger is a confession. Every wallet address is a surveillance endpoint. The tools of chain analysis have turned the promise of decentralized money into an open book for corporations, states, and anyone willing to pay for the data."
 );
 para(
-  "CryptoShaker exists because privacy should not require permission. We are a community-funded, zero-knowledge mixing protocol that severs the on-chain link between source and destination wallets. No accounts. No KYC. No logs. Just math, time, and liquidity."
+  "CryptoShaker exists because privacy should not require permission. We are a community-funded, zero-knowledge anonymizing protocol that severs the on-chain link between source and destination wallets. No accounts. No KYC. No logs. Just math, time, and liquidity."
 );
 para(
   "This whitepaper outlines the protocol's architecture, security model, economic incentives, and the principles that drive its design. If you believe that what you do with your money is your business — and no one else's — then you are already one of us."
@@ -134,22 +134,22 @@ para(
 doc.addPage();
 heading("2. The CryptoShaker Protocol", 24);
 para(
-  "CryptoShaker is a non-custodial, session-based mixing protocol. It breaks the deterministic link between deposit and withdrawal addresses using a combination of community-funded liquidity pools, multi-hop transfers, configurable time delays, and cross-chain swaps."
+  "CryptoShaker is a non-custodial, session-based anonymizing protocol. It breaks the deterministic link between deposit and withdrawal addresses using a combination of community-funded liquidity pools, multi-hop transfers, configurable time delays, and cross-chain swaps."
 );
 
 subheading("Core Mechanism");
 para(
-  "When a user initiates a mix, they deposit cryptocurrency to a unique, single-use deposit address. After a configurable delay period, funds from the community liquidity pool — not the user's original deposit — are distributed to up to five destination addresses. The user's deposit replenishes the pool. The result: the on-chain connection between sender and receiver is severed."
+  "When a user initiates an anonymizing transaction, they deposit cryptocurrency to a unique, single-use deposit address. After a configurable delay period, funds from the community liquidity pool — not the user's original deposit — are distributed to up to five destination addresses. The user's deposit replenishes the pool. The result: the on-chain connection between sender and receiver is severed."
 );
 
 subheading("Session-Code Access");
 para(
-  "There are no accounts. No usernames, passwords, or emails. Each mix is assigned a unique session code — a cryptographic identifier that allows the user to check the status of their transaction. Session codes expire after completion and all associated data is purged within 72 hours."
+  "There are no accounts. No usernames, passwords, or emails. Each anonymizing transaction is assigned a unique session code — a cryptographic identifier that allows the user to check the status of their transaction. Session codes expire after completion and all associated data is purged within 72 hours."
 );
 
-subheading("Cross-Chain Mixing (BTC ↔ ETH)");
+subheading("Cross-Chain Anonymizing (BTC ↔ ETH)");
 para(
-  "Users can deposit in one currency and receive in another. A BTC deposit can result in ETH payouts (and vice versa), adding an additional layer of obfuscation. Cross-chain mixing leverages independent liquidity pools for each asset, making correlation analysis across chains computationally infeasible."
+  "Users can deposit in one currency and receive in another. A BTC deposit can result in ETH payouts (and vice versa), adding an additional layer of obfuscation. Cross-chain anonymizing leverages independent liquidity pools for each asset, making correlation analysis across chains computationally infeasible."
 );
 
 subheading("Multi-Destination Splitting");
@@ -176,7 +176,7 @@ para(
 
 subheading("Temporal Decorrelation");
 para(
-  "Users configure a time delay (measured in hours) between deposit confirmation and payout initiation. This delay breaks the temporal correlation that chain analysis tools rely on. A deposit at 14:00 with a 6-hour delay means payouts begin at 20:00 — mixed into a pool of other transactions occurring across that window."
+  "Users configure a time delay (measured in hours) between deposit confirmation and payout initiation. This delay breaks the temporal correlation that chain analysis tools rely on. A deposit at 14:00 with a 6-hour delay means payouts begin at 20:00 — anonymized into a pool of other transactions occurring across that window."
 );
 
 subheading("Multi-Hop Routing");
@@ -194,11 +194,11 @@ para(
 doc.addPage();
 heading("4. Liquidity & Incentive Model", 24);
 para(
-  "CryptoShaker's mixing capability depends on deep liquidity pools. Without sufficient pool depth, mixing effectiveness is reduced. The protocol incentivizes liquidity provision through a transparent fee-sharing model."
+  "CryptoShaker's anonymizing capability depends on deep liquidity pools. Without sufficient pool depth, anonymizing effectiveness is reduced. The protocol incentivizes liquidity provision through a transparent fee-sharing model."
 );
 
 subheading("Fee Structure");
-mono("Mix Fee:        2% of transaction amount");
+mono("Anonymizing Fee: 2% of transaction amount");
 mono("LP Share:       50% of fee (1%)");
 mono("Operations:     50% of fee (1%)");
 mono("Network Fees:   Passed through at cost");
@@ -209,18 +209,18 @@ para(
 );
 
 bullet("Rewards are distributed proportionally to each provider's share of the total pool.");
-bullet("Rewards accrue with each completed mix transaction.");
+bullet("Rewards accrue with each completed anonymizing transaction.");
 bullet("Providers can monitor their position and earnings via their session code.");
 bullet("Withdrawal is instant and includes both principal and accumulated rewards.");
 
-subheading("Pool Depth & Mix Quality");
+subheading("Pool Depth & Anonymizing Quality");
 para(
-  "Larger pools mean better privacy. When the pool contains significantly more funds than any single mix transaction, the anonymity set grows proportionally. CryptoShaker displays live pool statistics so users can assess mix quality before initiating a transaction."
+  "Larger pools mean better privacy. When the pool contains significantly more funds than any single anonymizing transaction, the anonymity set grows proportionally. CryptoShaker displays live pool statistics so users can assess anonymizing quality before initiating a transaction."
 );
 
 subheading("Minimum Thresholds");
-mono("BTC minimum mix:    0.001 BTC");
-mono("ETH minimum mix:    0.01  ETH");
+mono("BTC minimum:        0.001 BTC");
+mono("ETH minimum:        0.01  ETH");
 mono("BTC minimum stake:  0.001 BTC");
 mono("ETH minimum stake:  0.01  ETH");
 

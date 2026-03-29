@@ -34,9 +34,9 @@ const fadeUp = {
 
 const faqItems = [
   {
-    question: "What is a non-custodial crypto tumbler?",
+    question: "What is a non-custodial crypto anonymizer?",
     answer:
-      "A non-custodial crypto tumbler breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. CryptoShaker uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
+      "A non-custodial crypto anonymizer breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. CryptoShaker uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
   },
   {
     question: "How does CryptoShaker protect my privacy?",
@@ -46,7 +46,7 @@ const faqItems = [
   {
     question: "Which cryptocurrencies does CryptoShaker support?",
     answer:
-      "CryptoShaker supports Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). You can mix within the same currency or convert between any supported pair during the tumbling process.",
+      "CryptoShaker supports Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). You can anonymize within the same currency or convert between any supported pair during the anonymizing process.",
   },
   {
     question: "What are the fees for using CryptoShaker?",
@@ -136,7 +136,7 @@ function WalletConnect() {
       ) : (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Connect your Web3 wallet to auto-fill destination addresses when mixing EVM-compatible currencies (ETH, USDT).
+            Connect your Web3 wallet to auto-fill destination addresses when anonymizing EVM-compatible currencies (ETH, USDT).
           </p>
           <Button
             className="w-full memphis-btn-mint rounded-xl"
@@ -204,21 +204,21 @@ export default function Home() {
       actions={
         <Link href="/mix">
           <Button size="sm" data-testid="button-nav-start-mix" className="memphis-btn rounded-xl px-5">
-            Start Mixing
+            Start Anonymizing
             <ArrowRight className="w-3.5 h-3.5 ml-1" />
           </Button>
         </Link>
       }
     >
       <SEO
-        title="CryptoShaker - Privacy-First Cryptocurrency Mixer | Bitcoin, Ethereum & Altcoin Tumbler"
-        description="CryptoShaker is the non-custodial cryptocurrency tumbler for Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT. Zero-knowledge privacy, no logs, multi-hop routing, and time-delayed transfers."
+        title="CryptoShaker - Privacy-First Cryptocurrency Anonymizer | Bitcoin, Ethereum & Altcoin Privacy"
+        description="CryptoShaker is the non-custodial cryptocurrency anonymizer for Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT. Zero-knowledge privacy, no logs, multi-hop routing, and time-delayed transfers."
         canonical="/"
-        keywords="cryptocurrency tumbler, Bitcoin tumbler, Ethereum mixer, altcoin tumbler, crypto mixer, Bitcoin mixer, non-custodial tumbler, DeFi privacy, anonymous crypto transactions"
+        keywords="cryptocurrency anonymizer, Bitcoin anonymizer, Ethereum anonymizer, altcoin anonymizer, crypto anonymizer, Bitcoin privacy, non-custodial anonymizer, DeFi privacy, anonymous crypto transactions"
       />
       <main className="pt-16">
         <article>
-          <section aria-label="Hero — privacy-first cryptocurrency mixer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden">
+          <section aria-label="Hero — privacy-first cryptocurrency anonymizer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden">
             <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
               <div className="absolute inset-0 grid-bg" />
               <MemphisShape type="triangle" className="absolute top-16 right-[8%] w-12 h-12 text-[var(--memphis-mint)] rotate-12" />
@@ -254,7 +254,7 @@ export default function Home() {
                 custom={1}
                 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6"
               >
-                Privacy-first crypto mixing
+                Privacy-first crypto anonymizing
                 <br />
                 <span className="gradient-text">for Bitcoin, Ethereum & beyond.</span>
               </motion.h1>
@@ -354,7 +354,7 @@ export default function Home() {
                   >
                     <h2 className="text-3xl sm:text-4xl font-bold mb-4">Get Started in Seconds</h2>
                     <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
-                      Connect your Web3 wallet to streamline your mixing experience. Your wallet address will auto-fill as a destination for EVM-compatible currencies.
+                      Connect your Web3 wallet to streamline your anonymizing experience. Your wallet address will auto-fill as a destination for EVM-compatible currencies.
                     </p>
                     <div className="space-y-4 mb-6">
                       <div className="flex items-start gap-3">
@@ -396,7 +396,7 @@ export default function Home() {
 
           <div className="memphis-zigzag w-full" />
 
-          <section aria-label="How the crypto tumbler works" className="py-20 sm:py-28 px-4 sm:px-6 relative">
+          <section aria-label="How the crypto anonymizer works" className="py-20 sm:py-28 px-4 sm:px-6 relative">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-16">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">How it works</h2>
@@ -657,12 +657,12 @@ export default function Home() {
 
           <div className="memphis-zigzag w-full" />
 
-          <section aria-label="Frequently asked questions about crypto tumbling" className="py-20 sm:py-28 px-4 sm:px-6">
+          <section aria-label="Frequently asked questions about crypto anonymizing" className="py-20 sm:py-28 px-4 sm:px-6">
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-16">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
                 <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                  Common questions about non-custodial crypto tumbling and how CryptoShaker works.
+                  Common questions about non-custodial crypto anonymizing and how CryptoShaker works.
                 </p>
               </div>
 

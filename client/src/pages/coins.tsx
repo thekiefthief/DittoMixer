@@ -13,11 +13,11 @@ type PoolEntry = { totalStaked: string; totalRewards: string; providers: number 
 type PoolStats = Record<string, PoolEntry>;
 
 const COIN_TAGLINES: Record<string, string> = {
-  btc: "The original cryptocurrency — mix BTC with time-delayed, pool-based transfers.",
-  eth: "Mix Ethereum through our non-custodial liquidity pool with zero logs.",
-  ltc: "Fast and affordable Litecoin mixing with configurable delays.",
+  btc: "The original cryptocurrency — anonymize BTC with time-delayed, pool-based transfers.",
+  eth: "Anonymize Ethereum through our non-custodial liquidity pool with zero logs.",
+  ltc: "Fast and affordable Litecoin anonymizing with configurable delays.",
   xmr: "Add an extra privacy layer on top of Monero's built-in features.",
-  sol: "High-speed Solana mixing with community-funded liquidity.",
+  sol: "High-speed Solana anonymizing with community-funded liquidity.",
   usdt: "Private stablecoin transfers through our USDT liquidity pool.",
 };
 
@@ -37,10 +37,10 @@ export default function CoinsPage() {
       }
     >
       <SEO
-        title="Supported Cryptocurrencies - Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT Mixer"
-        description="CryptoShaker supports mixing for Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). Non-custodial, zero-knowledge privacy for all major cryptocurrencies."
+        title="Supported Cryptocurrencies - Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT Anonymizer"
+        description="CryptoShaker supports anonymizing for Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). Non-custodial, zero-knowledge privacy for all major cryptocurrencies."
         canonical="/coins"
-        keywords="cryptocurrency mixer, Bitcoin mixer, Ethereum tumbler, Litecoin mixer, Monero mixer, Solana mixer, USDT mixer, multi-currency tumbler, crypto privacy, non-custodial mixer"
+        keywords="cryptocurrency anonymizer, Bitcoin anonymizer, Ethereum anonymizer, Litecoin anonymizer, Monero anonymizer, Solana anonymizer, USDT anonymizer, multi-currency anonymizer, crypto privacy, non-custodial anonymizer"
       />
       <main className="pt-16 pb-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
@@ -51,8 +51,8 @@ export default function CoinsPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl mb-3">Supported Coins</h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              CryptoShaker supports {SUPPORTED_CURRENCIES.length} major cryptocurrencies for private, non-custodial mixing.
-              Each currency has its own dedicated liquidity pool and configurable mixing parameters.
+              CryptoShaker supports {SUPPORTED_CURRENCIES.length} major cryptocurrencies for private, non-custodial anonymizing.
+              Each currency has its own dedicated liquidity pool and configurable anonymizing parameters.
             </p>
           </div>
 
@@ -110,7 +110,7 @@ export default function CoinsPage() {
             <h3 className="text-lg font-bold mb-2">Same Privacy, Every Coin</h3>
             <p className="text-sm text-muted-foreground max-w-lg mx-auto mb-4">
               All currencies share the same zero-knowledge architecture: no logs, no accounts,
-              72-hour auto-purge, and pool-based mixing. Your privacy doesn't depend on which coin you choose.
+              72-hour auto-purge, and pool-based anonymizing. Your privacy doesn't depend on which coin you choose.
             </p>
             <Link href="/how-it-works">
               <button className="memphis-btn-mint rounded-xl px-6 py-3 text-sm" data-testid="button-coins-how-it-works">

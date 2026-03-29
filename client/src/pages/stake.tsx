@@ -426,7 +426,7 @@ export default function StakePage() {
             <h1 className="text-3xl font-bold mb-2">Provide Liquidity</h1>
             <p className="text-muted-foreground max-w-lg mx-auto">
               Deposit assets into the liquidity pool. Earn a share of the {(FEE_RATE * 100).toFixed(1)}% transaction fee
-              every time the pool is used for mixing — proportional to your contribution.
+              every time the pool is used for anonymizing — proportional to your contribution.
             </p>
           </div>
 

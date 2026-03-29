@@ -6,9 +6,9 @@ export default function TermsPage() {
     <Layout>
       <SEO
         title="Terms of Service | CryptoShaker"
-        description="CryptoShaker Terms of Service. Read the terms and conditions governing your use of the CryptoShaker cryptocurrency mixing platform."
+        description="CryptoShaker Terms of Service. Read the terms and conditions governing your use of the CryptoShaker cryptocurrency anonymizer platform."
         canonical="/terms"
-        keywords="crypto mixer terms, cryptocurrency tumbler terms of service, CryptoShaker legal"
+        keywords="crypto anonymizer terms, cryptocurrency anonymizer terms of service, CryptoShaker legal"
       />
       <main className="pt-24 pb-16 px-4 sm:px-6">
         <article className="max-w-3xl mx-auto">
@@ -23,7 +23,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">2. Description of Service</h2>
-              <p>CryptoShaker is a decentralized cryptocurrency mixing and tumbling platform that enhances transaction privacy across multiple blockchain networks. The Service includes mixing/tumbling operations, community liquidity pools, and related features. CryptoShaker is non-custodial — we never hold, control, or have access to your funds at any point during the mixing process.</p>
+              <p>CryptoShaker is a decentralized cryptocurrency anonymizer platform that enhances transaction privacy across multiple blockchain networks. The Service includes anonymizing operations, community liquidity pools, and related features. CryptoShaker is non-custodial — we never hold, control, or have access to your funds at any point during the anonymizing process.</p>
             </section>
 
             <section>
@@ -45,7 +45,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">5. Fees</h2>
-              <p>CryptoShaker charges a service fee on mixing transactions as displayed at the time of each transaction. Fee rates are subject to change. 50% of all fees are distributed to liquidity providers, and 50% support platform operations. All fees are clearly disclosed before you confirm any transaction.</p>
+              <p>CryptoShaker charges a service fee on anonymizing transactions as displayed at the time of each transaction. Fee rates are subject to change. 50% of all fees are distributed to liquidity providers, and 50% support platform operations. All fees are clearly disclosed before you confirm any transaction.</p>
             </section>
 
             <section>
@@ -67,7 +67,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">8. Data Purge Policy</h2>
-              <p>All transaction data, including order details, wallet addresses, and mixing records, is automatically and permanently purged from our systems 72 hours after transaction creation. Once purged, this data cannot be recovered by anyone, including CryptoShaker.</p>
+              <p>All transaction data, including order details, wallet addresses, and anonymizing records, is automatically and permanently purged from our systems 72 hours after transaction creation. Once purged, this data cannot be recovered by anyone, including CryptoShaker.</p>
             </section>
 
             <section>
@@ -77,7 +77,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">10. Irreversibility of Transactions</h2>
-              <p>Cryptocurrency transactions are irreversible by nature. Once a mixing transaction has been initiated and confirmed on the blockchain, it cannot be reversed, cancelled, or refunded. CryptoShaker is not responsible for transactions sent to incorrect addresses.</p>
+              <p>Cryptocurrency transactions are irreversible by nature. Once an anonymizing transaction has been initiated and confirmed on the blockchain, it cannot be reversed, cancelled, or refunded. CryptoShaker is not responsible for transactions sent to incorrect addresses.</p>
             </section>
 
             <section>

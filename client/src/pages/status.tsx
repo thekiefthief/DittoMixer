@@ -20,7 +20,7 @@ import { findTokenByAddress } from "@shared/uniswap-tokens";
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
   pending: { label: "Awaiting Deposit", color: "pop-coral", progress: 10 },
   received: { label: "Deposit Received", color: "text-[var(--memphis-purple)]", progress: 30 },
-  mixing: { label: "Mixing in Progress", color: "text-[var(--memphis-purple)]", progress: 60 },
+  mixing: { label: "Anonymizing in Progress", color: "text-[var(--memphis-purple)]", progress: 60 },
   sending: { label: "Sending to Destinations", color: "text-[var(--memphis-mint)]", progress: 85 },
   completed: { label: "Completed", color: "text-[var(--memphis-mint)]", progress: 100 },
   failed: { label: "Failed", color: "text-destructive", progress: 0 },

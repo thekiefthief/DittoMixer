@@ -222,7 +222,7 @@ function CurrencyStep({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ArrowLeftRight className="w-4 h-4 pop-mint" />
-            <span className="text-sm font-medium">Cross-currency mixing</span>
+            <span className="text-sm font-medium">Cross-currency anonymizing</span>
           </div>
           <button
             onClick={() => {
@@ -572,7 +572,7 @@ function AmountStep({
             <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
             <p className="text-muted-foreground">
               Insufficient {outputCurrency.toUpperCase()} liquidity. Available: {outputPoolLiquidity.toFixed(8)} {outputCurrency.toUpperCase()}.
-              Reduce your amount or switch to same-currency mixing.
+              Reduce your amount or switch to same-currency anonymizing.
             </p>
           </div>
         )}
@@ -1262,10 +1262,10 @@ export default function MixPage() {
       }
     >
       <SEO
-        title="Mix Cryptocurrency - Private Bitcoin & Ethereum Tumbling"
+        title="Anonymize Cryptocurrency - Private Bitcoin & Ethereum Anonymizing"
         description="Start a private cryptocurrency mix with CryptoShaker. Choose your currency, set a time delay, and receive clean coins at your destination addresses. Non-custodial, zero-knowledge privacy."
         canonical="/mix"
-        keywords="mix cryptocurrency, Bitcoin tumbling, Ethereum mixing, crypto mixer, anonymous transfer, private Bitcoin transaction"
+        keywords="anonymize cryptocurrency, Bitcoin anonymizing, Ethereum anonymizing, crypto anonymizer, anonymous transfer, private Bitcoin transaction"
       />
       <main className="pt-16 pb-20">
         <div className="max-w-xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">

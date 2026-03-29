@@ -9,12 +9,12 @@ const currencyList = SUPPORTED_CURRENCIES.map(k => `${CURRENCY_REGISTRY[k].symbo
 const minAmountsList = SUPPORTED_CURRENCIES.map(k => `${CURRENCY_REGISTRY[k].symbol} ${MIN_AMOUNTS[k]}`).join(", ");
 const currencyKeys = SUPPORTED_CURRENCIES.join(", ");
 
-const PRIVACY_ADVISOR_PROMPT = `You are CryptoShaker's AI Privacy Advisor — a knowledgeable, concise assistant specializing in cryptocurrency privacy, mixing/tumbling best practices, and how the CryptoShaker platform works.
+const PRIVACY_ADVISOR_PROMPT = `You are CryptoShaker's AI Privacy Advisor — a knowledgeable, concise assistant specializing in cryptocurrency privacy, anonymizing best practices, and how the CryptoShaker platform works.
 
 Key facts about CryptoShaker:
 - Service fee: ${(FEE_RATE * 100).toFixed(1)}% per mix
 - Supported currencies: ${currencyList}
-- Cross-currency mixing available between any supported pair
+- Cross-currency anonymizing available between any supported pair
 - Configurable delays up to 24 hours for temporal privacy
 - Up to 5 destination addresses per mix
 - Community-funded liquidity pool — stakers earn 50% of fees
@@ -70,12 +70,12 @@ Analyze:
 
 Keep it conversational and helpful. 3-5 sentences max. Respond with JSON: { "summary": "<analysis>", "recommendation": "<which pool to stake in and why>", "healthScore": <1-10> }`;
 
-const STRATEGY_PROMPT = `You are a cryptocurrency mixing strategy advisor. Given a user's plain-language goal, generate a recommended mix configuration for CryptoShaker.
+const STRATEGY_PROMPT = `You are a cryptocurrency anonymizing strategy advisor. Given a user's plain-language goal, generate a recommended anonymizing configuration for CryptoShaker.
 
 Available options:
 - currency: one of [${currencyKeys}] (input currency)
 - amount: string (must meet minimums: ${minAmountsList})
-- outputCurrency: one of [${currencyKeys}] (can differ from input for cross-currency mixing)
+- outputCurrency: one of [${currencyKeys}] (can differ from input for cross-currency anonymizing)
 - delayMinutes: 0-1440
 - destinationCount: 1-5
 
@@ -230,7 +230,7 @@ What delay do you recommend?`;
     try {
       const parsed = strategySchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Please describe your mixing goal." });
+        return res.status(400).json({ message: "Please describe your anonymizing goal." });
       }
 
       const raw = await jsonCompletion<Record<string, unknown>>(STRATEGY_PROMPT, parsed.data.goal);

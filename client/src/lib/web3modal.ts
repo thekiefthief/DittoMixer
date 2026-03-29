@@ -43,7 +43,7 @@ const arbitrum = {
 
 const metadata = {
   name: "CryptoShaker",
-  description: "Privacy-first crypto tumbler",
+  description: "Privacy-first crypto anonymizer",
   url: typeof window !== "undefined" ? window.location.origin : "https://cryptoshaker.io",
   icons: [],
 };

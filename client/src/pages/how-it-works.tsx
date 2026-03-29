@@ -122,9 +122,9 @@ export default function HowItWorksPage() {
     >
       <SEO
         title="Under the Hood - How CryptoShaker Works"
-        description="Full transparency on how CryptoShaker's cryptocurrency mixer works. See the mixing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, and where every fee goes."
+        description="Full transparency on how CryptoShaker's cryptocurrency anonymizer works. See the anonymizing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, and where every fee goes."
         canonical="/how-it-works"
-        keywords="how crypto mixer works, cryptocurrency tumbler explained, Bitcoin mixing process, crypto privacy technology, non-custodial mixer architecture"
+        keywords="how crypto anonymizer works, cryptocurrency anonymizer explained, Bitcoin anonymizing process, crypto privacy technology, non-custodial anonymizer architecture"
       />
       <main className="pt-16 pb-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
@@ -251,7 +251,7 @@ export default function HowItWorksPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <ChevronRight className="w-3 h-3 mt-1 shrink-0 text-[var(--memphis-mint)]" />
-                      <span>Deposits fund the mixer — outgoing transactions draw from the pool</span>
+                      <span>Deposits fund the anonymizer — outgoing transactions draw from the pool</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <ChevronRight className="w-3 h-3 mt-1 shrink-0 text-[var(--memphis-mint)]" />
@@ -323,7 +323,7 @@ export default function HowItWorksPage() {
                 />
                 <PrivacyFeature
                   icon={Route}
-                  title="Pool-Based Mixing"
+                  title="Pool-Based Anonymizing"
                   description="Your deposit enters a shared liquidity pool. Outgoing funds come from the pool, not your deposit — breaking the on-chain transaction graph."
                 />
                 <PrivacyFeature

@@ -146,24 +146,13 @@ export function ChatWidget() {
       </AnimatePresence>
 
       <motion.button
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.92 }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
         onClick={() => setOpen(!open)}
-        className="fixed bottom-4 right-4 z-50 w-[72px] h-[72px] flex items-center justify-center"
+        className="fixed bottom-4 right-4 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg border-2 border-primary-foreground/20"
         data-testid="button-open-chat"
-        style={{ filter: "drop-shadow(2px 3px 0px rgba(0,0,0,0.2))" }}
       >
-        <svg viewBox="0 0 120 100" className="absolute inset-[-8px] w-[calc(100%+16px)] h-[calc(100%+16px)]" fill="hsl(var(--primary))">
-          <polygon
-            points="60,2 68,28 90,5 78,30 118,18 88,38 116,50 85,52 112,75 80,62 88,92 65,68 60,98 52,70 30,95 40,62 8,78 28,52 2,48 30,38 4,22 32,30 22,5 48,28"
-            stroke="hsl(var(--foreground))"
-            strokeWidth="2.5"
-            strokeLinejoin="miter"
-          />
-        </svg>
-        <span className="relative z-10 text-primary-foreground">
-          {open ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
-        </span>
+        {open ? <X className="w-5 h-5" /> : <MessageCircle className="w-5 h-5" />}
       </motion.button>
     </>
   );

@@ -28,7 +28,7 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 6. After delay, clean funds from the liquidity pool are distributed to destinations
 7. 2% service fee deducted: 50% to liquidity providers (proportional to pool share), 50% to owner wallet
 
-## Flow — Staking (Liquidity Provision)
+## Flow — Earn (Liquidity Provision)
 1. User selects currency from all supported currencies and enters amount to deposit
 2. System generates a session code and deposit address
 3. User sends crypto to deposit address
@@ -116,13 +116,13 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - `client/src/hooks/use-wallet.tsx` - Wallet connection context/provider using Web3Modal React hooks
 - `client/src/hooks/use-websocket.ts` - WebSocket hook for real-time order status updates
 - `client/src/components/wallet-button.tsx` - Connect Wallet button with dropdown for connected state
-- `client/src/components/layout.tsx` - Shared Layout component (navbar with Stake link, wallet button, theme toggle)
+- `client/src/components/layout.tsx` - Shared Layout component (navbar with Earn link, wallet button, theme toggle)
 - `client/src/components/chat-widget.tsx` - Floating AI Privacy Advisor chat widget
 - `client/src/components/logo.tsx` - CryptoShaker logo SVG component (exports as CoinShakerLogo for backward compat)
 - `client/src/lib/utils.ts` - Shared utilities (formatDelay, copyToClipboard, cn)
 - `client/src/pages/home.tsx` - Landing page with pool stats and staking CTA section
 - `client/src/pages/mix.tsx` - 4-step mix creation wizard with AI strategy generator, delay optimizer, risk scoring, wallet address auto-fill, referral code input, webhook URL input
-- `client/src/pages/stake.tsx` - Staking page: deposit form, session-code lookup, pool stats with APY display, withdraw, AI pool insights, connected wallet display
+- `client/src/pages/stake.tsx` - Earn page: deposit form, session-code lookup, pool stats with APY display, withdraw, AI pool insights, connected wallet display. BTC shows "Total Liquidity" / "Liquidity Provided" labels instead of "Total Staked" / "Staked Amount"
 - `client/src/pages/status.tsx` - Order tracking by session code with WebSocket live updates and receipt download
 - `client/src/pages/admin.tsx` - Admin dashboard with stats, pool overview, referral management, order status updates
 

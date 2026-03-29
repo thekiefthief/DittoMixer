@@ -1,7 +1,8 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle, Coins, BarChart3, Users, Activity } from "lucide-react";
+import { Shield, Zap, Clock, ArrowRight, Lock, Eye, ChevronRight, Route, TrendingUp, Wallet, FileText, HelpCircle, Coins, BarChart3, Users, Activity, Github } from "lucide-react";
+import { SiGithub } from "react-icons/si";
 import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
 import { motion } from "framer-motion";
@@ -695,14 +696,25 @@ export default function Home() {
         </article>
 
         <footer className="border-t-3 border-black dark:border-white/20 py-10 px-4 sm:px-6">
-          <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <CoinShakerLogo className="w-7 h-7" />
               <span className="font-bold text-lg">CryptoShaker</span>
             </div>
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-              All transaction data is automatically purged 72 hours after creation.
-            </p>
+            <div className="flex items-center gap-4">
+              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                All transaction data is automatically purged 72 hours after creation.
+              </p>
+              <a
+                href="https://github.com/thekiefthief/cryptoshaker"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
+                data-testid="link-github"
+              >
+                <SiGithub className="w-5 h-5" />
+              </a>
+            </div>
           </div>
         </footer>
       </main>

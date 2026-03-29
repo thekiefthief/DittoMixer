@@ -4,6 +4,7 @@ import { CoinShakerLogo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WalletButton } from "@/components/wallet-button";
 import { Menu, X } from "lucide-react";
+import { SiGithub } from "react-icons/si";
 import type { ReactNode } from "react";
 
 interface LayoutProps {
@@ -49,6 +50,16 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             <div className="hidden sm:flex items-center gap-2">
               <WalletButton />
             </div>
+            <a
+              href="https://github.com/thekiefthief/cryptoshaker"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:flex items-center p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              data-testid="link-nav-github"
+              aria-label="GitHub"
+            >
+              <SiGithub className="w-4 h-4" />
+            </a>
             <ThemeToggle />
             {actions}
             <button

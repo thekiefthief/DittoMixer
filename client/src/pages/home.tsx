@@ -120,7 +120,7 @@ function WalletConnect() {
           <div className="flex gap-3">
             <Link href="/mix" className="flex-1">
               <Button className="w-full memphis-btn rounded-xl text-sm" data-testid="button-wallet-start-mix">
-                Start a Mix
+                Anonymize
                 <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
             </Link>
@@ -222,15 +222,6 @@ export default function Home() {
           <section aria-label="Hero — privacy-first cryptocurrency anonymizer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden">
             <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
               <div className="absolute inset-0 grid-bg" />
-              <MemphisShape type="triangle" className="absolute top-16 right-[8%] w-12 h-12 text-[var(--memphis-mint)] rotate-12" />
-              <MemphisShape type="circle" className="absolute top-24 left-[6%] w-16 h-16 bg-[var(--memphis-pink)] opacity-20" />
-              <MemphisShape type="square" className="absolute bottom-20 right-[12%] w-10 h-10 bg-[var(--memphis-yellow)] opacity-25 rotate-12" />
-              <MemphisShape type="zigzag" className="absolute top-1/3 left-[3%] w-20 h-5 text-[var(--memphis-purple)] opacity-40" />
-              <MemphisShape type="triangle" className="absolute bottom-32 left-[15%] w-8 h-8 text-[var(--memphis-coral)] -rotate-12" />
-              <MemphisShape type="circle" className="absolute bottom-16 right-[5%] w-6 h-6 bg-[var(--memphis-purple)] opacity-30" />
-              <MemphisShape type="dots" className="absolute top-40 right-[25%] w-20 h-20 opacity-10" />
-              <div className="absolute top-12 left-[40%] w-4 h-4 rounded-full bg-[var(--memphis-yellow)] border-2 border-black dark:border-white/30" />
-              <div className="absolute bottom-24 left-[60%] w-3 h-3 bg-[var(--memphis-pink)] rotate-45 border-2 border-black dark:border-white/30" />
             </div>
 
             <div className="max-w-4xl mx-auto text-center relative">
@@ -282,7 +273,7 @@ export default function Home() {
                 <div className="flex items-center justify-center gap-4 flex-wrap">
                   <Link href="/mix">
                     <Button size="lg" className="text-base px-8 memphis-btn rounded-xl" data-testid="button-hero-start">
-                      Start a Mix
+                      Start Anonymizing
                       <ChevronRight className="w-4 h-4 ml-1" />
                     </Button>
                   </Link>
@@ -317,10 +308,6 @@ export default function Home() {
                     </div>
                   );
                 })}
-                <div className="flex items-center gap-2 text-sm font-bold text-[var(--memphis-pink)]">
-                  <Shield className="w-4 h-4" />
-                  No logs kept
-                </div>
               </motion.div>
             </div>
           </section>

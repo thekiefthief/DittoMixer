@@ -1,7 +1,7 @@
-# BulldogBlender - Crypto Tumbler
+# CryptoShaker - Privacy-First Crypto Mixer
 
 ## Overview
-BulldogBlender (formerly CoinShaker) is a Bitcoin and Ethereum tumbler/mixer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a community-funded liquidity pool. Liquidity providers deposit BTC/ETH to fund the mixer and earn a share of transaction fees.
+CryptoShaker is a Bitcoin and Ethereum tumbler/mixer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a community-funded liquidity pool. Liquidity providers deposit BTC/ETH to fund the mixer and earn a share of transaction fees.
 
 ## Architecture
 - **Frontend**: React + TypeScript with Vite, Tailwind CSS, shadcn/ui components
@@ -45,10 +45,7 @@ BulldogBlender (formerly CoinShaker) is a Bitcoin and Ethereum tumbler/mixer app
 - **Config**: `client/src/lib/web3modal.ts` - Web3Modal initialization with chain configs (Ethereum, Sepolia, Polygon, Arbitrum), project metadata, theme settings
 - **Context**: `client/src/hooks/use-wallet.tsx` - WalletProvider wrapping the app using Web3Modal React hooks (useWeb3ModalAccount, useWeb3Modal, useDisconnect)
 - **UI**: `client/src/components/wallet-button.tsx` - Header button showing "Connect Wallet" (opens Web3Modal picker) or truncated address with dropdown menu (copy address, network info, disconnect)
-- **Mix Page Integration**: When wallet is connected and output currency is ETH, the connected address auto-populates the first destination field on step 3. A "Use Wallet" button also allows manual re-fill. Manual entry always remains as fallback.
-- **Stake Page Integration**: When wallet is connected and currency is ETH, shows the connected wallet address as the staker identity
 - **Env Var**: `VITE_WALLETCONNECT_PROJECT_ID` - WalletConnect project ID (get free from cloud.walletconnect.com)
-- **Graceful Fallback**: All address fields remain manually editable when no wallet is connected
 
 ## Key Files
 - `shared/schema.ts` - Data models (mixOrders, stakes, liquidityPool tables), Zod validation schemas
@@ -65,18 +62,20 @@ BulldogBlender (formerly CoinShaker) is a Bitcoin and Ethereum tumbler/mixer app
 - `client/src/components/wallet-button.tsx` - Connect Wallet button with dropdown for connected state
 - `client/src/components/layout.tsx` - Shared Layout component (navbar with Stake link, wallet button, theme toggle)
 - `client/src/components/chat-widget.tsx` - Floating AI Privacy Advisor chat widget
-- `client/src/components/logo.tsx` - CoinShaker martini shaker SVG logo component
+- `client/src/components/logo.tsx` - CryptoShaker logo SVG component (exports as CoinShakerLogo for backward compat)
 - `client/src/lib/utils.ts` - Shared utilities (formatDelay, copyToClipboard, cn)
 - `client/src/pages/home.tsx` - Landing page with pool stats and staking CTA section
 - `client/src/pages/mix.tsx` - 4-step mix creation wizard with AI strategy generator, delay optimizer, risk scoring, and wallet address auto-fill
 - `client/src/pages/stake.tsx` - Staking page: deposit form, session-code lookup, pool stats, withdraw, AI pool insights, connected wallet display
 - `client/src/pages/status.tsx` - Order tracking by session code
 
-## Theme
-- Dark mode by default with emerald/teal green primary color
-- Font: Space Grotesk (sans), JetBrains Mono (mono)
-- Cyberpunk/crypto aesthetic with grid background, subtle glows
-- Realistic stencil-style French Bulldog SVG logo with monocle
+## Theme & Design
+- Light mode default (white background), dark mode available via toggle
+- Primary color: vivid purple-blue (250 80% 58%)
+- Accent colors: pop-pink, pop-mint, pop-yellow, pop-coral — inspired by 90's Memphis/pop art
+- Font: Space Grotesk (headings/body), Space Mono (monospace)
+- Clean, modern design with rounded corners, subtle borders, gradient accents
+- Logo: Purple-to-pink gradient circle with stylized French Bulldog face (exported as CoinShakerLogo)
 
 ## Design Decisions
 - No user accounts - session-code-based tracking for maximum privacy

@@ -16,7 +16,7 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Hi! I'm BulldogBlender's AI Privacy Advisor. Ask me anything about mixing, privacy best practices, or how the platform works.",
+      content: "Hi! I'm CryptoShaker's AI Privacy Advisor. Ask me anything about mixing, privacy best practices, or how the platform works.",
     },
   ]);
   const [loading, setLoading] = useState(false);
@@ -61,10 +61,10 @@ export function ChatWidget() {
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="fixed bottom-20 right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)]"
           >
-            <div className="rounded-xl border border-border/60 bg-background shadow-xl overflow-hidden flex flex-col h-[480px]">
-              <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border/40 bg-muted/30">
+            <div className="rounded-2xl border border-border bg-background shadow-xl overflow-hidden flex flex-col h-[480px]">
+              <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border bg-muted/30">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-primary/15 flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
                     <Bot className="w-4 h-4 text-primary" />
                   </div>
                   <span className="font-semibold text-sm">AI Privacy Advisor</span>
@@ -120,7 +120,7 @@ export function ChatWidget() {
                 )}
               </div>
 
-              <div className="p-3 border-t border-border/40">
+              <div className="p-3 border-t border-border">
                 <div className="flex gap-2">
                   <Input
                     placeholder="Ask about privacy, mixing..."

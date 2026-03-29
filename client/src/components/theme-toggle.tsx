@@ -11,9 +11,8 @@ export function ThemeToggle() {
       variant="outline"
       onClick={toggleTheme}
       data-testid="button-theme-toggle"
-      className="border-2"
     >
-      {theme === "dark" ? <Sun className="w-4 h-4 retro-orange-accent" /> : <Moon className="w-4 h-4" />}
+      {theme === "dark" ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4" />}
     </Button>
   );
 }

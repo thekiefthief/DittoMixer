@@ -5,120 +5,51 @@ interface LogoProps {
 export function CoinShakerLogo({ className = "w-6 h-6" }: LogoProps) {
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
-      <path
-        d="M8 2L13 6L20 18L16 20L8 2Z"
-        fill="currentColor"
-      />
-      <path
-        d="M56 2L51 6L44 18L48 20L56 2Z"
-        fill="currentColor"
-      />
+      <circle cx="24" cy="24" r="22" fill="hsl(250 80% 58%)" />
+      <circle cx="24" cy="24" r="22" fill="url(#logo-grad)" />
 
       <path
-        d="M10 3L14 7L19 16"
-        stroke="currentColor"
-        strokeWidth="0.6"
+        d="M14 20 L18 10 L22 18 Z"
+        fill="white"
+        opacity="0.95"
+      />
+      <path
+        d="M34 20 L30 10 L26 18 Z"
+        fill="white"
+        opacity="0.95"
+      />
+
+      <ellipse cx="24" cy="30" rx="12" ry="11" fill="white" opacity="0.95" />
+
+      <circle cx="19" cy="27" r="2.5" fill="hsl(250 80% 58%)" />
+      <circle cx="29" cy="27" r="2.5" fill="hsl(250 80% 58%)" />
+      <circle cx="18.2" cy="26.2" r="0.8" fill="white" />
+      <circle cx="28.2" cy="26.2" r="0.8" fill="white" />
+
+      <ellipse cx="24" cy="32" rx="3" ry="2" fill="hsl(330 80% 70%)" opacity="0.8" />
+      <circle cx="23" cy="31.5" r="0.8" fill="hsl(250 80% 58%)" opacity="0.5" />
+      <circle cx="25" cy="31.5" r="0.8" fill="hsl(250 80% 58%)" opacity="0.5" />
+
+      <path
+        d="M20 35 Q24 37 28 35"
+        stroke="hsl(250 80% 58%)"
+        strokeWidth="1.2"
+        strokeLinecap="round"
         fill="none"
-        opacity="0.25"
-      />
-      <path
-        d="M54 3L50 7L45 16"
-        stroke="currentColor"
-        strokeWidth="0.6"
-        fill="none"
-        opacity="0.25"
-      />
-
-      <ellipse cx="32" cy="36" rx="20" ry="22" fill="currentColor" opacity="0.9" />
-
-      <path
-        d="M16 24C16 20 22 16 32 16C42 16 48 20 48 24"
-        stroke="currentColor"
-        strokeWidth="0.7"
-        fill="none"
-        opacity="0.12"
-      />
-
-      <ellipse cx="22" cy="30" rx="5.5" ry="6" fill="currentColor" opacity="0.18" />
-      <ellipse cx="22" cy="30" rx="3.5" ry="4" fill="currentColor" opacity="0.4" />
-      <circle cx="22" cy="29" r="2.2" fill="currentColor" opacity="0.7" />
-
-      <ellipse cx="42" cy="30" rx="5.5" ry="6" fill="currentColor" opacity="0.18" />
-      <ellipse cx="42" cy="30" rx="3.5" ry="4" fill="currentColor" opacity="0.4" />
-      <circle cx="42" cy="30" r="2.2" fill="currentColor" opacity="0.7" />
-
-      <path
-        d="M28 40C28 37.5 29.5 36 32 36C34.5 36 36 37.5 36 40C36 43 34 44.5 32 44.5C30 44.5 28 43 28 40Z"
-        fill="currentColor"
         opacity="0.6"
       />
-      <ellipse cx="30.5" cy="40.5" rx="1.3" ry="1.6" fill="currentColor" opacity="0.2" />
-      <ellipse cx="33.5" cy="40.5" rx="1.3" ry="1.6" fill="currentColor" opacity="0.2" />
 
-      <path
-        d="M32 44.5C30 46 27 47 25 46"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.3"
-      />
-      <path
-        d="M32 44.5C34 46 37 47 39 46"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.3"
-      />
-
-      <path
-        d="M25 49C28 51 36 51 39 49"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.2"
-      />
-
-      <path
-        d="M18 25C20 23 23 22 26 23.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.45"
-      />
-      <path
-        d="M46 25C44 23 41 22 38 23.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.45"
-      />
-
-      <path
-        d="M24 27C26 25 28 25 30 27"
-        stroke="currentColor"
-        strokeWidth="0.7"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.12"
-      />
-      <path
-        d="M40 27C38 25 36 25 34 27"
-        stroke="currentColor"
-        strokeWidth="0.7"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.12"
-      />
+      <defs>
+        <linearGradient id="logo-grad" x1="0" y1="0" x2="48" y2="48">
+          <stop offset="0%" stopColor="hsl(250 80% 58%)" />
+          <stop offset="100%" stopColor="hsl(330 80% 60%)" />
+        </linearGradient>
+      </defs>
     </svg>
   );
 }

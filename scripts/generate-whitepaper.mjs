@@ -4,14 +4,14 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const outputPath = path.join(__dirname, "..", "client", "public", "coinshaker-whitepaper.pdf");
+const outputPath = path.join(__dirname, "..", "client", "public", "cryptoshaker-whitepaper.pdf");
 
 const doc = new PDFDocument({
   size: "A4",
   margins: { top: 60, bottom: 60, left: 60, right: 60 },
   info: {
-    Title: "CoinShaker Protocol — Whitepaper v1.0",
-    Author: "CoinShaker",
+    Title: "CryptoShaker Protocol — Whitepaper v1.0",
+    Author: "CryptoShaker",
     Subject: "Privacy-First Crypto Mixing Protocol",
   },
 });
@@ -82,7 +82,7 @@ doc.on("pageAdded", addPageBg);
 
 doc.moveDown(6);
 doc.font("Helvetica-Bold").fontSize(36).fillColor(COLORS.heading)
-  .text("CoinShaker", { align: "center" });
+  .text("CryptoShaker", { align: "center" });
 doc.moveDown(0.3);
 doc.font("Helvetica").fontSize(14).fillColor(COLORS.accent)
   .text("Break the chain. Own your privacy.", { align: "center" });
@@ -103,7 +103,7 @@ para(
   "Financial privacy is not a preference — it is a prerequisite for freedom. Every transaction broadcast to a public ledger is a confession. Every wallet address is a surveillance endpoint. The tools of chain analysis have turned the promise of decentralized money into an open book for corporations, states, and anyone willing to pay for the data."
 );
 para(
-  "CoinShaker exists because privacy should not require permission. We are a community-funded, zero-knowledge mixing protocol that severs the on-chain link between source and destination wallets. No accounts. No KYC. No logs. Just math, time, and liquidity."
+  "CryptoShaker exists because privacy should not require permission. We are a community-funded, zero-knowledge mixing protocol that severs the on-chain link between source and destination wallets. No accounts. No KYC. No logs. Just math, time, and liquidity."
 );
 para(
   "This whitepaper outlines the protocol's architecture, security model, economic incentives, and the principles that drive its design. If you believe that what you do with your money is your business — and no one else's — then you are already one of us."
@@ -132,9 +132,9 @@ para(
 );
 
 doc.addPage();
-heading("2. The CoinShaker Protocol", 24);
+heading("2. The CryptoShaker Protocol", 24);
 para(
-  "CoinShaker is a non-custodial, session-based mixing protocol. It breaks the deterministic link between deposit and withdrawal addresses using a combination of community-funded liquidity pools, multi-hop transfers, configurable time delays, and cross-chain swaps."
+  "CryptoShaker is a non-custodial, session-based mixing protocol. It breaks the deterministic link between deposit and withdrawal addresses using a combination of community-funded liquidity pools, multi-hop transfers, configurable time delays, and cross-chain swaps."
 );
 
 subheading("Core Mechanism");
@@ -162,7 +162,7 @@ heading("3. Architecture & Security", 24);
 
 subheading("Zero-Knowledge Design");
 para(
-  "CoinShaker operates on a strict zero-knowledge principle: the system knows only what it needs to execute the current transaction, and retains nothing after completion."
+  "CryptoShaker operates on a strict zero-knowledge principle: the system knows only what it needs to execute the current transaction, and retains nothing after completion."
 );
 bullet("No IP address logging.");
 bullet("No browser fingerprinting.");
@@ -194,7 +194,7 @@ para(
 doc.addPage();
 heading("4. Liquidity & Incentive Model", 24);
 para(
-  "CoinShaker's mixing capability depends on deep liquidity pools. Without sufficient pool depth, mixing effectiveness is reduced. The protocol incentivizes liquidity provision through a transparent fee-sharing model."
+  "CryptoShaker's mixing capability depends on deep liquidity pools. Without sufficient pool depth, mixing effectiveness is reduced. The protocol incentivizes liquidity provision through a transparent fee-sharing model."
 );
 
 subheading("Fee Structure");
@@ -205,7 +205,7 @@ mono("Network Fees:   Passed through at cost");
 
 subheading("How Liquidity Provision Works");
 para(
-  "Anyone can deposit BTC or ETH into the CoinShaker liquidity pool. Depositors receive a session code to track their stake and accumulated rewards. There is no minimum lock-up period — funds can be withdrawn at any time along with earned rewards."
+  "Anyone can deposit BTC or ETH into the CryptoShaker liquidity pool. Depositors receive a session code to track their stake and accumulated rewards. There is no minimum lock-up period — funds can be withdrawn at any time along with earned rewards."
 );
 
 bullet("Rewards are distributed proportionally to each provider's share of the total pool.");
@@ -215,7 +215,7 @@ bullet("Withdrawal is instant and includes both principal and accumulated reward
 
 subheading("Pool Depth & Mix Quality");
 para(
-  "Larger pools mean better privacy. When the pool contains significantly more funds than any single mix transaction, the anonymity set grows proportionally. CoinShaker displays live pool statistics so users can assess mix quality before initiating a transaction."
+  "Larger pools mean better privacy. When the pool contains significantly more funds than any single mix transaction, the anonymity set grows proportionally. CryptoShaker displays live pool statistics so users can assess mix quality before initiating a transaction."
 );
 
 subheading("Minimum Thresholds");
@@ -227,17 +227,17 @@ mono("ETH minimum stake:  0.01  ETH");
 doc.addPage();
 heading("5. Threat Model & Limitations", 24);
 para(
-  "Transparency builds trust. CoinShaker is designed to protect against specific, well-defined threats. It is not magic, and users should understand both its strengths and limitations."
+  "Transparency builds trust. CryptoShaker is designed to protect against specific, well-defined threats. It is not magic, and users should understand both its strengths and limitations."
 );
 
-subheading("What CoinShaker Protects Against");
+subheading("What CryptoShaker Protects Against");
 bullet("On-chain transaction graph analysis linking source to destination wallets.");
 bullet("Temporal correlation attacks (via configurable delays).");
 bullet("Amount-based correlation (via multi-destination splitting and pool-based payouts).");
 bullet("Passive blockchain surveillance by analytics firms.");
 bullet("Address clustering heuristics used by chain analysis tools.");
 
-subheading("What CoinShaker Does NOT Protect Against");
+subheading("What CryptoShaker Does NOT Protect Against");
 bullet("Compromise of the user's own operational security (e.g., reusing addresses outside the protocol, broadcasting intentions publicly).");
 bullet("Nation-state level adversaries with the ability to monitor all network traffic in real-time and correlate off-chain metadata.");
 bullet("Bugs or vulnerabilities in the protocol implementation itself (we mitigate this through audits and open development, but perfection is not guaranteed).");
@@ -245,13 +245,13 @@ bullet("Targeted surveillance where an adversary has prior knowledge of both the
 
 subheading("Honest Assessment");
 para(
-  "No privacy tool provides absolute anonymity. CoinShaker dramatically raises the cost and complexity of tracing transactions, but it operates within the constraints of public blockchains. Users who require maximum operational security should combine CoinShaker with additional measures: Tor or VPN usage, avoiding address reuse, and maintaining strict separation between pseudonymous and real-world identities."
+  "No privacy tool provides absolute anonymity. CryptoShaker dramatically raises the cost and complexity of tracing transactions, but it operates within the constraints of public blockchains. Users who require maximum operational security should combine CryptoShaker with additional measures: Tor or VPN usage, avoiding address reuse, and maintaining strict separation between pseudonymous and real-world identities."
 );
 
 doc.addPage();
 heading("6. The Ethos", 24);
 para(
-  "CoinShaker is not a product. It is a response to a broken promise."
+  "CryptoShaker is not a product. It is a response to a broken promise."
 );
 para(
   "Cryptocurrency was supposed to return financial sovereignty to individuals. Instead, public ledgers became the perfect surveillance tool — more comprehensive than any banking system, more permanent than any filing cabinet, more accessible than any government database."
@@ -271,7 +271,7 @@ doc.font("Courier").fontSize(11).fillColor(COLORS.accent).text(
 doc.moveDown(1);
 
 para(
-  "CoinShaker will continue to operate as long as the community funds its liquidity pools and the protocol serves its users. We answer to no board, no shareholders, and no regulator. We answer to the principle that what you do with your money is your business."
+  "CryptoShaker will continue to operate as long as the community funds its liquidity pools and the protocol serves its users. We answer to no board, no shareholders, and no regulator. We answer to the principle that what you do with your money is your business."
 );
 para(
   "If you believe in financial privacy, use the protocol. Provide liquidity. Spread the word. The chain is only as strong as our willingness to break it."
@@ -282,10 +282,10 @@ doc.font("Courier").fontSize(9).fillColor(COLORS.muted)
   .text("—", { align: "center" });
 doc.moveDown(0.3);
 doc.font("Courier").fontSize(9).fillColor(COLORS.muted)
-  .text("CoinShaker Protocol — Whitepaper v1.0", { align: "center" });
+  .text("CryptoShaker Protocol — Whitepaper v1.0", { align: "center" });
 doc.moveDown(0.3);
 doc.font("Courier").fontSize(9).fillColor(COLORS.muted)
-  .text("https://coinshaker.io", { align: "center" });
+  .text("https://cryptoshaker.io", { align: "center" });
 
 doc.end();
 

@@ -4,9 +4,9 @@ import { storage } from "./storage";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
 import { z } from "zod";
 
-const PRIVACY_ADVISOR_PROMPT = `You are BulldogBlender's AI Privacy Advisor — a knowledgeable, concise assistant specializing in cryptocurrency privacy, mixing/tumbling best practices, and how the BulldogBlender platform works.
+const PRIVACY_ADVISOR_PROMPT = `You are CryptoShaker's AI Privacy Advisor — a knowledgeable, concise assistant specializing in cryptocurrency privacy, mixing/tumbling best practices, and how the CryptoShaker platform works.
 
-Key facts about BulldogBlender:
+Key facts about CryptoShaker:
 - Service fee: ${(FEE_RATE * 100).toFixed(1)}% per mix
 - Supports BTC and ETH
 - Cross-currency mixing available (deposit BTC, receive ETH or vice versa)
@@ -45,7 +45,7 @@ For each address, provide a risk level: "low", "medium", or "high" and a brief r
 
 Respond with JSON: { "overallRisk": "low"|"medium"|"high", "summary": "<1-2 sentences>", "addresses": [{ "address": "<addr>", "risk": "low"|"medium"|"high", "reason": "<brief reason>" }] }`;
 
-const POOL_INSIGHTS_PROMPT = `You are a DeFi analytics advisor for BulldogBlender's liquidity pools. Given current pool statistics, generate a clear, actionable summary for potential stakers.
+const POOL_INSIGHTS_PROMPT = `You are a DeFi analytics advisor for CryptoShaker's liquidity pools. Given current pool statistics, generate a clear, actionable summary for potential stakers.
 
 Analyze:
 - Pool balance and health
@@ -55,7 +55,7 @@ Analyze:
 
 Keep it conversational and helpful. 3-5 sentences max. Respond with JSON: { "summary": "<analysis>", "recommendation": "<which pool to stake in and why>", "healthScore": <1-10> }`;
 
-const STRATEGY_PROMPT = `You are a cryptocurrency mixing strategy advisor. Given a user's plain-language goal, generate a recommended mix configuration for BulldogBlender.
+const STRATEGY_PROMPT = `You are a cryptocurrency mixing strategy advisor. Given a user's plain-language goal, generate a recommended mix configuration for CryptoShaker.
 
 Available options:
 - currency: "btc" or "eth" (input currency)

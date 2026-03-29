@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useWallet } from "@/hooks/use-wallet";
-import { Wallet, LogOut, Copy, Check, ExternalLink, ChevronDown } from "lucide-react";
+import { Wallet, LogOut, Copy, Check, ChevronDown } from "lucide-react";
 
 function truncateAddress(address: string): string {
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
@@ -41,9 +41,9 @@ export function WalletButton() {
         onClick={connect}
         disabled={isConnecting}
         data-testid="button-connect-wallet"
-        className="gap-1.5 border-2"
+        className="gap-1.5"
       >
-        <Wallet className="w-4 h-4 retro-turquoise-accent" />
+        <Wallet className="w-4 h-4 pop-mint" />
         {isConnecting ? "Connecting..." : "Connect Wallet"}
       </Button>
     );
@@ -56,23 +56,23 @@ export function WalletButton() {
         variant="outline"
         onClick={() => setMenuOpen(!menuOpen)}
         data-testid="button-wallet-menu"
-        className="gap-1.5 font-mono text-xs border-2"
+        className="gap-1.5 font-mono text-xs"
       >
-        <div className="w-2 h-2 rounded-sm bg-retro-turquoise" />
+        <div className="w-2 h-2 rounded-full bg-pop-mint" />
         {truncateAddress(address!)}
         <ChevronDown className="w-3 h-3" />
       </Button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-2 w-64 rounded-sm border-2 border-border bg-popover p-3 z-50 retro-card" data-testid="wallet-dropdown">
+        <div className="absolute right-0 top-full mt-2 w-64 rounded-lg border border-border bg-popover p-3 z-50 shadow-lg" data-testid="wallet-dropdown">
           <div className="mb-3">
-            <p className="text-xs text-muted-foreground mb-1 uppercase tracking-wider font-semibold">Connected Wallet</p>
+            <p className="text-xs text-muted-foreground mb-1 font-medium">Connected Wallet</p>
             <p className="font-mono text-xs break-all" data-testid="text-wallet-address">{address}</p>
           </div>
 
           {chainName && (
             <div className="mb-3">
-              <p className="text-xs text-muted-foreground mb-1 uppercase tracking-wider font-semibold">Network</p>
+              <p className="text-xs text-muted-foreground mb-1 font-medium">Network</p>
               <p className="text-sm font-medium" data-testid="text-wallet-network">{chainName}</p>
             </div>
           )}

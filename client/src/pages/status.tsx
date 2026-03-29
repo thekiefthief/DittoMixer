@@ -14,7 +14,7 @@ import { motion } from "framer-motion";
 import type { MixOrder } from "@shared/schema";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
-  pending: { label: "Awaiting Deposit", color: "retro-orange-accent", progress: 10 },
+  pending: { label: "Awaiting Deposit", color: "pop-coral", progress: 10 },
   received: { label: "Deposit Received", color: "text-primary", progress: 30 },
   mixing: { label: "Mixing in Progress", color: "text-primary", progress: 60 },
   sending: { label: "Sending to Destinations", color: "text-primary", progress: 85 },
@@ -145,7 +145,7 @@ export default function StatusPage() {
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
                     {order.currency === "btc" ? (
-                      <SiBitcoin className="w-6 h-6 retro-orange-accent" />
+                      <SiBitcoin className="w-6 h-6 pop-coral" />
                     ) : (
                       <SiEthereum className="w-6 h-6 text-primary" />
                     )}
@@ -214,14 +214,14 @@ export default function StatusPage() {
               </Card>
 
               <Card className="p-5">
-                <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">Deposit Address</Label>
+                <Label className="text-xs text-muted-foreground mb-2 block font-medium">Deposit Address</Label>
                 <code className="font-mono text-sm break-all block" data-testid="text-status-deposit-address">
                   {order.depositAddress}
                 </code>
               </Card>
 
               <Card className="p-5">
-                <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">
+                <Label className="text-xs text-muted-foreground mb-2 block font-medium">
                   Destination Addresses ({(order.destinationAddresses as string[]).length})
                 </Label>
                 <div className="space-y-2">
@@ -233,8 +233,8 @@ export default function StatusPage() {
                 </div>
               </Card>
 
-              <div className="flex items-start gap-2 p-3 rounded-sm bg-primary/5 border-2 border-primary/20 text-sm">
-                <Shield className="w-4 h-4 retro-turquoise-accent mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-primary/5 border border-primary/20 text-sm">
+                <Shield className="w-4 h-4 pop-mint mt-0.5 shrink-0" />
                 <p className="text-muted-foreground">
                   This page auto-refreshes every 10 seconds. All order data is automatically purged 72 hours after creation.
                 </p>

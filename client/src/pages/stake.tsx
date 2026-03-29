@@ -30,7 +30,7 @@ function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
       <Card className="p-5" data-testid="card-pool-btc">
         <div className="flex items-center gap-2 mb-3">
-          <SiBitcoin className="w-6 h-6 retro-orange-accent" />
+          <SiBitcoin className="w-6 h-6 pop-coral" />
           <span className="font-semibold">Bitcoin Pool</span>
         </div>
         <div className="space-y-2 text-sm">
@@ -90,10 +90,10 @@ function PoolInsightsPanel() {
   });
 
   return (
-    <Card className="p-4 border-2 border-primary/30 bg-primary/5 mb-6">
+    <Card className="p-4 border border-primary/20 bg-primary/5 rounded-xl mb-6">
       <div className="flex items-center gap-2 mb-3">
-        <Brain className="w-4 h-4 retro-turquoise-accent" />
-        <span className="text-sm font-semibold font-mono uppercase tracking-wider text-primary">AI Pool Insights</span>
+        <Brain className="w-4 h-4 pop-mint" />
+        <span className="text-sm font-semibold text-primary">AI Pool Insights</span>
       </div>
       {!insights.data && !insights.isPending && (
         <div className="space-y-1">
@@ -129,7 +129,7 @@ function PoolInsightsPanel() {
           <p className="text-xs text-muted-foreground leading-relaxed" data-testid="text-pool-summary">
             {insights.data.summary}
           </p>
-          <div className="bg-background/50 rounded-sm p-3">
+          <div className="bg-background/50 rounded-xl p-3">
             <div className="flex items-center gap-1.5 mb-1">
               <TrendingUp className="w-3 h-3 text-primary" />
               <span className="text-xs font-semibold">Recommendation</span>
@@ -229,7 +229,7 @@ export default function StakePage() {
       <main className="pt-14 pb-20">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
           <div className="text-center mb-8">
-            <div className="w-14 h-14 rounded-sm bg-primary/10 border-2 border-primary/20 flex items-center justify-center mx-auto mb-4">
+            <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
               <TrendingUp className="w-7 h-7 text-primary" />
             </div>
             <h1 className="text-3xl font-bold mb-2">Provide Liquidity</h1>
@@ -272,18 +272,18 @@ export default function StakePage() {
                 <div className="grid grid-cols-2 gap-3 mb-6">
                   <button
                     onClick={() => setCurrency("btc")}
-                    className={`p-4 rounded-sm border-2 transition-all text-left retro-card ${
+                    className={`p-4 rounded-xl border transition-all text-left ${
                       currency === "btc" ? "border-primary bg-primary/5" : "border-border bg-card/50"
                     }`}
                     data-testid="button-stake-btc"
                   >
-                    <SiBitcoin className="w-8 h-8 retro-orange-accent mb-2" />
+                    <SiBitcoin className="w-8 h-8 pop-coral mb-2" />
                     <p className="font-semibold">Bitcoin</p>
                     <p className="text-xs text-muted-foreground">BTC</p>
                   </button>
                   <button
                     onClick={() => setCurrency("eth")}
-                    className={`p-4 rounded-sm border-2 transition-all text-left retro-card ${
+                    className={`p-4 rounded-xl border transition-all text-left ${
                       currency === "eth" ? "border-primary bg-primary/5" : "border-border bg-card/50"
                     }`}
                     data-testid="button-stake-eth"
@@ -295,7 +295,7 @@ export default function StakePage() {
                 </div>
 
                 {walletConnected && currency === "eth" && walletAddress && (
-                  <Card className="p-3 border-2 border-primary/30 bg-primary/5 mb-6">
+                  <Card className="p-3 border border-primary/20 bg-primary/5 rounded-xl mb-6">
                     <div className="flex items-center gap-2">
                       <Wallet className="w-4 h-4 text-primary shrink-0" />
                       <div className="min-w-0 flex-1">
@@ -366,7 +366,7 @@ export default function StakePage() {
               transition={{ duration: 0.4 }}
             >
               <div className="text-center mb-6">
-                <div className="w-16 h-16 rounded-sm bg-primary/10 border-2 border-primary/20 flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
                   <Check className="w-8 h-8 text-primary" />
                 </div>
                 <h2 className="text-2xl font-bold mb-2">Stake created</h2>
@@ -377,7 +377,7 @@ export default function StakePage() {
 
               <div className="space-y-4">
                 <Card className="p-4">
-                  <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">Session Code</Label>
+                  <Label className="text-xs text-muted-foreground mb-2 block font-medium">Session Code</Label>
                   <div className="flex items-center gap-2">
                     <code className="font-mono text-lg font-bold text-primary flex-1" data-testid="text-stake-session-code">
                       {stakeResult.sessionCode}
@@ -392,7 +392,7 @@ export default function StakePage() {
                 </Card>
 
                 <Card className="p-4">
-                  <Label className="text-xs text-muted-foreground mb-2 block font-mono uppercase tracking-wider">Deposit Address</Label>
+                  <Label className="text-xs text-muted-foreground mb-2 block font-medium">Deposit Address</Label>
                   <div className="flex items-center gap-2">
                     <code className="font-mono text-sm break-all flex-1" data-testid="text-stake-deposit-address">
                       {stakeResult.depositAddress}
@@ -491,7 +491,7 @@ export default function StakePage() {
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-2">
                         {foundStake.currency === "btc" ? (
-                          <SiBitcoin className="w-6 h-6 retro-orange-accent" />
+                          <SiBitcoin className="w-6 h-6 pop-coral" />
                         ) : (
                           <SiEthereum className="w-6 h-6 text-primary" />
                         )}

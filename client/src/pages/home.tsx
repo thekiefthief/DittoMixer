@@ -10,6 +10,7 @@ import { Layout } from "@/components/layout";
 import { CoinShakerLogo } from "@/components/logo";
 import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
+import { SEO } from "@/components/seo";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
@@ -209,6 +210,12 @@ export default function Home() {
         </Link>
       }
     >
+      <SEO
+        title="CryptoShaker - Privacy-First Cryptocurrency Mixer | Bitcoin, Ethereum & Altcoin Tumbler"
+        description="CryptoShaker is the non-custodial cryptocurrency tumbler for Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT. Zero-knowledge privacy, no logs, multi-hop routing, and time-delayed transfers."
+        canonical="/"
+        keywords="cryptocurrency tumbler, Bitcoin tumbler, Ethereum mixer, altcoin tumbler, crypto mixer, Bitcoin mixer, non-custodial tumbler, DeFi privacy, anonymous crypto transactions"
+      />
       <main className="pt-16">
         <article>
           <section aria-label="Hero — privacy-first cryptocurrency mixer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden">

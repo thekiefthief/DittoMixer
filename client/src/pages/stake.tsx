@@ -20,6 +20,7 @@ import type { Stake } from "@shared/schema";
 import { MIN_STAKE_AMOUNTS, FEE_RATE, FEE_SPLIT } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 import { isEvmCurrency } from "@shared/uniswap-tokens";
+import { SEO } from "@/components/seo";
 import type { UniswapToken } from "@shared/uniswap-tokens";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
@@ -410,6 +411,12 @@ export default function StakePage() {
         </Link>
       }
     >
+      <SEO
+        title="Earn Rewards - Provide Liquidity & Earn Crypto"
+        description="Deposit cryptocurrency into CryptoShaker's liquidity pool and earn a share of transaction fees. No lock-ups, no slashing — withdraw anytime with accumulated rewards."
+        canonical="/stake"
+        keywords="crypto liquidity pool, earn crypto rewards, DeFi staking, liquidity provider, passive crypto income, yield farming"
+      />
       <main className="pt-16 pb-20">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
           <div className="text-center mb-8">

@@ -27,6 +27,11 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                 Earn
               </span>
             </Link>
+            <Link href="/coins">
+              <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-yellow)] transition-colors cursor-pointer" data-testid="link-nav-coins">
+                Coins
+              </span>
+            </Link>
             <Link href="/how-it-works">
               <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-purple)] transition-colors cursor-pointer" data-testid="link-nav-how-it-works">
                 Under the Hood

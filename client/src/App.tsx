@@ -11,6 +11,8 @@ import StatusPage from "@/pages/status";
 import StakePage from "@/pages/stake";
 import AdminPage from "@/pages/admin";
 import HowItWorksPage from "@/pages/how-it-works";
+import CoinsPage from "@/pages/coins";
+import CoinPage from "@/pages/coin";
 import NotFound from "@/pages/not-found";
 import { ChatWidget } from "@/components/chat-widget";
 
@@ -22,6 +24,8 @@ function Router() {
       <Route path="/status" component={StatusPage} />
       <Route path="/stake" component={StakePage} />
       <Route path="/how-it-works" component={HowItWorksPage} />
+      <Route path="/coins" component={CoinsPage} />
+      <Route path="/coins/:currency" component={CoinPage} />
       <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>

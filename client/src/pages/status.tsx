@@ -14,6 +14,7 @@ import { formatDelay, copyToClipboard } from "@/lib/utils";
 import { motion } from "framer-motion";
 import type { MixOrder } from "@shared/schema";
 import { useOrderWebSocket } from "@/hooks/use-websocket";
+import { SEO } from "@/components/seo";
 import { findTokenByAddress } from "@shared/uniswap-tokens";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
@@ -88,6 +89,11 @@ export default function StatusPage() {
         </Link>
       }
     >
+      <SEO
+        title="Track Mix Order - Real-Time Status"
+        description="Track your CryptoShaker mix order in real-time. Enter your session code to see the current status, progress, and details of your cryptocurrency mix."
+        canonical="/status"
+      />
       <main className="pt-16 pb-20">
         <div className="max-w-xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
           <div className="text-center mb-8">

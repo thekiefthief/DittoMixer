@@ -27,6 +27,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { FEE_RATE, FEE_SPLIT } from "@shared/constants";
+import { SEO } from "@/components/seo";
 import { SUPPORTED_CURRENCIES, CURRENCY_REGISTRY } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
 
@@ -119,6 +120,12 @@ export default function HowItWorksPage() {
         </Link>
       }
     >
+      <SEO
+        title="Under the Hood - How CryptoShaker Works"
+        description="Full transparency on how CryptoShaker's cryptocurrency mixer works. See the mixing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, and where every fee goes."
+        canonical="/how-it-works"
+        keywords="how crypto mixer works, cryptocurrency tumbler explained, Bitcoin mixing process, crypto privacy technology, non-custodial mixer architecture"
+      />
       <main className="pt-16 pb-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
           <div className="text-center mb-12">

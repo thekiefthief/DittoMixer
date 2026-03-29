@@ -18,6 +18,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { MixOrder } from "@shared/schema";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
+import { SEO } from "@/components/seo";
 import { NON_EVM_CURRENCIES, isEvmCurrency } from "@shared/uniswap-tokens";
 import type { UniswapToken } from "@shared/uniswap-tokens";
 
@@ -1260,6 +1261,12 @@ export default function MixPage() {
         </Link>
       }
     >
+      <SEO
+        title="Mix Cryptocurrency - Private Bitcoin & Ethereum Tumbling"
+        description="Start a private cryptocurrency mix with CryptoShaker. Choose your currency, set a time delay, and receive clean coins at your destination addresses. Non-custodial, zero-knowledge privacy."
+        canonical="/mix"
+        keywords="mix cryptocurrency, Bitcoin tumbling, Ethereum mixing, crypto mixer, anonymous transfer, private Bitcoin transaction"
+      />
       <main className="pt-16 pb-20">
         <div className="max-w-xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
           {step < 4 && (

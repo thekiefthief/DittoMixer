@@ -108,7 +108,7 @@ export default function Home() {
                 custom={1}
                 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6"
               >
-                Untraceable crypto mixing
+                Privacy-first crypto mixing
                 <br />
                 <span className="gradient-text">for Bitcoin, Ethereum & beyond.</span>
               </motion.h1>

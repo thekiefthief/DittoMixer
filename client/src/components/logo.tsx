@@ -11,158 +11,113 @@ export function CoinShakerLogo({ className = "w-6 h-6" }: LogoProps) {
       className={className}
     >
       <path
-        d="M10 4C12 2 16 1 19 5L24 16C24 16 22 18 20 18L10 4Z"
+        d="M8 2L13 6L20 18L16 20L8 2Z"
         fill="currentColor"
-        opacity="0.95"
       />
       <path
-        d="M54 4C52 2 48 1 45 5L40 16C40 16 42 18 44 18L54 4Z"
+        d="M56 2L51 6L44 18L48 20L56 2Z"
         fill="currentColor"
-        opacity="0.95"
       />
 
       <path
-        d="M13 4C14.5 3 17 2.5 19 5.5L23 14"
-        stroke="currentColor"
-        strokeWidth="0.8"
-        fill="none"
-        opacity="0.3"
-      />
-      <path
-        d="M51 4C49.5 3 47 2.5 45 5.5L41 14"
-        stroke="currentColor"
-        strokeWidth="0.8"
-        fill="none"
-        opacity="0.3"
-      />
-
-      <path
-        d="M14 20C14 16 20 14 32 14C44 14 50 16 50 20C52 26 52 34 50 40C48 46 42 52 32 54C22 52 16 46 14 40C12 34 12 26 14 20Z"
-        fill="currentColor"
-        opacity="0.85"
-      />
-
-      <path
-        d="M18 22C18 19 24 16 32 16C40 16 46 19 46 22"
-        stroke="currentColor"
-        strokeWidth="0.8"
-        fill="none"
-        opacity="0.15"
-      />
-
-      <ellipse cx="23" cy="28" rx="5" ry="5.5" fill="currentColor" opacity="0.2" />
-      <ellipse cx="23" cy="28" rx="3.2" ry="3.5" fill="currentColor" opacity="0.35" />
-      <circle cx="23" cy="27.5" r="2" fill="currentColor" opacity="0.6" />
-      <circle cx="22.3" cy="27" r="0.7" fill="currentColor" opacity="0.15" />
-
-      <ellipse cx="41" cy="28" rx="5" ry="5.5" fill="currentColor" opacity="0.2" />
-      <ellipse cx="41" cy="28" rx="3.2" ry="3.5" fill="currentColor" opacity="0.35" />
-      <circle cx="41" cy="27.5" r="2" fill="currentColor" opacity="0.6" />
-      <circle cx="40.3" cy="27" r="0.7" fill="currentColor" opacity="0.15" />
-
-      <path
-        d="M26 34C26 32 29 30 32 30C35 30 38 32 38 34C38 37 36 39 32 39C28 39 26 37 26 34Z"
-        fill="currentColor"
-        opacity="0.55"
-      />
-      <ellipse cx="30" cy="35" rx="1.5" ry="1.8" fill="currentColor" opacity="0.2" />
-      <ellipse cx="34" cy="35" rx="1.5" ry="1.8" fill="currentColor" opacity="0.2" />
-      <path
-        d="M30.5 33.5L31.5 35"
+        d="M10 3L14 7L19 16"
         stroke="currentColor"
         strokeWidth="0.6"
-        strokeLinecap="round"
-        opacity="0.3"
+        fill="none"
+        opacity="0.25"
       />
       <path
-        d="M33.5 33.5L32.5 35"
+        d="M54 3L50 7L45 16"
         stroke="currentColor"
         strokeWidth="0.6"
-        strokeLinecap="round"
-        opacity="0.3"
-      />
-
-      <path
-        d="M32 39C32 39 28 40 26 42"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.3"
-      />
-      <path
-        d="M32 39C32 39 36 40 38 42"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.3"
-      />
-
-      <path
-        d="M24 43C26 45 29 46 32 46C35 46 38 45 40 43"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
         fill="none"
         opacity="0.25"
       />
 
-      <path
-        d="M24 22C26 20.5 28 20 30 21"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.4"
-      />
-      <path
-        d="M40 22C38 20.5 36 20 34 21"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.4"
-      />
+      <ellipse cx="32" cy="36" rx="20" ry="22" fill="currentColor" opacity="0.9" />
 
       <path
-        d="M25 24C27 22.5 29 22.5 31 24"
+        d="M16 24C16 20 22 16 32 16C42 16 48 20 48 24"
         stroke="currentColor"
-        strokeWidth="0.8"
-        strokeLinecap="round"
+        strokeWidth="0.7"
         fill="none"
-        opacity="0.15"
-      />
-      <path
-        d="M39 24C37 22.5 35 22.5 33 24"
-        stroke="currentColor"
-        strokeWidth="0.8"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.15"
+        opacity="0.12"
       />
 
-      <path
-        d="M20 32C18 34 17 38 18 42"
-        stroke="currentColor"
-        strokeWidth="0.8"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.15"
-      />
-      <path
-        d="M44 32C46 34 47 38 46 42"
-        stroke="currentColor"
-        strokeWidth="0.8"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.15"
-      />
+      <ellipse cx="22" cy="30" rx="5.5" ry="6" fill="currentColor" opacity="0.18" />
+      <ellipse cx="22" cy="30" rx="3.5" ry="4" fill="currentColor" opacity="0.4" />
+      <circle cx="22" cy="29" r="2.2" fill="currentColor" opacity="0.7" />
+
+      <ellipse cx="42" cy="30" rx="5.5" ry="6" fill="currentColor" opacity="0.18" />
+      <ellipse cx="42" cy="30" rx="3.5" ry="4" fill="currentColor" opacity="0.4" />
+      <circle cx="42" cy="30" r="2.2" fill="currentColor" opacity="0.7" />
 
       <path
-        d="M28 48C30 50 34 50 36 48"
+        d="M28 40C28 37.5 29.5 36 32 36C34.5 36 36 37.5 36 40C36 43 34 44.5 32 44.5C30 44.5 28 43 28 40Z"
         fill="currentColor"
-        opacity="0.5"
+        opacity="0.6"
+      />
+      <ellipse cx="30.5" cy="40.5" rx="1.3" ry="1.6" fill="currentColor" opacity="0.2" />
+      <ellipse cx="33.5" cy="40.5" rx="1.3" ry="1.6" fill="currentColor" opacity="0.2" />
+
+      <path
+        d="M32 44.5C30 46 27 47 25 46"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.3"
+      />
+      <path
+        d="M32 44.5C34 46 37 47 39 46"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.3"
+      />
+
+      <path
+        d="M25 49C28 51 36 51 39 49"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.2"
+      />
+
+      <path
+        d="M18 25C20 23 23 22 26 23.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.45"
+      />
+      <path
+        d="M46 25C44 23 41 22 38 23.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.45"
+      />
+
+      <path
+        d="M24 27C26 25 28 25 30 27"
+        stroke="currentColor"
+        strokeWidth="0.7"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.12"
+      />
+      <path
+        d="M40 27C38 25 36 25 34 27"
+        stroke="currentColor"
+        strokeWidth="0.7"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.12"
       />
     </svg>
   );

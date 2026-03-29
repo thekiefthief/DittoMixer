@@ -1,4 +1,4 @@
-import logoSrc from "@assets/ChatGPT_Image_Mar_29,_2026,_08_46_17_AM_1774799194112.png";
+import logoSrc from "@assets/ChatGPT_Image_Mar_29,_2026,_08_59_05_AM_1774799964759.png";
 
 interface LogoProps {
   className?: string;

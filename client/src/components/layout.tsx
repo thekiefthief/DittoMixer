@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { CoinShakerLogo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WalletButton } from "@/components/wallet-button";
+import { Menu, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface LayoutProps {
@@ -10,7 +12,15 @@ interface LayoutProps {
   logoTestId?: string;
 }
 
+const NAV_LINKS = [
+  { href: "/stake", label: "Earn", hoverColor: "hover:text-[var(--memphis-pink)]", testId: "link-nav-stake" },
+  { href: "/coins", label: "Coins", hoverColor: "hover:text-[var(--memphis-yellow)]", testId: "link-nav-coins" },
+  { href: "/how-it-works", label: "Under the Hood", hoverColor: "hover:text-[var(--memphis-purple)]", testId: "link-nav-how-it-works" },
+];
+
 export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-background">
       <nav className="fixed top-0 left-0 right-0 z-50 border-b-3 border-black dark:border-white/20 bg-background/95 backdrop-blur-md">
@@ -22,31 +32,65 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                 <span className="font-bold text-xl tracking-tight">CryptoShaker</span>
               </div>
             </Link>
-            <Link href="/stake">
-              <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-pink)] transition-colors cursor-pointer" data-testid="link-nav-stake">
-                Earn
-              </span>
-            </Link>
-            <Link href="/coins">
-              <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-yellow)] transition-colors cursor-pointer" data-testid="link-nav-coins">
-                Coins
-              </span>
-            </Link>
-            <Link href="/how-it-works">
-              <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-purple)] transition-colors cursor-pointer" data-testid="link-nav-how-it-works">
-                Under the Hood
-              </span>
-            </Link>
-            <a href="/cryptoshaker-whitepaper.pdf" download="cryptoshaker-whitepaper.pdf" className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-nav-whitepaper">
-              Whitepaper
-            </a>
+            <div className="hidden md:flex items-center gap-5">
+              {NAV_LINKS.map((link) => (
+                <Link key={link.href} href={link.href}>
+                  <span className={`text-sm font-bold uppercase tracking-wider text-muted-foreground ${link.hoverColor} transition-colors cursor-pointer`} data-testid={link.testId}>
+                    {link.label}
+                  </span>
+                </Link>
+              ))}
+              <a href="/cryptoshaker-whitepaper.pdf" download="cryptoshaker-whitepaper.pdf" className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-nav-whitepaper">
+                Whitepaper
+              </a>
+            </div>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <WalletButton />
+          <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-2">
+              <WalletButton />
+            </div>
             <ThemeToggle />
             {actions}
+            <button
+              className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
+              onClick={() => setMenuOpen(!menuOpen)}
+              data-testid="button-mobile-menu"
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+
+        {menuOpen && (
+          <div className="md:hidden border-t border-border bg-background/98 backdrop-blur-md">
+            <div className="max-w-6xl mx-auto px-4 py-4 space-y-3">
+              {NAV_LINKS.map((link) => (
+                <Link key={link.href} href={link.href}>
+                  <span
+                    className={`block text-sm font-bold uppercase tracking-wider text-muted-foreground ${link.hoverColor} transition-colors cursor-pointer py-2`}
+                    data-testid={`${link.testId}-mobile`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {link.label}
+                  </span>
+                </Link>
+              ))}
+              <a
+                href="/cryptoshaker-whitepaper.pdf"
+                download="cryptoshaker-whitepaper.pdf"
+                className="block text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer py-2"
+                data-testid="link-nav-whitepaper-mobile"
+                onClick={() => setMenuOpen(false)}
+              >
+                Whitepaper
+              </a>
+              <div className="pt-2 border-t border-border sm:hidden">
+                <WalletButton />
+              </div>
+            </div>
+          </div>
+        )}
       </nav>
       {children}
     </div>

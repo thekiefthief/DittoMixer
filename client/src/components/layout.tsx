@@ -109,7 +109,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             <CoinShakerLogo className="w-7 h-7" />
             <span className="font-bold text-lg">CryptoShaker</span>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center flex-wrap justify-center sm:justify-end gap-x-5 gap-y-2">
             <Link href="/how-it-works">
               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-purple)] transition-colors cursor-pointer" data-testid="link-footer-how-it-works">
                 Under the Hood
@@ -118,6 +118,16 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             <a href="/cryptoshaker-whitepaper.pdf" download="cryptoshaker-whitepaper.pdf" className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-footer-whitepaper">
               Whitepaper
             </a>
+            <Link href="/terms">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-yellow)] transition-colors cursor-pointer" data-testid="link-footer-terms">
+                Terms
+              </span>
+            </Link>
+            <Link href="/privacy">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-pink)] transition-colors cursor-pointer" data-testid="link-footer-privacy">
+                Privacy
+              </span>
+            </Link>
             <a
               href="https://github.com/thekiefthief/cryptoshaker"
               target="_blank"

@@ -122,6 +122,7 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - `client/src/components/chat-widget.tsx` - Floating AI Privacy Advisor chat widget
 - `client/src/components/logo.tsx` - CryptoShaker logo SVG component (exports as CoinShakerLogo for backward compat)
 - `client/src/lib/utils.ts` - Shared utilities (formatDelay, copyToClipboard, cn)
+- `client/src/pages/how-it-works.tsx` - "Under the Hood" infographic page: mixing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, transparency commitments
 - `client/src/pages/home.tsx` - Landing page with pool stats and staking CTA section
 - `client/src/pages/mix.tsx` - 4-step mix creation wizard with AI strategy generator, delay optimizer, risk scoring, wallet address auto-fill, referral code input, webhook URL input
 - `client/src/pages/stake.tsx` - Earn page: deposit form, session-code lookup, pool stats with APY display, withdraw, AI pool insights, connected wallet display. BTC shows "Total Liquidity" / "Liquidity Provided" labels instead of "Total Staked" / "Staked Amount"

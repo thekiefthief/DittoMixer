@@ -513,7 +513,7 @@ export default function StakePage() {
                         </div>
                       )}
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-muted-foreground">{foundStake.currency === "btc" ? "Total Contributed" : "Staked Amount"}</span>
+                        <span className="text-muted-foreground">{foundStake.currency === "btc" ? "Liquidity Provided" : "Staked Amount"}</span>
                         <span className="font-mono" data-testid="text-staked-amount">
                           {foundStake.amount} {foundStake.currency.toUpperCase()}
                         </span>

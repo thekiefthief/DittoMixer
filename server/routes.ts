@@ -6,6 +6,13 @@ import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, FEE_SPLIT, OWNE
 import { getCurrency, SUPPORTED_CURRENCIES } from "@shared/currencies";
 import { randomBytes } from "crypto";
 import { registerAIRoutes } from "./ai-routes";
+import { registerAdminRoutes } from "./admin-routes";
+import Decimal from "decimal.js";
+import { db } from "./db";
+import { referralCodes } from "@shared/schema";
+import { eq } from "drizzle-orm";
+
+Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 
 function generateSessionCode(): string {
   return randomBytes(6).toString("hex").toUpperCase().slice(0, 12);
@@ -21,30 +28,6 @@ function generateDepositAddress(currency: string): string {
   return addr;
 }
 
-async function distributeFeeToProviders(currency: string, totalProviderFee: number): Promise<void> {
-  const activeStakes = await storage.getActiveStakesByCurrency(currency);
-  if (activeStakes.length === 0) return;
-
-  const totalStaked = activeStakes.reduce((sum, s) => sum + parseFloat(s.amount), 0);
-  if (totalStaked <= 0) return;
-
-  for (const stake of activeStakes) {
-    const share = parseFloat(stake.amount) / totalStaked;
-    const reward = totalProviderFee * share;
-    const newBalance = (parseFloat(stake.rewardBalance) + reward).toFixed(8);
-    await storage.updateStakeRewardBalance(stake.id, newBalance);
-  }
-
-  const pool = await storage.getLiquidityPool(currency);
-  const currentRewards = pool ? parseFloat(pool.totalRewards) : 0;
-  const currentStaked = pool ? pool.totalStaked : "0";
-  await storage.upsertLiquidityPool(
-    currency,
-    currentStaked,
-    (currentRewards + totalProviderFee).toFixed(8)
-  );
-}
-
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -57,20 +40,30 @@ export async function registerRoutes(
         return res.status(400).json({ message: parsed.error.errors[0]?.message || "Invalid request" });
       }
 
-      const { currency, amount, destinationAddresses, delayMinutes, outputCurrency } = parsed.data;
-      const amountNum = parseFloat(amount);
+      const { currency, amount, destinationAddresses, delayMinutes, outputCurrency, referralCode, webhookUrl } = parsed.data;
+      const amountDec = new Decimal(amount);
 
-      if (amountNum < MIN_AMOUNTS[currency]) {
+      let discountPercent = new Decimal(0);
+      if (referralCode) {
+        const [ref] = await db.select().from(referralCodes).where(eq(referralCodes.code, referralCode));
+        if (ref && ref.isActive === "true") {
+          discountPercent = new Decimal(ref.discountPercent);
+        }
+      }
+
+      if (amountDec.lt(MIN_AMOUNTS[currency])) {
         return res.status(400).json({ message: `Minimum amount is ${MIN_AMOUNTS[currency]} ${currency.toUpperCase()}` });
       }
 
       const outCurrency = outputCurrency || currency;
 
       if (outCurrency !== currency) {
-        const estimatedPayout = amountNum - (amountNum * FEE_RATE) - NETWORK_FEES[currency];
+        const serviceFeeDec = amountDec.mul(FEE_RATE);
+        const networkFeeDec = new Decimal(NETWORK_FEES[currency]);
+        const estimatedPayout = amountDec.minus(serviceFeeDec).minus(networkFeeDec);
         const outPool = await storage.getLiquidityPool(outCurrency);
-        const availableLiquidity = outPool ? parseFloat(outPool.totalStaked) : 0;
-        if (availableLiquidity < estimatedPayout) {
+        const availableLiquidity = outPool ? new Decimal(outPool.totalStaked) : new Decimal(0);
+        if (availableLiquidity.lt(estimatedPayout)) {
           return res.status(400).json({
             message: `Insufficient ${outCurrency.toUpperCase()} liquidity in pool. Available: ${availableLiquidity.toFixed(8)} ${outCurrency.toUpperCase()}`,
           });
@@ -85,55 +78,96 @@ export async function registerRoutes(
         }
       }
 
-      const serviceFee = (amountNum * FEE_RATE).toFixed(8);
-      const networkFee = NETWORK_FEES[currency].toFixed(8);
+      const baseServiceFee = amountDec.mul(FEE_RATE);
+      const discountAmount = baseServiceFee.mul(discountPercent).div(100);
+      const serviceFeeDec = baseServiceFee.minus(discountAmount);
+      const networkFeeDec = new Decimal(NETWORK_FEES[currency]);
+      const totalReceivedDec = amountDec.minus(serviceFeeDec).minus(networkFeeDec);
       const sessionCode = generateSessionCode();
       const depositAddress = generateDepositAddress(currency);
-      const totalReceived = (amountNum - parseFloat(serviceFee) - parseFloat(networkFee)).toFixed(8);
-      const payoutAmount = parseFloat(totalReceived);
 
-      const order = await storage.createMixOrder({
-        sessionCode,
-        currency,
-        amount,
-        serviceFee,
-        networkFee,
-        totalReceived,
-        status: "pending",
-        depositAddress,
-        destinationAddresses,
-        delayMinutes,
-        outputCurrency: outCurrency,
-      });
+      if (referralCode && discountPercent.gt(0)) {
+        await db.update(referralCodes)
+          .set({
+            usageCount: (await db.select().from(referralCodes).where(eq(referralCodes.code, referralCode)))[0]?.usageCount + 1 || 1,
+            totalDiscountGiven: ((parseFloat((await db.select().from(referralCodes).where(eq(referralCodes.code, referralCode)))[0]?.totalDiscountGiven || "0")) + parseFloat(discountAmount.toFixed(8))).toFixed(8),
+          })
+          .where(eq(referralCodes.code, referralCode));
+      }
 
-      const totalFee = parseFloat(serviceFee);
-      const providerFee = totalFee * FEE_SPLIT;
-      const ownerFee = totalFee * (1 - FEE_SPLIT);
+      const totalFeeDec = serviceFeeDec;
+      const providerFeeDec = totalFeeDec.mul(FEE_SPLIT);
+      const ownerFeeDec = totalFeeDec.mul(new Decimal(1).minus(FEE_SPLIT));
 
-      await distributeFeeToProviders(outCurrency, providerFee);
-      await storage.recordOwnerFee(
-        order.id,
-        outCurrency,
-        ownerFee.toFixed(8),
-        OWNER_WALLET[outCurrency] || OWNER_WALLET.btc
-      );
+      const activeStakes = await storage.getActiveStakesByCurrency(outCurrency);
+      const feeDistributions: Array<{ stakeId: string; newRewardBalance: string }> = [];
+
+      if (activeStakes.length > 0) {
+        const totalStaked = activeStakes.reduce((sum, s) => sum.plus(s.amount), new Decimal(0));
+        if (totalStaked.gt(0)) {
+          for (const stake of activeStakes) {
+            const share = new Decimal(stake.amount).div(totalStaked);
+            const reward = providerFeeDec.mul(share);
+            const newBalance = new Decimal(stake.rewardBalance).plus(reward).toFixed(8);
+            feeDistributions.push({ stakeId: stake.id, newRewardBalance: newBalance });
+          }
+        }
+      }
+
+      const poolUpdates: Array<{ currency: string; totalStaked: string; totalRewards: string }> = [];
+
+      const outPool = await storage.getLiquidityPool(outCurrency);
+      const currentRewards = outPool ? new Decimal(outPool.totalRewards) : new Decimal(0);
+      const currentOutStaked = outPool ? new Decimal(outPool.totalStaked) : new Decimal(0);
 
       if (outCurrency !== currency) {
-        const outPool = await storage.getLiquidityPool(outCurrency);
-        if (outPool) {
-          const newOutStaked = Math.max(0, parseFloat(outPool.totalStaked) - payoutAmount).toFixed(8);
-          await storage.upsertLiquidityPool(outCurrency, newOutStaked, outPool.totalRewards);
-        }
+        const newOutStaked = Decimal.max(0, currentOutStaked.minus(totalReceivedDec)).toFixed(8);
+        poolUpdates.push({
+          currency: outCurrency,
+          totalStaked: newOutStaked,
+          totalRewards: currentRewards.plus(providerFeeDec).toFixed(8),
+        });
 
         const inPool = await storage.getLiquidityPool(currency);
-        const inStaked = inPool ? parseFloat(inPool.totalStaked) : 0;
+        const inStaked = inPool ? new Decimal(inPool.totalStaked) : new Decimal(0);
         const inRewards = inPool ? inPool.totalRewards : "0";
-        await storage.upsertLiquidityPool(
+        poolUpdates.push({
           currency,
-          (inStaked + amountNum).toFixed(8),
-          inRewards
-        );
+          totalStaked: inStaked.plus(amountDec).toFixed(8),
+          totalRewards: inRewards,
+        });
+      } else {
+        poolUpdates.push({
+          currency: outCurrency,
+          totalStaked: currentOutStaked.toFixed(8),
+          totalRewards: currentRewards.plus(providerFeeDec).toFixed(8),
+        });
       }
+
+      const order = await storage.createMixOrderTransactional({
+        order: {
+          sessionCode,
+          currency,
+          amount,
+          serviceFee: serviceFeeDec.toFixed(8),
+          networkFee: networkFeeDec.toFixed(8),
+          totalReceived: totalReceivedDec.toFixed(8),
+          status: "pending",
+          depositAddress,
+          destinationAddresses,
+          delayMinutes,
+          outputCurrency: outCurrency,
+          referralCode: referralCode || null,
+          webhookUrl: webhookUrl || null,
+        },
+        ownerFee: {
+          currency: outCurrency,
+          amount: ownerFeeDec.toFixed(8),
+          ownerWallet: OWNER_WALLET[outCurrency] || OWNER_WALLET.btc,
+        },
+        feeDistributions,
+        poolUpdates,
+      });
 
       return res.status(201).json(order);
     } catch (error) {
@@ -155,6 +189,53 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/mix/:sessionCode/receipt", async (req, res) => {
+    try {
+      const order = await storage.getMixOrderBySessionCode(req.params.sessionCode);
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      const isCross = order.outputCurrency && order.outputCurrency !== order.currency;
+      const lines = [
+        "═══════════════════════════════════════════",
+        "        CRYPTOSHAKER - MIX RECEIPT         ",
+        "═══════════════════════════════════════════",
+        "",
+        `Session Code:    ${order.sessionCode}`,
+        `Status:          ${order.status.toUpperCase()}`,
+        `Created:         ${new Date(order.createdAt).toUTCString()}`,
+        "",
+        "─── Transaction Details ───────────────────",
+        `Input Currency:  ${order.currency.toUpperCase()}`,
+        `Amount:          ${order.amount} ${order.currency.toUpperCase()}`,
+        ...(isCross ? [`Output Currency: ${order.outputCurrency!.toUpperCase()}`] : []),
+        `Service Fee:     ${order.serviceFee} ${order.currency.toUpperCase()}`,
+        `Network Fee:     ${order.networkFee} ${order.currency.toUpperCase()}`,
+        `You Receive:     ${order.totalReceived || "N/A"} ${(order.outputCurrency || order.currency).toUpperCase()}`,
+        `Delay:           ${order.delayMinutes} minutes`,
+        "",
+        "─── Deposit Address ──────────────────────",
+        `${order.depositAddress}`,
+        "",
+        "─── Destination Addresses ────────────────",
+        ...(order.destinationAddresses as string[]).map((a: string, i: number) => `  ${i + 1}. ${a}`),
+        "",
+        "═══════════════════════════════════════════",
+        "  This receipt self-destructs in 72 hours  ",
+        "        No logs. No trace. Privacy.        ",
+        "═══════════════════════════════════════════",
+      ];
+
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="cryptoshaker-receipt-${order.sessionCode}.txt"`);
+      return res.send(lines.join("\n"));
+    } catch (error) {
+      console.error("Error generating receipt:", error);
+      return res.status(500).json({ message: "Failed to generate receipt" });
+    }
+  });
+
   app.post("/api/stake", async (req, res) => {
     try {
       const parsed = createStakeRequestSchema.safeParse(req.body);
@@ -163,32 +244,34 @@ export async function registerRoutes(
       }
 
       const { currency, amount, stakerAddress } = parsed.data;
-      const amountNum = parseFloat(amount);
+      const amountDec = new Decimal(amount);
 
-      if (amountNum < MIN_STAKE_AMOUNTS[currency]) {
+      if (amountDec.lt(MIN_STAKE_AMOUNTS[currency])) {
         return res.status(400).json({ message: `Minimum stake is ${MIN_STAKE_AMOUNTS[currency]} ${currency.toUpperCase()}` });
       }
 
       const sessionCode = generateSessionCode();
       const depositAddress = generateDepositAddress(currency);
 
-      const stake = await storage.createStake({
-        sessionCode,
-        currency,
-        amount,
-        status: "active",
-        depositAddress,
-        stakerAddress: stakerAddress || null,
-      });
-
       const pool = await storage.getLiquidityPool(currency);
-      const currentStaked = pool ? parseFloat(pool.totalStaked) : 0;
+      const currentStaked = pool ? new Decimal(pool.totalStaked) : new Decimal(0);
       const currentRewards = pool ? pool.totalRewards : "0";
-      await storage.upsertLiquidityPool(
-        currency,
-        (currentStaked + amountNum).toFixed(8),
-        currentRewards
-      );
+
+      const stake = await storage.createStakeTransactional({
+        stake: {
+          sessionCode,
+          currency,
+          amount,
+          status: "active",
+          depositAddress,
+          stakerAddress: stakerAddress || null,
+        },
+        poolUpdate: {
+          currency,
+          totalStaked: currentStaked.plus(amountDec).toFixed(8),
+          totalRewards: currentRewards,
+        },
+      });
 
       return res.status(201).json(stake);
     } catch (error) {
@@ -220,13 +303,18 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Stake has already been withdrawn" });
       }
 
-      const withdrawn = await storage.withdrawStake(stake.id);
+      const poolData = await storage.getLiquidityPool(stake.currency);
+      const currentStaked = poolData ? new Decimal(poolData.totalStaked) : new Decimal(0);
+      const newTotal = Decimal.max(0, currentStaked.minus(stake.amount)).toFixed(8);
 
-      const pool = await storage.getLiquidityPool(stake.currency);
-      if (pool) {
-        const newTotal = Math.max(0, parseFloat(pool.totalStaked) - parseFloat(stake.amount)).toFixed(8);
-        await storage.upsertLiquidityPool(stake.currency, newTotal, pool.totalRewards);
-      }
+      const withdrawn = await storage.withdrawStakeTransactional({
+        stakeId: stake.id,
+        poolUpdate: {
+          currency: stake.currency,
+          totalStaked: newTotal,
+          totalRewards: poolData ? poolData.totalRewards : "0",
+        },
+      });
 
       return res.json(withdrawn);
     } catch (error) {
@@ -236,19 +324,32 @@ export async function registerRoutes(
   });
 
   registerAIRoutes(app);
+  registerAdminRoutes(app);
+
+  app.get("/api/referral/:code", async (req, res) => {
+    try {
+      const [ref] = await db.select().from(referralCodes).where(eq(referralCodes.code, req.params.code.toUpperCase()));
+      if (!ref || ref.isActive !== "true") {
+        return res.status(404).json({ message: "Invalid or expired referral code" });
+      }
+      return res.json({ code: ref.code, discountPercent: ref.discountPercent });
+    } catch (error) {
+      console.error("Error checking referral:", error);
+      return res.status(500).json({ message: "Failed to check referral code" });
+    }
+  });
 
   app.get("/api/pool", async (req, res) => {
     try {
-      const pools = await storage.getAllLiquidityPools();
+      const poolStats = await storage.getPoolStatsWithProviders();
       const result: Record<string, { totalStaked: string; totalRewards: string; providers: number }> = {};
 
       for (const key of SUPPORTED_CURRENCIES) {
-        const pool = pools.find(p => p.currency === key);
-        const providers = await storage.getActiveStakeCount(key);
+        const stat = poolStats.find(p => p.currency === key);
         result[key] = {
-          totalStaked: pool?.totalStaked || "0",
-          totalRewards: pool?.totalRewards || "0",
-          providers,
+          totalStaked: stat?.totalStaked || "0",
+          totalRewards: stat?.totalRewards || "0",
+          providers: stat?.providers || 0,
         };
       }
 
@@ -256,6 +357,41 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching pool stats:", error);
       return res.status(500).json({ message: "Failed to fetch pool stats" });
+    }
+  });
+
+  app.get("/api/pool/apy", async (req, res) => {
+    try {
+      const poolStats = await storage.getPoolStatsWithProviders();
+      const result: Record<string, { apy: string; dailyRate: string; totalStaked: string; totalRewards: string; providers: number }> = {};
+
+      for (const key of SUPPORTED_CURRENCIES) {
+        const stat = poolStats.find(p => p.currency === key);
+        const totalStaked = new Decimal(stat?.totalStaked || "0");
+        const totalRewards = new Decimal(stat?.totalRewards || "0");
+
+        let apy = new Decimal(0);
+        let dailyRate = new Decimal(0);
+
+        if (totalStaked.gt(0) && totalRewards.gt(0)) {
+          const roi = totalRewards.div(totalStaked);
+          dailyRate = roi.div(30);
+          apy = dailyRate.mul(365).mul(100);
+        }
+
+        result[key] = {
+          apy: apy.toFixed(2),
+          dailyRate: dailyRate.toFixed(6),
+          totalStaked: totalStaked.toFixed(8),
+          totalRewards: totalRewards.toFixed(8),
+          providers: stat?.providers || 0,
+        };
+      }
+
+      return res.json(result);
+    } catch (error) {
+      console.error("Error calculating APY:", error);
+      return res.status(500).json({ message: "Failed to calculate APY" });
     }
   });
 

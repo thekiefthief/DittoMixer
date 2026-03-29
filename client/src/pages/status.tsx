@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -6,12 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Search, Copy, Check, Clock, Shield, AlertCircle, Loader2 } from "lucide-react";
+import { queryClient } from "@/lib/queryClient";
+import { ArrowLeft, Search, Copy, Check, Clock, Shield, AlertCircle, Loader2, Download, Wifi, WifiOff } from "lucide-react";
 import { CurrencyIcon } from "@/components/currency-icon";
 import { Layout } from "@/components/layout";
 import { formatDelay, copyToClipboard } from "@/lib/utils";
 import { motion } from "framer-motion";
 import type { MixOrder } from "@shared/schema";
+import { useOrderWebSocket } from "@/hooks/use-websocket";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
   pending: { label: "Awaiting Deposit", color: "pop-coral", progress: 10 },
@@ -43,6 +45,16 @@ export default function StatusPage() {
     refetchInterval: searchCode ? 10000 : false,
   });
 
+  const handleWsUpdate = useCallback((updatedOrder: unknown) => {
+    queryClient.setQueryData(["/api/mix", searchCode], updatedOrder);
+  }, [searchCode]);
+
+  const { connected: wsConnected } = useOrderWebSocket({
+    sessionCode: searchCode,
+    enabled: searchCode.length > 0,
+    onOrderUpdate: handleWsUpdate,
+  });
+
   const handleSearch = () => {
     if (code.trim()) {
       setSearchCode(code.trim());
@@ -54,6 +66,11 @@ export default function StatusPage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
+  };
+
+  const downloadReceipt = () => {
+    if (!searchCode) return;
+    window.open(`/api/mix/${searchCode}/receipt`, "_blank");
   };
 
   const statusInfo = order ? STATUS_CONFIG[order.status] || STATUS_CONFIG.pending : null;
@@ -157,9 +174,16 @@ export default function StatusPage() {
                     <CurrencyIcon currency={order.currency} className="w-6 h-6" />
                     <span className="font-bold text-lg uppercase">{order.currency} Mix</span>
                   </div>
-                  <span className={`text-sm font-bold uppercase tracking-wider ${statusInfo.color}`} data-testid="text-order-status">
-                    {statusInfo.label}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {wsConnected ? (
+                      <Wifi className="w-3.5 h-3.5 text-green-500" title="Live updates active" />
+                    ) : (
+                      <WifiOff className="w-3.5 h-3.5 text-muted-foreground" title="Polling for updates" />
+                    )}
+                    <span className={`text-sm font-bold uppercase tracking-wider ${statusInfo.color}`} data-testid="text-order-status">
+                      {statusInfo.label}
+                    </span>
+                  </div>
                 </div>
 
                 <Progress value={statusInfo.progress} className="h-2.5 mb-2" />
@@ -242,18 +266,30 @@ export default function StatusPage() {
               <div className="flex items-start gap-2 p-3 rounded-xl bg-[var(--memphis-mint)]/10 border-[3px] border-black/10 dark:border-white/10 text-sm">
                 <Shield className="w-4 h-4 pop-mint mt-0.5 shrink-0" />
                 <p className="text-muted-foreground">
-                  This page auto-refreshes every 10 seconds. All order data is automatically purged 72 hours after creation.
+                  {wsConnected
+                    ? "Live updates active via WebSocket. All order data is automatically purged 72 hours after creation."
+                    : "This page auto-refreshes every 10 seconds. All order data is automatically purged 72 hours after creation."
+                  }
                 </p>
               </div>
 
-              <div className="pt-2">
+              <div className="flex gap-3 pt-2">
                 <button
-                  className="memphis-btn-yellow rounded-xl w-full py-3 text-sm"
+                  className="memphis-btn-yellow rounded-xl flex-1 py-3 text-sm"
                   onClick={() => refetch()}
                   data-testid="button-refresh-status"
                 >
                   Refresh Status
                 </button>
+                <Button
+                  variant="outline"
+                  className="flex items-center gap-1.5 py-3 px-4"
+                  onClick={downloadReceipt}
+                  data-testid="button-download-receipt"
+                >
+                  <Download className="w-4 h-4" />
+                  Receipt
+                </Button>
               </div>
             </motion.div>
           )}

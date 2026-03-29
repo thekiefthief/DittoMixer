@@ -812,6 +812,10 @@ export default function MixPage() {
   const [delay, setDelay] = useState([30]);
   const [order, setOrder] = useState<MixOrder | null>(null);
   const [copied, setCopied] = useState(false);
+  const [referralCode, setReferralCode] = useState("");
+  const [webhookUrl, setWebhookUrl] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [referralValid, setReferralValid] = useState<{ code: string; discountPercent: string } | null>(null);
   const { toast } = useToast();
   const { address: walletAddress } = useWallet();
   const walletAutoFilled = useRef(false);
@@ -852,16 +856,39 @@ export default function MixPage() {
   const outputPoolLiquidity = pool && pool[outputCurrency] ? parseFloat(pool[outputCurrency].totalStaked) : 0;
   const insufficientLiquidity = isCross && parsedAmount > 0 && amountReceived > outputPoolLiquidity;
 
+  const checkReferral = async (code: string) => {
+    if (!code.trim()) {
+      setReferralValid(null);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/referral/${code.toUpperCase()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setReferralValid(data);
+        toast({ title: `Referral applied: ${data.discountPercent}% fee discount` });
+      } else {
+        setReferralValid(null);
+        toast({ title: "Invalid referral code", variant: "destructive" });
+      }
+    } catch {
+      setReferralValid(null);
+    }
+  };
+
   const createMix = useMutation({
     mutationFn: async () => {
       const validAddresses = addresses.filter((a) => a.trim().length > 0);
-      const res = await apiRequest("POST", "/api/mix", {
+      const body: Record<string, unknown> = {
         currency,
         amount,
         destinationAddresses: validAddresses,
         delayMinutes: delay[0],
         outputCurrency: crossCurrency ? outputCurrency : undefined,
-      });
+      };
+      if (referralValid) body.referralCode = referralValid.code;
+      if (webhookUrl.trim()) body.webhookUrl = webhookUrl.trim();
+      const res = await apiRequest("POST", "/api/mix", body);
       return (await res.json()) as MixOrder;
     },
     onSuccess: (data) => {
@@ -961,6 +988,65 @@ export default function MixPage() {
                 {step === 1 ? "Choose currency" : step === 2 ? "Enter amount" : "Set destinations"}
               </p>
             </div>
+          )}
+
+          {step === 3 && (
+            <Card className="p-4 mb-6">
+              <button
+                onClick={() => setShowAdvanced(!showAdvanced)}
+                className="flex items-center justify-between w-full text-sm font-medium"
+                data-testid="button-toggle-advanced"
+              >
+                <span>Advanced Options</span>
+                <ArrowRight className={`w-4 h-4 transition-transform ${showAdvanced ? "rotate-90" : ""}`} />
+              </button>
+              {showAdvanced && (
+                <div className="mt-4 space-y-4">
+                  <div>
+                    <Label className="text-xs text-muted-foreground">Referral Code (optional)</Label>
+                    <div className="flex gap-2 mt-1">
+                      <Input
+                        placeholder="e.g. A1B2C3D4"
+                        value={referralCode}
+                        onChange={(e) => {
+                          setReferralCode(e.target.value.toUpperCase());
+                          setReferralValid(null);
+                        }}
+                        className="font-mono text-sm"
+                        data-testid="input-referral-code"
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => checkReferral(referralCode)}
+                        disabled={!referralCode.trim()}
+                        data-testid="button-apply-referral"
+                      >
+                        Apply
+                      </Button>
+                    </div>
+                    {referralValid && (
+                      <p className="text-xs pop-mint mt-1" data-testid="text-referral-discount">
+                        {referralValid.discountPercent}% fee discount applied
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">Webhook URL (optional)</Label>
+                    <Input
+                      placeholder="https://your-server.com/webhook"
+                      value={webhookUrl}
+                      onChange={(e) => setWebhookUrl(e.target.value)}
+                      className="text-sm mt-1"
+                      data-testid="input-webhook-url"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Receive a POST notification when your mix status changes.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </Card>
           )}
 
           <AnimatePresence mode="wait">

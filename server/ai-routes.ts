@@ -2,20 +2,25 @@ import type { Express } from "express";
 import { chatCompletion, jsonCompletion } from "./openai";
 import { storage } from "./storage";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
+import { SUPPORTED_CURRENCIES, CURRENCY_REGISTRY } from "@shared/currencies";
 import { z } from "zod";
+
+const currencyList = SUPPORTED_CURRENCIES.map(k => `${CURRENCY_REGISTRY[k].symbol} (${CURRENCY_REGISTRY[k].name})`).join(", ");
+const minAmountsList = SUPPORTED_CURRENCIES.map(k => `${CURRENCY_REGISTRY[k].symbol} ${MIN_AMOUNTS[k]}`).join(", ");
+const currencyKeys = SUPPORTED_CURRENCIES.join(", ");
 
 const PRIVACY_ADVISOR_PROMPT = `You are CryptoShaker's AI Privacy Advisor — a knowledgeable, concise assistant specializing in cryptocurrency privacy, mixing/tumbling best practices, and how the CryptoShaker platform works.
 
 Key facts about CryptoShaker:
 - Service fee: ${(FEE_RATE * 100).toFixed(1)}% per mix
-- Supports BTC and ETH
-- Cross-currency mixing available (deposit BTC, receive ETH or vice versa)
+- Supported currencies: ${currencyList}
+- Cross-currency mixing available between any supported pair
 - Configurable delays up to 24 hours for temporal privacy
 - Up to 5 destination addresses per mix
 - Community-funded liquidity pool — stakers earn 50% of fees
 - No accounts, no logs — session-code-based tracking
 - All data auto-purges after 72 hours
-- Minimum amounts: BTC 0.001, ETH 0.01
+- Minimum amounts: ${minAmountsList}
 
 Rules:
 - Keep answers concise (2-4 sentences unless the user asks for detail)
@@ -25,15 +30,22 @@ Rules:
 
 const DELAY_OPTIMIZER_PROMPT = `You are an expert in cryptocurrency transaction privacy analysis. Given mix parameters, recommend an optimal delay in minutes (0-1440) that balances privacy strength against wait time.
 
+Supported currencies: ${currencyList}
+
 Consider these factors:
 - Larger amounts benefit from longer delays (harder to correlate)
 - More destination addresses increase privacy (splitting helps)
 - Cross-currency mixes already add a layer of obfuscation, so slightly shorter delays are acceptable
 - Very small amounts don't need extreme delays
+- Privacy-native coins like Monero (XMR) need less delay due to built-in privacy features
+- High-throughput chains like Solana may benefit from shorter delays due to higher transaction volume
 
 Respond with JSON: { "recommendedDelay": <number 0-1440>, "privacyScore": <1-10>, "reasoning": "<1-2 sentences>" }`;
 
 const RISK_CHECK_PROMPT = `You are a cryptocurrency address pattern analyzer. Given a list of destination addresses, analyze each for common risk patterns.
+
+Supported currencies and their address formats:
+${SUPPORTED_CURRENCIES.map(k => `- ${CURRENCY_REGISTRY[k].symbol}: ${CURRENCY_REGISTRY[k].name} (prefix: ${CURRENCY_REGISTRY[k].mockAddressPrefix})`).join("\n")}
 
 Check for:
 - Known exchange deposit address patterns (addresses starting with common exchange prefixes)
@@ -47,39 +59,44 @@ Respond with JSON: { "overallRisk": "low"|"medium"|"high", "summary": "<1-2 sent
 
 const POOL_INSIGHTS_PROMPT = `You are a DeFi analytics advisor for CryptoShaker's liquidity pools. Given current pool statistics, generate a clear, actionable summary for potential stakers.
 
+Supported currencies: ${currencyList}
+
 Analyze:
-- Pool balance and health
+- Pool balance and health for each currency
 - Number of active providers
 - Which pool might be more profitable to stake in
 - General staking recommendations
+- APY estimates based on reward-to-stake ratios
 
 Keep it conversational and helpful. 3-5 sentences max. Respond with JSON: { "summary": "<analysis>", "recommendation": "<which pool to stake in and why>", "healthScore": <1-10> }`;
 
 const STRATEGY_PROMPT = `You are a cryptocurrency mixing strategy advisor. Given a user's plain-language goal, generate a recommended mix configuration for CryptoShaker.
 
 Available options:
-- currency: "btc" or "eth" (input currency)
-- amount: string (must meet minimums: BTC 0.001, ETH 0.01)
-- outputCurrency: "btc" or "eth" (can differ from input for cross-currency mixing)
+- currency: one of [${currencyKeys}] (input currency)
+- amount: string (must meet minimums: ${minAmountsList})
+- outputCurrency: one of [${currencyKeys}] (can differ from input for cross-currency mixing)
 - delayMinutes: 0-1440
 - destinationCount: 1-5
 
-Respond with JSON: { "currency": "btc"|"eth", "amount": "<string>", "outputCurrency": "btc"|"eth", "delayMinutes": <number>, "destinationCount": <number>, "explanation": "<2-3 sentences explaining the strategy>" }`;
+Respond with JSON: { "currency": "<currency key>", "amount": "<string>", "outputCurrency": "<currency key>", "delayMinutes": <number>, "destinationCount": <number>, "explanation": "<2-3 sentences explaining the strategy>" }`;
+
+const currencyEnum = z.enum(SUPPORTED_CURRENCIES as [string, ...string[]]);
 
 const chatRequestSchema = z.object({
   message: z.string().min(1).max(1000),
 });
 
 const delayOptimizeSchema = z.object({
-  currency: z.enum(["btc", "eth"]),
+  currency: currencyEnum,
   amount: z.string(),
   destinationCount: z.number().min(1).max(5),
-  outputCurrency: z.enum(["btc", "eth"]).optional(),
+  outputCurrency: currencyEnum.optional(),
 });
 
 const riskCheckSchema = z.object({
   addresses: z.array(z.string()).min(1).max(5),
-  currency: z.enum(["btc", "eth"]),
+  currency: currencyEnum,
 });
 
 const strategySchema = z.object({
@@ -147,7 +164,8 @@ What delay do you recommend?`;
       }
 
       const { addresses, currency } = parsed.data;
-      const userMessage = `Analyze these ${currency.toUpperCase()} destination addresses:\n${addresses.map((a, i) => `${i + 1}. ${a}`).join("\n")}`;
+      const currencyName = CURRENCY_REGISTRY[currency]?.symbol || currency.toUpperCase();
+      const userMessage = `Analyze these ${currencyName} destination addresses:\n${addresses.map((a, i) => `${i + 1}. ${a}`).join("\n")}`;
 
       const raw = await jsonCompletion<Record<string, unknown>>(RISK_CHECK_PROMPT, userMessage);
 
@@ -176,25 +194,18 @@ What delay do you recommend?`;
 
   app.get("/api/ai/pool-insights", async (_req, res) => {
     try {
-      const pools = await storage.getAllLiquidityPools();
-      const btcPool = pools.find(p => p.currency === "btc");
-      const ethPool = pools.find(p => p.currency === "eth");
+      const poolStats = await storage.getPoolStatsWithProviders();
 
-      const btcProviders = await storage.getActiveStakeCount("btc");
-      const ethProviders = await storage.getActiveStakeCount("eth");
+      const poolLines = SUPPORTED_CURRENCIES.map(key => {
+        const stat = poolStats.find(p => p.currency === key);
+        const config = CURRENCY_REGISTRY[key];
+        return `${config.symbol} Pool:
+- Total Staked: ${stat?.totalStaked || "0"} ${config.symbol}
+- Total Rewards Distributed: ${stat?.totalRewards || "0"} ${config.symbol}
+- Active Providers: ${stat?.providers || 0}`;
+      }).join("\n\n");
 
-      const userMessage = `Current pool stats:
-BTC Pool:
-- Total Staked: ${btcPool?.totalStaked || "0"} BTC
-- Total Rewards Distributed: ${btcPool?.totalRewards || "0"} BTC
-- Active Providers: ${btcProviders}
-
-ETH Pool:
-- Total Staked: ${ethPool?.totalStaked || "0"} ETH
-- Total Rewards Distributed: ${ethPool?.totalRewards || "0"} ETH
-- Active Providers: ${ethProviders}
-
-Service fee rate: ${(FEE_RATE * 100).toFixed(1)}% (50% goes to providers)`;
+      const userMessage = `Current pool stats:\n${poolLines}\n\nService fee rate: ${(FEE_RATE * 100).toFixed(1)}% (50% goes to providers)`;
 
       const raw = await jsonCompletion<Record<string, unknown>>(POOL_INSIGHTS_PROMPT, userMessage);
 
@@ -224,9 +235,8 @@ Service fee rate: ${(FEE_RATE * 100).toFixed(1)}% (50% goes to providers)`;
 
       const raw = await jsonCompletion<Record<string, unknown>>(STRATEGY_PROMPT, parsed.data.goal);
 
-      const validCurrencies = ["btc", "eth"];
-      const currency = validCurrencies.includes(String(raw.currency)) ? String(raw.currency) : "btc";
-      const outputCurrency = validCurrencies.includes(String(raw.outputCurrency)) ? String(raw.outputCurrency) : currency;
+      const currency = SUPPORTED_CURRENCIES.includes(String(raw.currency)) ? String(raw.currency) : "btc";
+      const outputCurrency = SUPPORTED_CURRENCIES.includes(String(raw.outputCurrency)) ? String(raw.outputCurrency) : currency;
       const minAmount = MIN_AMOUNTS[currency as keyof typeof MIN_AMOUNTS];
       const parsedAmount = Number(raw.amount);
       const amount = String(parsedAmount >= minAmount ? raw.amount : minAmount);

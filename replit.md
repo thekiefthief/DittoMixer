@@ -58,31 +58,73 @@ CryptoShaker is a multi-currency cryptocurrency tumbler/mixer application with a
 - **Stake Page Integration**: When wallet is connected and currency uses EVM addresses (ETH, USDT), shows the connected wallet address as the staker identity
 - **Env Var**: `VITE_WALLETCONNECT_PROJECT_ID` - WalletConnect project ID (get free from cloud.walletconnect.com)
 
+## Admin Dashboard
+- **Route**: `/admin` — protected by admin key (validated server-side via `x-admin-key` header)
+- **Default key**: `cryptoshaker-admin-2024` (configure via `ADMIN_KEY` env var)
+- **Features**: Live stats (total orders, active orders, active stakes, volume, owner fees, WS connections), pool overview, volume by currency, order status updates, referral code management (create/toggle/view usage)
+- **Backend**: `server/admin-routes.ts` with all admin endpoints
+
+## WebSocket Real-Time Updates
+- **Server**: `server/websocket.ts` — modular, gated by `WS_ENABLED` env var (defaults to true)
+- **Client**: `client/src/hooks/use-websocket.ts` — auto-reconnecting hook with payload validation
+- **Status page**: Shows live/polling indicator, auto-falls back to 10s polling when WS unavailable
+
+## Referral System
+- Referral codes with configurable discount percentages, created via admin dashboard
+- Users apply referral codes on mix page (step 3, Advanced Options) for fee discounts
+- Backend validates and tracks usage counts and total discount given
+
+## Webhook Notifications
+- Users can provide a webhook URL on mix page (step 3, Advanced Options)
+- Backend delivers POST notifications on status changes with 3-attempt retry (`server/webhook-service.ts`)
+- Schema: `webhook_deliveries` table tracks delivery attempts and responses
+
+## Receipt Download
+- Status page has a "Receipt" button that downloads a text receipt via `/api/mix/:sessionCode/receipt`
+
+## APY Calculator
+- Backend: `GET /api/pool/apy` returns estimated APY per currency based on recent fee volume
+- Stake page: Each pool card shows estimated APY with defensive number parsing
+
+## Backend Hardening
+- **Decimal math**: `decimal.js` (precision 20, ROUND_HALF_UP) for all financial calculations
+- **DB transactions**: Mix creation and withdrawal use database transactions
+- **Rate limiting**: `express-rate-limit` with tiered limits (AI: 10/min, mix: 5/min, stake: 10/min, general API: 100/min)
+- **DB indexes**: Applied on frequently-queried columns (sessionCode, currency, status, createdAt, etc.)
+- **Seed guards**: Prevents re-seeding after purge in production
+- **N+1 fix**: Pool stats use aggregated SQL query instead of per-currency queries
+
 ## Key Files
-- `shared/schema.ts` - Data models (mixOrders, stakes, liquidityPool tables), Zod validation schemas
+- `shared/schema.ts` - Data models (mixOrders, stakes, liquidityPool, referralCodes, webhookDeliveries tables), Zod validation schemas
 - `shared/currencies.ts` - Centralized currency registry defining all supported currencies (symbol, name, fees, address regex, mock address config, owner wallets)
 - `shared/constants.ts` - Derived shared constants (FEE_RATE, FEE_SPLIT, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, OWNER_WALLET) from currency registry
 - `client/src/components/currency-icon.tsx` - Dynamic currency icon component mapping currency keys to react-icons/si icons
-- `server/routes.ts` - API endpoints: POST/GET /api/mix, POST /api/stake, GET /api/stake/:sessionCode, POST /api/stake/:sessionCode/withdraw, GET /api/pool
+- `server/routes.ts` - API endpoints: POST/GET /api/mix, POST /api/stake, GET /api/stake/:sessionCode, POST /api/stake/:sessionCode/withdraw, GET /api/pool, GET /api/pool/apy, GET /api/referral/:code, GET /api/mix/:sessionCode/receipt
+- `server/admin-routes.ts` - Admin dashboard API endpoints (stats, referrals, order status updates)
+- `server/websocket.ts` - WebSocket server for real-time order updates (modular, WS_ENABLED flag)
+- `server/webhook-service.ts` - Webhook delivery service with retry logic
 - `server/ai-routes.ts` - All five AI-powered API endpoints (chat, delay optimizer, risk check, pool insights, mix strategy)
 - `server/openai.ts` - Shared OpenAI client module using Replit AI Integrations (AI_INTEGRATIONS_OPENAI_API_KEY/BASE_URL) with lazy initialization and helpers for chat/JSON completions
+- `server/middleware/rate-limit.ts` - Rate limiting middleware configuration
 - `shared/models/chat.ts` - Conversations and messages tables for the AI integration blueprint
 - `server/replit_integrations/` - Replit AI integration blueprint files (chat, image, audio, batch)
 - `server/storage.ts` - Database operations via Drizzle (IStorage interface + DatabaseStorage)
 - `server/db.ts` - PostgreSQL connection pool
 - `server/seed.ts` - Seed data for demo orders, stakes, and liquidity pool
-- `server/index.ts` - Express server setup, includes 72-hour order purge interval
+- `server/index.ts` - Express server setup, includes 72-hour order purge interval, WebSocket init
 - `client/src/lib/web3modal.ts` - Web3Modal initialization (chains, metadata, ethersConfig, project ID)
 - `client/src/hooks/use-wallet.tsx` - Wallet connection context/provider using Web3Modal React hooks
+- `client/src/hooks/use-websocket.ts` - WebSocket hook for real-time order status updates
 - `client/src/components/wallet-button.tsx` - Connect Wallet button with dropdown for connected state
 - `client/src/components/layout.tsx` - Shared Layout component (navbar with Stake link, wallet button, theme toggle)
 - `client/src/components/chat-widget.tsx` - Floating AI Privacy Advisor chat widget
 - `client/src/components/logo.tsx` - CryptoShaker logo SVG component (exports as CoinShakerLogo for backward compat)
 - `client/src/lib/utils.ts` - Shared utilities (formatDelay, copyToClipboard, cn)
 - `client/src/pages/home.tsx` - Landing page with pool stats and staking CTA section
-- `client/src/pages/mix.tsx` - 4-step mix creation wizard with AI strategy generator, delay optimizer, risk scoring, and wallet address auto-fill
-- `client/src/pages/stake.tsx` - Staking page: deposit form, session-code lookup, pool stats, withdraw, AI pool insights, connected wallet display
-- `client/src/pages/status.tsx` - Order tracking by session code
+- `client/src/pages/mix.tsx` - 4-step mix creation wizard with AI strategy generator, delay optimizer, risk scoring, wallet address auto-fill, referral code input, webhook URL input
+- `client/src/pages/stake.tsx` - Staking page: deposit form, session-code lookup, pool stats with APY display, withdraw, AI pool insights, connected wallet display
+- `client/src/pages/status.tsx` - Order tracking by session code with WebSocket live updates and receipt download
+- `client/src/pages/admin.tsx` - Admin dashboard with stats, pool overview, referral management, order status updates
 
 ## Theme & Design
 - Light mode default (white background), dark mode available via toggle

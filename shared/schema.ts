@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, numeric, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, numeric, integer, timestamp, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { SUPPORTED_CURRENCIES } from "./currencies";
@@ -19,8 +19,14 @@ export const mixOrders = pgTable("mix_orders", {
   destinationAddresses: jsonb("destination_addresses").notNull().$type<string[]>(),
   delayMinutes: integer("delay_minutes").notNull().default(30),
   outputCurrency: text("output_currency"),
+  referralCode: text("referral_code"),
+  webhookUrl: text("webhook_url"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("mix_orders_status_idx").on(table.status),
+  index("mix_orders_currency_idx").on(table.currency),
+  index("mix_orders_created_at_idx").on(table.createdAt),
+]);
 
 export const stakes = pgTable("stakes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -32,7 +38,10 @@ export const stakes = pgTable("stakes", {
   depositAddress: text("deposit_address").notNull(),
   stakerAddress: text("staker_address"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("stakes_currency_status_idx").on(table.currency, table.status),
+  index("stakes_status_idx").on(table.status),
+]);
 
 export const liquidityPool = pgTable("liquidity_pool", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -51,6 +60,30 @@ export const ownerFees = pgTable("owner_fees", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const referralCodes = pgTable("referral_codes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  code: varchar("code", { length: 12 }).notNull().unique(),
+  discountPercent: numeric("discount_percent", { precision: 5, scale: 2 }).notNull().default("10"),
+  usageCount: integer("usage_count").notNull().default(0),
+  totalDiscountGiven: numeric("total_discount_given", { precision: 18, scale: 8 }).notNull().default("0"),
+  isActive: text("is_active").notNull().default("true"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const webhookDeliveries = pgTable("webhook_deliveries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  mixOrderId: varchar("mix_order_id").notNull(),
+  webhookUrl: text("webhook_url").notNull(),
+  status: text("status").notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  lastAttemptAt: timestamp("last_attempt_at"),
+  deliveredAt: timestamp("delivered_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("webhook_deliveries_order_idx").on(table.mixOrderId),
+  index("webhook_deliveries_status_idx").on(table.status),
+]);
+
 export const insertMixOrderSchema = createInsertSchema(mixOrders, {
   destinationAddresses: z.array(z.string()),
 }).omit({
@@ -64,6 +97,8 @@ export const createMixRequestSchema = z.object({
   destinationAddresses: z.array(z.string().min(10)).min(1).max(5),
   delayMinutes: z.number().min(0).max(1440).default(30),
   outputCurrency: currencyEnum.optional(),
+  referralCode: z.string().max(12).optional(),
+  webhookUrl: z.string().url().optional(),
 });
 
 export const insertStakeSchema = createInsertSchema(stakes).omit({
@@ -88,5 +123,7 @@ export type CreateStakeRequest = z.infer<typeof createStakeRequestSchema>;
 
 export type LiquidityPool = typeof liquidityPool.$inferSelect;
 export type OwnerFee = typeof ownerFees.$inferSelect;
+export type ReferralCode = typeof referralCodes.$inferSelect;
+export type WebhookDelivery = typeof webhookDeliveries.$inferSelect;
 
 export * from "./models/chat";

@@ -22,13 +22,20 @@ import { useWallet } from "@/hooks/use-wallet";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
+type ApyData = Record<string, { apy: number; dailyRate: number; weeklyProjected: number; monthlyProjected: number }>;
 
 function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
+  const { data: apyData } = useQuery<ApyData>({
+    queryKey: ["/api/pool/apy"],
+    refetchInterval: 60000,
+  });
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
       {SUPPORTED_CURRENCIES.map(key => {
         const config = CURRENCY_REGISTRY[key];
         const entry = pool?.[key];
+        const apy = apyData?.[key];
         return (
           <Card key={key} className="p-5 memphis-card" data-testid={`card-pool-${key}`}>
             <div className="flex items-center gap-2 mb-3">
@@ -52,6 +59,17 @@ function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
                 <span className="text-muted-foreground">Providers</span>
                 <span className="font-mono" data-testid={`text-pool-${key}-providers`}>{entry?.providers || 0}</span>
               </div>
+              {apy && Number.isFinite(Number(apy.apy)) && (
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-border">
+                  <span className="text-muted-foreground flex items-center gap-1">
+                    <TrendingUp className="w-3 h-3" />
+                    Est. APY
+                  </span>
+                  <span className="font-mono font-semibold text-primary" data-testid={`text-pool-${key}-apy`}>
+                    {Number(apy.apy).toFixed(1)}%
+                  </span>
+                </div>
+              )}
             </div>
           </Card>
         );

@@ -131,6 +131,24 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - **Fallback logic**: ETH/BTC/SOL providers auto-switch to fallback endpoint on failure and recover when primary is back
 - **Env vars**: `RPC_ETH_API_KEY`, `RPC_SOL_API_KEY` (optional paid providers); `RPC_LTC_URL`, `RPC_XMR_URL` (optional custom endpoints)
 
+## HD Wallet Address Derivation
+- **Module**: `server/wallet/` — WalletService with per-chain HD derivation from BIP39 master seeds
+- **Derivation paths**:
+  - BTC: BIP44 `m/44'/0'/0'/0/{index}` → P2WPKH bech32 (`bc1q...`)
+  - LTC: BIP44 `m/44'/2'/0'/0/{index}` → P2WPKH bech32 (`ltc1q...`)
+  - ETH/USDT: BIP44 `m/44'/60'/0'/0/{index}` → EIP-55 checksummed (`0x...`)
+  - SOL: BIP44 `m/44'/501'/{index}'/0'` → ed25519 base58 pubkey
+  - XMR: Deterministic placeholder (real subaddress generation requires monero-wallet-rpc with private keys)
+- **Seed env vars** (BIP39 mnemonics, 12-24 words):
+  - `WALLET_SEED_BTC_LTC` — shared seed for BTC and LTC derivation
+  - `WALLET_SEED_ETH` — seed for ETH and USDT derivation
+  - `WALLET_SEED_SOL` — seed for SOL derivation
+- **Dev mode**: Falls back to deterministic dev seed ("abandon" ×11 + "about") when env vars not set
+- **Production**: Throws at startup if seed env vars are missing
+- **Database**: `derivation_indexes` table tracks currency, index, encrypted address, and linked order/stake ID
+- **Crypto libs**: `@scure/bip32` (HD key derivation), `@scure/bip39` (mnemonic→seed), `@noble/hashes` (SHA-256, RIPEMD-160, Keccak-256), `@noble/curves` (secp256k1, ed25519), `@scure/base` (bech32), `bs58` (base58), `ed25519-hd-key` (Solana HD derivation)
+- **Validation**: Generated addresses are validated against the currency registry regex patterns at derivation time
+
 ## Key Files
 - `shared/schema.ts` - Data models (mixOrders, stakes, liquidityPool, referralCodes, webhookDeliveries tables), Zod validation schemas
 - `shared/currencies.ts` - Centralized currency registry defining all supported currencies (symbol, name, fees, address regex, mock address config, owner wallets)
@@ -158,6 +176,12 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - `server/blockchain/providers/ltc.ts` - LTC provider (LitecoinSpace mempool-style API)
 - `server/blockchain/providers/sol.ts` - SOL provider (Solana Public/Helius with Ankr fallback)
 - `server/blockchain/providers/xmr.ts` - XMR provider (CakeWallet/custom Monero daemon RPC)
+- `server/wallet/index.ts` - WalletService: HD address derivation orchestrator, seed management, derivation index tracking
+- `server/wallet/derive-btc.ts` - BTC BIP44 P2WPKH bech32 address derivation
+- `server/wallet/derive-ltc.ts` - LTC BIP44 P2WPKH bech32 address derivation
+- `server/wallet/derive-eth.ts` - ETH/USDT BIP44 secp256k1 → keccak256 → EIP-55 address derivation
+- `server/wallet/derive-sol.ts` - SOL BIP44 ed25519 → base58 address derivation
+- `server/wallet/derive-xmr.ts` - XMR deterministic placeholder (pending wallet RPC integration)
 - `server/storage.ts` - Database operations via Drizzle (IStorage interface + DatabaseStorage)
 - `server/db.ts` - PostgreSQL connection pool
 - `server/seed.ts` - Seed data for demo orders, stakes, and liquidity pool
@@ -193,7 +217,7 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - No user accounts - session-code-based tracking for maximum privacy
 - No logs of personal data stored
 - All order data auto-purges after 72 hours (implemented via hourly cleanup in server/index.ts)
-- Simulated blockchain addresses (demo mode)
+- Real HD wallet address derivation for BTC/ETH/LTC/SOL/USDT; XMR uses deterministic placeholders pending wallet RPC integration
 - Destination address format validation per-currency via centralized regex patterns in currency registry
 - Fee split: 50% to liquidity providers (proportional to stake), 50% to owner wallet
 - Cross-currency anonymizing: opt-in via outputCurrency field; anonymize between any supported currency pair

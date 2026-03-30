@@ -119,6 +119,9 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
   blockchainService.initialize();
   blockchainService.startPeriodicHealthChecks();
 
+  const { walletService } = await import("./wallet");
+  walletService.initialize();
+
   const { seedDatabase } = await import("./seed");
   await seedDatabase().catch((err) => console.error("Seed error:", err));
 

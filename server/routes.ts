@@ -14,21 +14,12 @@ import { referralCodes, mixOrders, stakes } from "@shared/schema";
 import { eq, sql } from "drizzle-orm";
 import { getSwapQuote, getSwapQuoteFromPlatformCurrency, getAllTokens, searchTokens, getPopularTokens } from "./uniswap-service";
 import { findTokenByAddress, isEvmCurrency, NON_EVM_CURRENCIES } from "@shared/uniswap-tokens";
+import { walletService } from "./wallet";
 
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 
 function generateSessionCode(): string {
   return randomBytes(6).toString("hex").toUpperCase().slice(0, 12);
-}
-
-function generateDepositAddress(currency: string): string {
-  const config = getCurrency(currency);
-  const chars = config.mockAddressChars;
-  let addr = config.mockAddressPrefix;
-  for (let i = 0; i < config.mockAddressLength - config.mockAddressPrefix.length; i++) {
-    addr += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return addr;
 }
 
 export async function registerRoutes(
@@ -108,7 +99,7 @@ export async function registerRoutes(
       const networkFeeDec = new Decimal(NETWORK_FEES[currency]);
       const totalReceivedDec = amountDec.minus(serviceFeeDec).minus(networkFeeDec);
       const sessionCode = generateSessionCode();
-      const depositAddress = generateDepositAddress(currency);
+      const { address: depositAddress } = await walletService.generateDepositAddress(currency);
 
       if (referralCode && discountPercent.gt(0)) {
         await db.update(referralCodes)
@@ -305,7 +296,7 @@ export async function registerRoutes(
       }
 
       const sessionCode = generateSessionCode();
-      const depositAddress = generateDepositAddress(currency);
+      const { address: depositAddress } = await walletService.generateDepositAddress(currency);
 
       const pool = await storage.getLiquidityPool(currency);
       const currentStaked = pool ? new Decimal(pool.totalStaked) : new Decimal(0);

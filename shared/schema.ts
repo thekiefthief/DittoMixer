@@ -93,6 +93,21 @@ export const webhookDeliveries = pgTable("webhook_deliveries", {
   index("webhook_deliveries_status_idx").on(table.status),
 ]);
 
+export const derivationIndexes = pgTable("derivation_indexes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  currency: text("currency").notNull(),
+  derivationIndex: integer("derivation_index").notNull(),
+  address: text("address").notNull(),
+  orderId: varchar("order_id"),
+  stakeId: varchar("stake_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("derivation_indexes_currency_idx").on(table.currency),
+  index("derivation_indexes_address_idx").on(table.address),
+]);
+
+export type DerivationIndex = typeof derivationIndexes.$inferSelect;
+
 export const insertMixOrderSchema = createInsertSchema(mixOrders, {
   destinationAddresses: z.array(z.string()),
 }).omit({

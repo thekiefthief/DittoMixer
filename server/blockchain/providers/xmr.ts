@@ -72,7 +72,7 @@ export class XmrProvider implements ChainProvider {
     }
     const data = await res.json() as any;
     if (data.status === "OK") {
-      return { txHash: signedTx.substring(0, 64), success: true };
+      return { txHash: data.tx_hash ?? "", success: true };
     }
     return { txHash: "", success: false, errorMessage: data.reason ?? "Unknown error" };
   }

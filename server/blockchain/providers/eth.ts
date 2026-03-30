@@ -107,10 +107,13 @@ export class EthProvider implements ChainProvider {
         const from = "0x" + (transferLog.topics[1] ?? "").slice(26);
         const to = "0x" + (transferLog.topics[2] ?? "").slice(26);
         const raw = BigInt(transferLog.data || "0x0");
+        const usdtDivisor = BigInt(1000000);
+        const usdtWhole = raw / usdtDivisor;
+        const usdtFrac = raw % usdtDivisor;
         return {
           txHash,
           confirmations,
-          amount: (Number(raw) / 1e6).toFixed(6),
+          amount: `${usdtWhole}.${String(usdtFrac).padStart(6, "0")}`,
           from,
           to,
           blockHeight: txBlock,
@@ -120,10 +123,13 @@ export class EthProvider implements ChainProvider {
     }
 
     const value = BigInt(tx.value || "0x0");
+    const ethDivisor = BigInt("1000000000000000000");
+    const ethWhole = value / ethDivisor;
+    const ethFrac = value % ethDivisor;
     return {
       txHash,
       confirmations,
-      amount: (Number(value) / 1e18).toFixed(8),
+      amount: `${ethWhole}.${String(ethFrac).padStart(18, "0").slice(0, 8)}`,
       from: tx.from ?? "unknown",
       to: tx.to ?? "unknown",
       blockHeight: txBlock,

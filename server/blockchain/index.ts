@@ -4,7 +4,15 @@ import { EthProvider } from "./providers/eth";
 import { LtcProvider } from "./providers/ltc";
 import { SolProvider } from "./providers/sol";
 import { XmrProvider } from "./providers/xmr";
-import { log } from "../index";
+function log(message: string, source = "blockchain") {
+  const formattedTime = new Date().toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  });
+  console.log(`${formattedTime} [${source}] ${message}`);
+}
 
 export type { ChainProvider, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult } from "./types";
 
@@ -135,7 +143,7 @@ class BlockchainService {
     if (missing.length > 0) {
       const msg = `RPC API keys missing: ${missing.join(", ")}. Using free public endpoints.`;
       if (isProduction) {
-        console.warn(`⚠ ${msg} Set these for reliable production service.`);
+        throw new Error(`${msg} Set these env vars for production deployment.`);
       } else {
         console.warn(`⚠ ${msg}`);
       }

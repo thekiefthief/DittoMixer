@@ -6,16 +6,15 @@ import { deriveEthAddress } from "./derive-eth";
 import { deriveSolAddress } from "./derive-sol";
 import { deriveXmrSubaddress } from "./derive-xmr";
 import { getCurrency } from "../../shared/currencies";
-import { db } from "../db";
-import { derivationIndexes } from "@shared/schema";
-import { eq, sql, desc } from "drizzle-orm";
+import { pool } from "../db";
 import { encrypt } from "../encryption";
 
 type SupportedCurrency = "btc" | "eth" | "usdt" | "ltc" | "sol" | "xmr";
 
-interface DeriveResult {
+export interface DeriveResult {
   address: string;
   derivationIndex: number;
+  derivationId: string;
 }
 
 function log(message: string): void {
@@ -102,17 +101,21 @@ class WalletService {
     }
   }
 
-  validateAddress(currency: string, address: string): boolean {
-    const config = getCurrency(currency);
-    return config.addressRegex.test(address);
+  private currencyLockKey(currency: string): number {
+    let hash = 0x57414C4C;
+    for (let i = 0; i < currency.length; i++) {
+      hash = ((hash << 5) - hash + currency.charCodeAt(i)) | 0;
+    }
+    return hash;
   }
 
-  async getNextIndex(currency: string): Promise<number> {
-    const [result] = await db
-      .select({ maxIndex: sql<number>`COALESCE(MAX(${derivationIndexes.derivationIndex}), -1)` })
-      .from(derivationIndexes)
-      .where(eq(derivationIndexes.currency, currency));
-    return (result?.maxIndex ?? -1) + 1;
+  validateAddress(currency: string, address: string): void {
+    const config = getCurrency(currency);
+    if (!config.addressRegex.test(address)) {
+      throw new Error(
+        `Generated ${currency.toUpperCase()} address failed regex validation: ${address}`
+      );
+    }
   }
 
   async generateDepositAddress(
@@ -123,25 +126,63 @@ class WalletService {
       this.initialize();
     }
 
-    const nextIndex = await this.getNextIndex(currency);
-    const address = this.deriveAddress(currency as SupportedCurrency, nextIndex);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
 
-    const isValid = this.validateAddress(currency, address);
-    if (!isValid) {
-      log(`⚠ Generated ${currency.toUpperCase()} address at index ${nextIndex} failed regex validation: ${address}`);
+      const lockKey = this.currencyLockKey(currency);
+      await client.query(`SELECT pg_advisory_xact_lock($1)`, [lockKey]);
+
+      const lockResult = await client.query(
+        `SELECT COALESCE(MAX(derivation_index), -1) AS max_index
+         FROM derivation_indexes
+         WHERE currency = $1`,
+        [currency]
+      );
+      const nextIndex: number = (lockResult.rows[0]?.max_index ?? -1) + 1;
+
+      const address = this.deriveAddress(currency as SupportedCurrency, nextIndex);
+      this.validateAddress(currency, address);
+
+      const insertResult = await client.query(
+        `INSERT INTO derivation_indexes (id, currency, derivation_index, address, order_id, stake_id, created_at)
+         VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, NOW())
+         RETURNING id`,
+        [
+          currency,
+          nextIndex,
+          encrypt(address),
+          opts?.orderId ?? null,
+          opts?.stakeId ?? null,
+        ]
+      );
+
+      await client.query("COMMIT");
+
+      const derivationId: string = insertResult.rows[0].id;
+      log(`Derived ${currency.toUpperCase()} address at index ${nextIndex}`);
+
+      return { address, derivationIndex: nextIndex, derivationId };
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
     }
+  }
 
-    await db.insert(derivationIndexes).values({
-      currency,
-      derivationIndex: nextIndex,
-      address: encrypt(address),
-      orderId: opts?.orderId ?? null,
-      stakeId: opts?.stakeId ?? null,
-    });
+  async linkDerivationToOrder(derivationId: string, orderId: string): Promise<void> {
+    await pool.query(
+      `UPDATE derivation_indexes SET order_id = $1 WHERE id = $2`,
+      [orderId, derivationId]
+    );
+  }
 
-    log(`Derived ${currency.toUpperCase()} address at index ${nextIndex}`);
-
-    return { address, derivationIndex: nextIndex };
+  async linkDerivationToStake(derivationId: string, stakeId: string): Promise<void> {
+    await pool.query(
+      `UPDATE derivation_indexes SET stake_id = $1 WHERE id = $2`,
+      [stakeId, derivationId]
+    );
   }
 }
 

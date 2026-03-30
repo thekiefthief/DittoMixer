@@ -99,7 +99,7 @@ export async function registerRoutes(
       const networkFeeDec = new Decimal(NETWORK_FEES[currency]);
       const totalReceivedDec = amountDec.minus(serviceFeeDec).minus(networkFeeDec);
       const sessionCode = generateSessionCode();
-      const { address: depositAddress } = await walletService.generateDepositAddress(currency);
+      const { address: depositAddress, derivationId } = await walletService.generateDepositAddress(currency);
 
       if (referralCode && discountPercent.gt(0)) {
         await db.update(referralCodes)
@@ -214,6 +214,8 @@ export async function registerRoutes(
         poolUpdates,
       });
 
+      await walletService.linkDerivationToOrder(derivationId, order.id);
+
       return res.status(201).json(order);
     } catch (error) {
       console.error("Error creating mix order:", error);
@@ -296,7 +298,7 @@ export async function registerRoutes(
       }
 
       const sessionCode = generateSessionCode();
-      const { address: depositAddress } = await walletService.generateDepositAddress(currency);
+      const { address: depositAddress, derivationId } = await walletService.generateDepositAddress(currency);
 
       const pool = await storage.getLiquidityPool(currency);
       const currentStaked = pool ? new Decimal(pool.totalStaked) : new Decimal(0);
@@ -317,6 +319,8 @@ export async function registerRoutes(
           totalRewards: currentRewards,
         },
       });
+
+      await walletService.linkDerivationToStake(derivationId, stake.id);
 
       return res.status(201).json(stake);
     } catch (error) {

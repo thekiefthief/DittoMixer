@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, numeric, integer, timestamp, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, numeric, integer, timestamp, jsonb, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { SUPPORTED_CURRENCIES } from "./currencies";
@@ -104,6 +104,7 @@ export const derivationIndexes = pgTable("derivation_indexes", {
 }, (table) => [
   index("derivation_indexes_currency_idx").on(table.currency),
   index("derivation_indexes_address_idx").on(table.address),
+  uniqueIndex("derivation_indexes_currency_index_unique").on(table.currency, table.derivationIndex),
 ]);
 
 export type DerivationIndex = typeof derivationIndexes.$inferSelect;

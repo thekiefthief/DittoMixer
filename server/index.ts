@@ -93,8 +93,26 @@ app.use((req, res, next) => {
 let purgeInterval: ReturnType<typeof setInterval> | undefined;
 
 (async () => {
+  const isProduction = process.env.NODE_ENV === "production";
+  const env = isProduction ? "PRODUCTION" : "DEVELOPMENT";
+  const wsEnabled = process.env.WS_ENABLED !== "false";
+  const aiAvailable = !!(process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY);
+
+  log(`Starting CryptoShaker in ${env} mode`);
+  log(`  WebSocket: ${wsEnabled ? "enabled" : "disabled"}`);
+  log(`  AI features: ${aiAvailable ? "available" : "unavailable (no API key)"}`);
+  const seedExplicit = process.env.SEED_DB === "true";
+  const seedActive = !isProduction || seedExplicit;
+  log(`  Seed data: ${seedActive ? (seedExplicit ? "enabled (SEED_DB=true override)" : "enabled (development)") : "disabled (production)"}`);
+
+  const { validateAdminKeys } = await import("./admin-routes");
+  validateAdminKeys();
+
   const { validateEncryptionKey } = await import("./encryption");
   validateEncryptionKey();
+
+  const { validateOwnerWallets } = await import("./owner-wallet");
+  validateOwnerWallets();
 
   const { seedDatabase } = await import("./seed");
   await seedDatabase().catch((err) => console.error("Seed error:", err));

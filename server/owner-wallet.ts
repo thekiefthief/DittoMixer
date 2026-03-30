@@ -1,4 +1,4 @@
-import { CURRENCY_REGISTRY } from "@shared/currencies";
+import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
 
 const ENV_VAR_MAP: Record<string, string> = {
   btc: "OWNER_WALLET_BTC",
@@ -18,4 +18,24 @@ export function getOwnerWallet(currency: string): string {
   const config = CURRENCY_REGISTRY[currency];
   if (config) return config.ownerWallet;
   return CURRENCY_REGISTRY.btc.ownerWallet;
+}
+
+export function validateOwnerWallets(): void {
+  const isProduction = process.env.NODE_ENV === "production";
+  const missing: string[] = [];
+
+  for (const currency of SUPPORTED_CURRENCIES) {
+    const envVar = ENV_VAR_MAP[currency];
+    if (envVar && !process.env[envVar]) {
+      missing.push(`${envVar} (${currency.toUpperCase()})`);
+    }
+  }
+
+  if (missing.length > 0) {
+    const msg = `Owner wallet env vars missing: ${missing.join(", ")}. Falling back to hardcoded defaults from currency registry.`;
+    if (isProduction) {
+      throw new Error(msg + " All owner wallet env vars must be set in production.");
+    }
+    console.warn(`⚠ ${msg}`);
+  }
 }

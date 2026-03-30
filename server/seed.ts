@@ -4,7 +4,10 @@ import { mixOrders, stakes, liquidityPool } from "@shared/schema";
 import { sql } from "drizzle-orm";
 
 export async function seedDatabase() {
-  if (process.env.NODE_ENV === "production") {
+  const isProduction = process.env.NODE_ENV === "production";
+  const seedExplicit = process.env.SEED_DB === "true";
+
+  if (isProduction && !seedExplicit) {
     return;
   }
 

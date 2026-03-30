@@ -8,8 +8,21 @@ import { storage } from "./storage";
 import { getConnectionCount } from "./websocket";
 import { maskAddress, decrypt, decryptJsonArray } from "./encryption";
 
-const ADMIN_KEY = process.env.ADMIN_KEY || "cryptoshaker-admin-2024";
-const SUPERADMIN_KEY = process.env.SUPERADMIN_KEY || "cryptoshaker-superadmin-2024";
+let ADMIN_KEY = process.env.ADMIN_KEY || "cryptoshaker-admin-2024";
+let SUPERADMIN_KEY = process.env.SUPERADMIN_KEY || "cryptoshaker-superadmin-2024";
+
+export function validateAdminKeys(): void {
+  if (process.env.NODE_ENV === "production") {
+    if (!process.env.ADMIN_KEY) {
+      throw new Error("ADMIN_KEY must be set in production. Cannot start without an admin key.");
+    }
+    if (!process.env.SUPERADMIN_KEY) {
+      throw new Error("SUPERADMIN_KEY must be set in production. Cannot start without a superadmin key.");
+    }
+  }
+  ADMIN_KEY = process.env.ADMIN_KEY || "cryptoshaker-admin-2024";
+  SUPERADMIN_KEY = process.env.SUPERADMIN_KEY || "cryptoshaker-superadmin-2024";
+}
 
 function requireAdmin(req: any, res: any, next: any) {
   const key = req.headers["x-admin-key"];

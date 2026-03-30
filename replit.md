@@ -112,7 +112,8 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - **DB transactions**: Mix creation and withdrawal use database transactions
 - **Rate limiting**: `express-rate-limit` with tiered limits (AI: 30/15min, mix: 20/hr, stake: 20/hr, general API: 100/15min) with proxy header validation enabled
 - **DB indexes**: Applied on frequently-queried columns (sessionCode, currency, status, createdAt, ownerFees.mixOrderId, ownerFees.currency, webhookDeliveries.mixOrderId/status)
-- **Seed guards**: Prevents re-seeding after purge in production
+- **Production config hardening**: Admin/superadmin keys required in production (no hardcoded fallbacks, server throws at startup if missing), owner wallet env vars validated at startup (throws in production if missing), seed data disabled in production unless `SEED_DB=true` env var is explicitly set, startup banner logs environment mode, active features, and seed status
+- **Seed guards**: Prevents re-seeding when data already exists; disabled in production unless explicitly overridden with `SEED_DB=true`
 - **N+1 fix**: Pool stats use aggregated SQL query instead of per-currency queries
 - **Client bundle optimization**: Vite manual chunk splitting (vendor, ui, query, motion) for optimal caching and parallel loading
 

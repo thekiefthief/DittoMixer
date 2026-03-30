@@ -14,7 +14,7 @@ function log(message: string, source = "blockchain") {
   console.log(`${formattedTime} [${source}] ${message}`);
 }
 
-export type { ChainProvider, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult } from "./types";
+export type { ChainProvider, ProviderStatus, ProviderSummaryEntry, TransactionInfo, FeeEstimate, BroadcastResult } from "./types";
 
 const HEALTH_CHECK_INTERVAL_MS = 60_000;
 
@@ -45,8 +45,10 @@ class BlockchainService {
   async runHealthChecks(): Promise<ProviderStatus[]> {
     const results: ProviderStatus[] = [];
     const seen = new Set<string>();
+    const currencies = Array.from(this.providers.keys());
 
-    for (const [currency, provider] of this.providers) {
+    for (const currency of currencies) {
+      const provider = this.providers.get(currency)!;
       const providerKey = `${provider.providerName}-${provider.currency}`;
       if (seen.has(providerKey)) {
         const cached = results.find((r) => r.currency === provider.currency);
@@ -111,16 +113,16 @@ class BlockchainService {
     return Array.from(this.healthCache.values());
   }
 
-  getProviderSummary(): Record<string, { provider: string; health: string; blockHeight: number | null; latencyMs: number | null }> {
-    const summary: Record<string, any> = {};
-    for (const [currency, status] of this.healthCache) {
+  getProviderSummary(): Record<string, import("./types").ProviderSummaryEntry> {
+    const summary: Record<string, import("./types").ProviderSummaryEntry> = {};
+    this.healthCache.forEach((status, currency) => {
       summary[currency] = {
         provider: status.provider,
         health: status.health,
         blockHeight: status.blockHeight,
         latencyMs: status.latencyMs,
       };
-    }
+    });
     return summary;
   }
 

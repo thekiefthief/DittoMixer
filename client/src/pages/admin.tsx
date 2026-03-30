@@ -260,7 +260,7 @@ export default function AdminPage() {
                   <h3 className="font-semibold">Blockchain Provider Health</h3>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-                  {Object.entries(stats.data.blockchainProviders).map(([currency, info]: [string, any]) => (
+                  {Object.entries(stats.data.blockchainProviders as Record<string, { provider: string; health: string; blockHeight: number | null; latencyMs: number | null }>).map(([currency, info]) => (
                     <div key={currency} className="flex flex-col items-center gap-1 p-3 rounded-lg border border-border" data-testid={`provider-health-${currency}`}>
                       <CurrencyIcon currency={currency} className="w-6 h-6" />
                       <span className="text-xs font-semibold uppercase">{currency}</span>

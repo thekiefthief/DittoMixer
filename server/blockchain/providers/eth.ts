@@ -75,14 +75,16 @@ export class EthProvider implements ChainProvider {
       const data = `${ERC20_BALANCE_OF_SIG}${paddedAddress}`;
       const result = await this.jsonRpc("eth_call", [{ to: USDT_CONTRACT, data }, "latest"]);
       const raw = BigInt(result || "0x0");
-      const whole = raw / 1000000n;
-      const frac = raw % 1000000n;
+      const divisor = BigInt(1000000);
+      const whole = raw / divisor;
+      const frac = raw % divisor;
       return `${whole}.${String(frac).padStart(6, "0")}`;
     }
     const result = await this.jsonRpc("eth_getBalance", [address, "latest"]);
     const wei = BigInt(result);
-    const whole = wei / 1000000000000000000n;
-    const frac = wei % 1000000000000000000n;
+    const weiPerEth = BigInt("1000000000000000000");
+    const whole = wei / weiPerEth;
+    const frac = wei % weiPerEth;
     return `${whole}.${String(frac).padStart(18, "0").slice(0, 8)}`;
   }
 

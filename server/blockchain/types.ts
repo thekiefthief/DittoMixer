@@ -33,6 +33,13 @@ export interface BroadcastResult {
   errorMessage?: string;
 }
 
+export interface ProviderSummaryEntry {
+  provider: string;
+  health: ProviderHealth;
+  blockHeight: number | null;
+  latencyMs: number | null;
+}
+
 export interface ChainProvider {
   readonly currency: string;
   readonly providerName: string;

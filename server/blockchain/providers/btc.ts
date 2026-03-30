@@ -54,10 +54,10 @@ export class BtcProvider implements ChainProvider {
     const res = await this.fetchWithFallback(`/address/${address}`);
     if (!res.ok) throw new Error(`BTC getBalance failed: ${res.status}`);
     const data = await res.json() as any;
-    const funded = BigInt(data.chain_stats?.funded_txo_sum ?? 0);
-    const spent = BigInt(data.chain_stats?.spent_txo_sum ?? 0);
+    const funded = data.chain_stats?.funded_txo_sum ?? 0;
+    const spent = data.chain_stats?.spent_txo_sum ?? 0;
     const satoshis = funded - spent;
-    return `${satoshis / 100000000n}.${String(satoshis % 100000000n).padStart(8, "0")}`;
+    return (satoshis / 1e8).toFixed(8);
   }
 
   async getTransaction(txHash: string): Promise<TransactionInfo | null> {
@@ -82,18 +82,26 @@ export class BtcProvider implements ChainProvider {
 
   async broadcastTransaction(signedTx: string): Promise<BroadcastResult> {
     await this.limiter.acquire();
-    const res = await fetch(`${this.activeUrl}/tx`, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: signedTx,
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (res.ok) {
-      const txHash = await res.text();
-      return { txHash: txHash.trim(), success: true };
+    const urls = this.usingFallback
+      ? [this.fallbackUrl, this.baseUrl]
+      : [this.baseUrl, this.fallbackUrl];
+    for (const url of urls) {
+      try {
+        const res = await fetch(`${url}/tx`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: signedTx,
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (res.ok) {
+          const txHash = await res.text();
+          return { txHash: txHash.trim(), success: true };
+        }
+      } catch {
+        continue;
+      }
     }
-    const errText = await res.text();
-    return { txHash: "", success: false, errorMessage: errText };
+    return { txHash: "", success: false, errorMessage: "Broadcast failed on all endpoints" };
   }
 
   async estimateFee(): Promise<FeeEstimate> {

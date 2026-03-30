@@ -8,9 +8,6 @@ import { storage } from "./storage";
 import { getConnectionCount } from "./websocket";
 import { maskAddress, decrypt, decryptJsonArray } from "./encryption";
 
-let ADMIN_KEY = process.env.ADMIN_KEY || "cryptoshaker-admin-2024";
-let SUPERADMIN_KEY = process.env.SUPERADMIN_KEY || "cryptoshaker-superadmin-2024";
-
 export function validateAdminKeys(): void {
   if (process.env.NODE_ENV === "production") {
     if (!process.env.ADMIN_KEY) {
@@ -19,14 +16,27 @@ export function validateAdminKeys(): void {
     if (!process.env.SUPERADMIN_KEY) {
       throw new Error("SUPERADMIN_KEY must be set in production. Cannot start without a superadmin key.");
     }
+  } else {
+    if (!process.env.ADMIN_KEY) {
+      console.warn("⚠ ADMIN_KEY not set — admin endpoints will reject all requests until configured.");
+    }
+    if (!process.env.SUPERADMIN_KEY) {
+      console.warn("⚠ SUPERADMIN_KEY not set — superadmin endpoints will reject all requests until configured.");
+    }
   }
-  ADMIN_KEY = process.env.ADMIN_KEY || "cryptoshaker-admin-2024";
-  SUPERADMIN_KEY = process.env.SUPERADMIN_KEY || "cryptoshaker-superadmin-2024";
+}
+
+function getAdminKey(): string {
+  return process.env.ADMIN_KEY || "";
+}
+
+function getSuperAdminKey(): string {
+  return process.env.SUPERADMIN_KEY || "";
 }
 
 function requireAdmin(req: any, res: any, next: any) {
   const key = req.headers["x-admin-key"];
-  if (key !== ADMIN_KEY) {
+  if (!key || key !== getAdminKey()) {
     return res.status(401).json({ message: "Unauthorized" });
   }
   next();
@@ -34,7 +44,7 @@ function requireAdmin(req: any, res: any, next: any) {
 
 function requireSuperAdmin(req: any, res: any, next: any) {
   const key = req.headers["x-superadmin-key"];
-  if (key !== SUPERADMIN_KEY) {
+  if (!key || key !== getSuperAdminKey()) {
     return res.status(401).json({ message: "Unauthorized" });
   }
   next();

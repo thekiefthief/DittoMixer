@@ -6,6 +6,7 @@ const FALLBACK_COOLDOWN_MS = 30_000;
 export class SolProvider implements ChainProvider {
   readonly currency = "sol";
   readonly providerName: string;
+  readonly supportsBalanceQuery = true;
   private readonly rpcUrl: string;
   private readonly fallbackRpcUrl: string;
   private readonly limiter: RpcRateLimiter;

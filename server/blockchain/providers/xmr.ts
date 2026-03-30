@@ -4,6 +4,7 @@ import { RpcRateLimiter } from "../rate-limiter";
 export class XmrProvider implements ChainProvider {
   readonly currency = "xmr";
   readonly providerName = "Monero Daemon";
+  readonly supportsBalanceQuery = false;
   private readonly daemonUrl: string;
   private readonly limiter: RpcRateLimiter;
 
@@ -27,7 +28,7 @@ export class XmrProvider implements ChainProvider {
   }
 
   async getBalance(_address: string): Promise<string> {
-    throw new Error("XMR balance check requires wallet RPC with view key — not available via public daemon");
+    return "0";
   }
 
   async getTransaction(txHash: string): Promise<TransactionInfo | null> {

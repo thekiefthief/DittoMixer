@@ -6,6 +6,7 @@ const FALLBACK_COOLDOWN_MS = 30_000;
 export class BtcProvider implements ChainProvider {
   readonly currency = "btc";
   readonly providerName = "Blockstream";
+  readonly supportsBalanceQuery = true;
   private readonly baseUrl = "https://blockstream.info/api";
   private readonly fallbackUrl = "https://mempool.space/api";
   private readonly limiter: RpcRateLimiter;

@@ -8,6 +8,7 @@ const ERC20_BALANCE_OF_SIG = "0x70a08231";
 export class EthProvider implements ChainProvider {
   readonly currency: string;
   readonly providerName: string;
+  readonly supportsBalanceQuery = true;
   private readonly rpcUrl: string;
   private readonly fallbackRpcUrl: string;
   private readonly limiter: RpcRateLimiter;

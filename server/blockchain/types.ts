@@ -36,6 +36,7 @@ export interface BroadcastResult {
 export interface ChainProvider {
   readonly currency: string;
   readonly providerName: string;
+  readonly supportsBalanceQuery: boolean;
 
   getBalance(address: string): Promise<string>;
   getTransaction(txHash: string): Promise<TransactionInfo | null>;

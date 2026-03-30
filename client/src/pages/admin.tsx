@@ -10,7 +10,7 @@ import { Layout } from "@/components/layout";
 import {
   Shield, Activity, TrendingUp, Users, DollarSign,
   Plus, ToggleLeft, ToggleRight, RefreshCw, Loader2,
-  ArrowUpDown, Wifi,
+  ArrowUpDown, Wifi, Server,
 } from "lucide-react";
 import { CURRENCY_REGISTRY } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
@@ -252,6 +252,38 @@ export default function AdminPage() {
                 </div>
               </Card>
             </div>
+
+            {stats.data?.blockchainProviders && (
+              <Card className="p-6 mb-8" data-testid="card-blockchain-health">
+                <div className="flex items-center gap-2 mb-4">
+                  <Server className="w-5 h-5 text-muted-foreground" />
+                  <h3 className="font-semibold">Blockchain Provider Health</h3>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                  {Object.entries(stats.data.blockchainProviders).map(([currency, info]: [string, any]) => (
+                    <div key={currency} className="flex flex-col items-center gap-1 p-3 rounded-lg border border-border" data-testid={`provider-health-${currency}`}>
+                      <CurrencyIcon currency={currency} className="w-6 h-6" />
+                      <span className="text-xs font-semibold uppercase">{currency}</span>
+                      <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
+                        info.health === "connected" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" :
+                        info.health === "degraded" ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400" :
+                        "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                      }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${
+                          info.health === "connected" ? "bg-green-500" :
+                          info.health === "degraded" ? "bg-yellow-500" : "bg-red-500"
+                        }`} />
+                        {info.health}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">{info.provider}</span>
+                      {info.latencyMs != null && (
+                        <span className="text-[10px] text-muted-foreground font-mono">{info.latencyMs}ms</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
               <Card className="p-6">

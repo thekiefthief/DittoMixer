@@ -4,6 +4,7 @@ import { RpcRateLimiter } from "../rate-limiter";
 export class LtcProvider implements ChainProvider {
   readonly currency = "ltc";
   readonly providerName: string;
+  readonly supportsBalanceQuery = true;
   private readonly baseUrl: string;
   private readonly limiter: RpcRateLimiter;
 

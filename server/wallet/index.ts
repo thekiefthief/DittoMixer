@@ -1,4 +1,4 @@
-import { mnemonicToSeedSync } from "@scure/bip39";
+import { mnemonicToSeedSync, validateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { deriveBtcAddress } from "./derive-btc";
 import { deriveLtcAddress } from "./derive-ltc";
@@ -57,9 +57,8 @@ class WalletService {
       }
 
       const trimmed = mnemonic.trim();
-      const words = trimmed.split(/\s+/);
-      if (![12, 15, 18, 21, 24].includes(words.length)) {
-        throw new Error(`${config.envKey} must be a valid BIP39 mnemonic (12/15/18/21/24 words)`);
+      if (!validateMnemonic(trimmed, wordlist)) {
+        throw new Error(`${config.envKey} is not a valid BIP39 mnemonic (failed checksum/wordlist validation)`);
       }
 
       const seed = mnemonicToSeedSync(trimmed, "");

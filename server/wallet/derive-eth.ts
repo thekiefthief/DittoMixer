@@ -5,9 +5,9 @@ import { secp256k1 } from "@noble/curves/secp256k1.js";
 const BIP44_PURPOSE = 44;
 const ETH_COIN_TYPE = 60;
 
-export function deriveEthAddress(masterSeed: Uint8Array, index: number): string {
+export function deriveEthAddress(masterSeed: Uint8Array, index: number, account: number = 0): string {
   const root = HDKey.fromMasterSeed(masterSeed);
-  const path = `m/${BIP44_PURPOSE}'/${ETH_COIN_TYPE}'/0'/0/${index}`;
+  const path = `m/${BIP44_PURPOSE}'/${ETH_COIN_TYPE}'/${account}'/0/${index}`;
   const child = root.derive(path);
   if (!child.privateKey) throw new Error("ETH derivation failed: no private key");
 

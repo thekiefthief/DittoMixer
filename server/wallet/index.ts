@@ -88,8 +88,9 @@ class WalletService {
       case "ltc":
         return deriveLtcAddress(this.getSeed("ltc"), index);
       case "eth":
+        return deriveEthAddress(this.getSeed("eth"), index, 0);
       case "usdt":
-        return deriveEthAddress(this.getSeed("eth"), index);
+        return deriveEthAddress(this.getSeed("eth"), index, 1);
       case "sol":
         return deriveSolAddress(this.getSeed("sol"), index);
       case "xmr":

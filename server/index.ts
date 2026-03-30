@@ -114,6 +114,11 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
   const { validateOwnerWallets } = await import("./owner-wallet");
   validateOwnerWallets();
 
+  const { blockchainService } = await import("./blockchain/index");
+  blockchainService.validateEnvVars();
+  blockchainService.initialize();
+  blockchainService.startPeriodicHealthChecks();
+
   const { seedDatabase } = await import("./seed");
   await seedDatabase().catch((err) => console.error("Seed error:", err));
 
@@ -170,6 +175,7 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
 function shutdown(signal: string) {
   log(`${signal} received — shutting down gracefully`);
   if (purgeInterval) clearInterval(purgeInterval);
+  import("./blockchain/index").then(({ blockchainService }) => blockchainService.stopPeriodicHealthChecks()).catch(() => {});
 
   httpServer.close(async () => {
     log("HTTP server closed");

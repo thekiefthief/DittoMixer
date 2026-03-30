@@ -7,6 +7,7 @@ import { randomBytes } from "crypto";
 import { storage } from "./storage";
 import { getConnectionCount } from "./websocket";
 import { maskAddress, decrypt, decryptJsonArray } from "./encryption";
+import { blockchainService } from "./blockchain/index";
 
 export function validateAdminKeys(): void {
   if (process.env.NODE_ENV === "production") {
@@ -141,6 +142,7 @@ export function registerAdminRoutes(app: Express): void {
           totalVolume: cv.total,
           orderCount: Number(cv.count),
         })),
+        blockchainProviders: blockchainService.getProviderSummary(),
         pools,
         recentOrders: recentOrders.map(o => {
           const masked = maskOrderForAdmin(o);
@@ -165,6 +167,19 @@ export function registerAdminRoutes(app: Express): void {
     } catch (error) {
       console.error("Admin stats error:", error);
       return res.status(500).json({ message: "Failed to fetch admin stats" });
+    }
+  });
+
+  app.get("/api/admin/blockchain-health", requireAdmin, async (_req, res) => {
+    try {
+      const results = await blockchainService.runHealthChecks();
+      return res.json({
+        providers: results,
+        summary: blockchainService.getProviderSummary(),
+      });
+    } catch (error) {
+      console.error("Blockchain health check error:", error);
+      return res.status(500).json({ message: "Failed to run health checks" });
     }
   });
 

@@ -1,0 +1,143 @@
+import type { ChainProvider, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult } from "../types";
+import { RpcRateLimiter } from "../rate-limiter";
+
+const FALLBACK_COOLDOWN_MS = 30_000;
+
+export class BtcProvider implements ChainProvider {
+  readonly currency = "btc";
+  readonly providerName = "Blockstream";
+  private readonly baseUrl = "https://blockstream.info/api";
+  private readonly fallbackUrl = "https://mempool.space/api";
+  private readonly limiter: RpcRateLimiter;
+  private usingFallback = false;
+  private fallbackActivatedAt = 0;
+
+  constructor() {
+    this.limiter = new RpcRateLimiter(25, 1000);
+  }
+
+  private get activeUrl(): string {
+    if (this.usingFallback) {
+      if (Date.now() - this.fallbackActivatedAt > FALLBACK_COOLDOWN_MS) {
+        this.usingFallback = false;
+      }
+    }
+    return this.usingFallback ? this.fallbackUrl : this.baseUrl;
+  }
+
+  private switchToFallback(): void {
+    this.usingFallback = true;
+    this.fallbackActivatedAt = Date.now();
+  }
+
+  private async fetchWithFallback(path: string): Promise<Response> {
+    await this.limiter.acquire();
+    const url = this.activeUrl;
+    try {
+      const res = await fetch(`${url}${path}`, { signal: AbortSignal.timeout(10_000) });
+      if (!res.ok && !this.usingFallback) {
+        this.switchToFallback();
+        return fetch(`${this.fallbackUrl}${path}`, { signal: AbortSignal.timeout(10_000) });
+      }
+      return res;
+    } catch (err) {
+      if (!this.usingFallback) {
+        this.switchToFallback();
+        return fetch(`${this.fallbackUrl}${path}`, { signal: AbortSignal.timeout(10_000) });
+      }
+      throw err;
+    }
+  }
+
+  async getBalance(address: string): Promise<string> {
+    const res = await this.fetchWithFallback(`/address/${address}`);
+    if (!res.ok) throw new Error(`BTC getBalance failed: ${res.status}`);
+    const data = await res.json() as any;
+    const funded = BigInt(data.chain_stats?.funded_txo_sum ?? 0);
+    const spent = BigInt(data.chain_stats?.spent_txo_sum ?? 0);
+    const satoshis = funded - spent;
+    return `${satoshis / 100000000n}.${String(satoshis % 100000000n).padStart(8, "0")}`;
+  }
+
+  async getTransaction(txHash: string): Promise<TransactionInfo | null> {
+    const res = await this.fetchWithFallback(`/tx/${txHash}`);
+    if (!res.ok) return null;
+    const data = await res.json() as any;
+    const tipRes = await this.fetchWithFallback("/blocks/tip/height");
+    const tipHeight = tipRes.ok ? Number(await tipRes.text()) : 0;
+    const blockHeight = data.status?.block_height ?? null;
+    const confirmations = blockHeight && tipHeight ? tipHeight - blockHeight + 1 : 0;
+
+    return {
+      txHash,
+      confirmations,
+      amount: ((data.vout?.[0]?.value ?? 0) / 1e8).toFixed(8),
+      from: data.vin?.[0]?.prevout?.scriptpubkey_address ?? "unknown",
+      to: data.vout?.[0]?.scriptpubkey_address ?? "unknown",
+      blockHeight,
+      timestamp: data.status?.block_time ?? null,
+    };
+  }
+
+  async broadcastTransaction(signedTx: string): Promise<BroadcastResult> {
+    await this.limiter.acquire();
+    const res = await fetch(`${this.activeUrl}/tx`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: signedTx,
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (res.ok) {
+      const txHash = await res.text();
+      return { txHash: txHash.trim(), success: true };
+    }
+    const errText = await res.text();
+    return { txHash: "", success: false, errorMessage: errText };
+  }
+
+  async estimateFee(): Promise<FeeEstimate> {
+    const res = await this.fetchWithFallback("/fee-estimates");
+    if (!res.ok) {
+      return { low: "5", medium: "15", high: "30", unit: "sat/vB" };
+    }
+    const data = await res.json() as Record<string, number>;
+    return {
+      low: String(Math.ceil(data["144"] ?? 5)),
+      medium: String(Math.ceil(data["6"] ?? 15)),
+      high: String(Math.ceil(data["1"] ?? 30)),
+      unit: "sat/vB",
+    };
+  }
+
+  async getBlockHeight(): Promise<number> {
+    const res = await this.fetchWithFallback("/blocks/tip/height");
+    if (!res.ok) throw new Error(`BTC getBlockHeight failed: ${res.status}`);
+    return Number(await res.text());
+  }
+
+  async healthCheck(): Promise<ProviderStatus> {
+    const start = Date.now();
+    try {
+      const height = await this.getBlockHeight();
+      return {
+        currency: this.currency,
+        provider: this.providerName + (this.usingFallback ? " (fallback: Mempool)" : ""),
+        health: this.usingFallback ? "degraded" : "connected",
+        lastChecked: Date.now(),
+        latencyMs: Date.now() - start,
+        blockHeight: height,
+        errorMessage: null,
+      };
+    } catch (err: any) {
+      return {
+        currency: this.currency,
+        provider: this.providerName,
+        health: "down",
+        lastChecked: Date.now(),
+        latencyMs: Date.now() - start,
+        blockHeight: null,
+        errorMessage: err.message,
+      };
+    }
+  }
+}

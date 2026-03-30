@@ -117,6 +117,20 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - **N+1 fix**: Pool stats use aggregated SQL query instead of per-currency queries
 - **Client bundle optimization**: Vite manual chunk splitting (vendor, ui, query, motion) for optimal caching and parallel loading
 
+## Blockchain Provider Infrastructure
+- **Module**: `server/blockchain/` — unified `BlockchainService` with per-chain provider implementations
+- **Interface**: Each provider implements `ChainProvider` (getBalance, getTransaction, broadcastTransaction, estimateFee, getBlockHeight, healthCheck)
+- **Providers**:
+  - BTC: Blockstream (free), fallback to Mempool.space
+  - ETH/USDT: PublicNode (free) or Alchemy (via `RPC_ETH_API_KEY`), fallback to LlamaRPC
+  - LTC: LitecoinSpace (free) or custom (via `RPC_LTC_URL`)
+  - SOL: Solana Public RPC (free) or Helius (via `RPC_SOL_API_KEY`), fallback to Ankr
+  - XMR: CakeWallet node (free) or custom (via `RPC_XMR_URL`)
+- **Health checks**: Automatic at startup + periodic every 60s; cached results surfaced in admin stats endpoint and dedicated `/api/admin/blockchain-health` endpoint
+- **Rate limiting**: Per-provider client-side rate limiter (sliding window) to stay within plan limits
+- **Fallback logic**: ETH/BTC/SOL providers auto-switch to fallback endpoint on failure and recover when primary is back
+- **Env vars**: `RPC_ETH_API_KEY`, `RPC_SOL_API_KEY` (optional paid providers); `RPC_LTC_URL`, `RPC_XMR_URL` (optional custom endpoints)
+
 ## Key Files
 - `shared/schema.ts` - Data models (mixOrders, stakes, liquidityPool, referralCodes, webhookDeliveries tables), Zod validation schemas
 - `shared/currencies.ts` - Centralized currency registry defining all supported currencies (symbol, name, fees, address regex, mock address config, owner wallets)
@@ -136,6 +150,14 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - `server/middleware/rate-limit.ts` - Rate limiting middleware configuration
 - `shared/models/chat.ts` - Conversations and messages tables for the AI integration blueprint
 - `server/replit_integrations/` - Replit AI integration blueprint files (chat, image, audio, batch)
+- `server/blockchain/index.ts` - BlockchainService singleton: provider initialization, periodic health checks, cached health data, env var validation
+- `server/blockchain/types.ts` - ChainProvider interface, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult types
+- `server/blockchain/rate-limiter.ts` - Sliding-window rate limiter for RPC calls
+- `server/blockchain/providers/btc.ts` - BTC provider (Blockstream/Alchemy with Mempool fallback)
+- `server/blockchain/providers/eth.ts` - ETH/USDT provider (PublicNode/Alchemy with LlamaRPC fallback)
+- `server/blockchain/providers/ltc.ts` - LTC provider (LitecoinSpace mempool-style API)
+- `server/blockchain/providers/sol.ts` - SOL provider (Solana Public/Helius with Ankr fallback)
+- `server/blockchain/providers/xmr.ts` - XMR provider (CakeWallet/custom Monero daemon RPC)
 - `server/storage.ts` - Database operations via Drizzle (IStorage interface + DatabaseStorage)
 - `server/db.ts` - PostgreSQL connection pool
 - `server/seed.ts` - Seed data for demo orders, stakes, and liquidity pool

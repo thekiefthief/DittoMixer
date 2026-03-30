@@ -1,0 +1,152 @@
+import type { ChainProvider, ProviderStatus } from "./types";
+import { BtcProvider } from "./providers/btc";
+import { EthProvider } from "./providers/eth";
+import { LtcProvider } from "./providers/ltc";
+import { SolProvider } from "./providers/sol";
+import { XmrProvider } from "./providers/xmr";
+import { log } from "../index";
+
+export type { ChainProvider, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult } from "./types";
+
+const HEALTH_CHECK_INTERVAL_MS = 60_000;
+
+class BlockchainService {
+  private providers: Map<string, ChainProvider> = new Map();
+  private healthCache: Map<string, ProviderStatus> = new Map();
+  private healthInterval: ReturnType<typeof setInterval> | null = null;
+
+  initialize(): void {
+    this.providers.set("btc", new BtcProvider());
+    this.providers.set("eth", new EthProvider("eth"));
+    this.providers.set("usdt", new EthProvider("usdt"));
+    this.providers.set("ltc", new LtcProvider());
+    this.providers.set("sol", new SolProvider());
+    this.providers.set("xmr", new XmrProvider());
+
+    log("Blockchain providers initialized for: " + Array.from(this.providers.keys()).join(", "), "blockchain");
+  }
+
+  getProvider(currency: string): ChainProvider {
+    const provider = this.providers.get(currency);
+    if (!provider) {
+      throw new Error(`No blockchain provider configured for currency: ${currency}`);
+    }
+    return provider;
+  }
+
+  async runHealthChecks(): Promise<ProviderStatus[]> {
+    const results: ProviderStatus[] = [];
+    const seen = new Set<string>();
+
+    for (const [currency, provider] of this.providers) {
+      const providerKey = `${provider.providerName}-${provider.currency}`;
+      if (seen.has(providerKey)) {
+        const cached = results.find((r) => r.currency === provider.currency);
+        if (cached) {
+          const clone = { ...cached, currency };
+          this.healthCache.set(currency, clone);
+          results.push(clone);
+        }
+        continue;
+      }
+      seen.add(providerKey);
+
+      try {
+        const status = await provider.healthCheck();
+        this.healthCache.set(currency, status);
+        results.push(status);
+      } catch (err: any) {
+        const failStatus: ProviderStatus = {
+          currency,
+          provider: provider.providerName,
+          health: "down",
+          lastChecked: Date.now(),
+          latencyMs: null,
+          blockHeight: null,
+          errorMessage: err.message,
+        };
+        this.healthCache.set(currency, failStatus);
+        results.push(failStatus);
+      }
+    }
+
+    return results;
+  }
+
+  startPeriodicHealthChecks(): void {
+    this.runHealthChecks().then((results) => {
+      for (const r of results) {
+        const icon = r.health === "connected" ? "✓" : r.health === "degraded" ? "⚠" : "✗";
+        log(`  ${icon} ${r.currency.toUpperCase()}: ${r.provider} — ${r.health}${r.latencyMs != null ? ` (${r.latencyMs}ms)` : ""}${r.blockHeight != null ? ` block #${r.blockHeight}` : ""}`, "blockchain");
+      }
+    }).catch((err) => {
+      console.error("Initial health check failed:", err);
+    });
+
+    this.healthInterval = setInterval(async () => {
+      try {
+        await this.runHealthChecks();
+      } catch (err) {
+        console.error("Periodic health check error:", err);
+      }
+    }, HEALTH_CHECK_INTERVAL_MS);
+  }
+
+  stopPeriodicHealthChecks(): void {
+    if (this.healthInterval) {
+      clearInterval(this.healthInterval);
+      this.healthInterval = null;
+    }
+  }
+
+  getCachedHealth(): ProviderStatus[] {
+    return Array.from(this.healthCache.values());
+  }
+
+  getProviderSummary(): Record<string, { provider: string; health: string; blockHeight: number | null; latencyMs: number | null }> {
+    const summary: Record<string, any> = {};
+    for (const [currency, status] of this.healthCache) {
+      summary[currency] = {
+        provider: status.provider,
+        health: status.health,
+        blockHeight: status.blockHeight,
+        latencyMs: status.latencyMs,
+      };
+    }
+    return summary;
+  }
+
+  validateEnvVars(): void {
+    const isProduction = process.env.NODE_ENV === "production";
+    const envVars: Record<string, string> = {
+      RPC_ETH_API_KEY: "ETH/USDT (Alchemy)",
+      RPC_SOL_API_KEY: "SOL (Helius)",
+    };
+    const optional: Record<string, string> = {
+      RPC_LTC_URL: "LTC (LitecoinSpace)",
+      RPC_XMR_URL: "XMR (Monero daemon)",
+    };
+
+    const missing: string[] = [];
+    for (const [key, label] of Object.entries(envVars)) {
+      if (!process.env[key]) missing.push(`${key} (${label})`);
+    }
+
+    if (missing.length > 0) {
+      const msg = `RPC API keys missing: ${missing.join(", ")}. Using free public endpoints.`;
+      if (isProduction) {
+        console.warn(`⚠ ${msg} Set these for reliable production service.`);
+      } else {
+        console.warn(`⚠ ${msg}`);
+      }
+    }
+
+    for (const [key, label] of Object.entries(optional)) {
+      if (!process.env[key]) {
+        log(`  ${label}: using default public endpoint`, "blockchain");
+      }
+    }
+  }
+}
+
+export const blockchainService = new BlockchainService();

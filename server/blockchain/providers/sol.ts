@@ -1,7 +1,13 @@
 import type { ChainProvider, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult } from "../types";
+import type { SolBalanceResult, SolTxResult, SolPriorityFee } from "../rpc-types";
+import type { EthJsonRpcResponse } from "../rpc-types";
 import { RpcRateLimiter } from "../rate-limiter";
 
 const FALLBACK_COOLDOWN_MS = 30_000;
+
+function toErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 export class SolProvider implements ChainProvider {
   readonly currency = "sol";
@@ -39,7 +45,7 @@ export class SolProvider implements ChainProvider {
     return this.usingFallback ? this.fallbackRpcUrl : this.rpcUrl;
   }
 
-  private async jsonRpc(method: string, params: any[] = []): Promise<any> {
+  private async jsonRpc<T = unknown>(method: string, params: unknown[] = []): Promise<T> {
     await this.limiter.acquire();
     const url = this.getActiveUrl();
     const id = this.requestId++;
@@ -52,26 +58,26 @@ export class SolProvider implements ChainProvider {
         signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json() as any;
+      const data: EthJsonRpcResponse = await res.json();
       if (data.error) throw new Error(data.error.message);
-      return data.result;
+      return data.result as T;
     } catch (err) {
       if (!this.usingFallback) {
         this.switchToFallback();
-        return this.jsonRpc(method, params);
+        return this.jsonRpc<T>(method, params);
       }
       throw err;
     }
   }
 
   async getBalance(address: string): Promise<string> {
-    const result = await this.jsonRpc("getBalance", [address]);
+    const result = await this.jsonRpc<SolBalanceResult>("getBalance", [address]);
     const lamports = result?.value ?? 0;
     return (lamports / 1e9).toFixed(9);
   }
 
   async getTransaction(txHash: string): Promise<TransactionInfo | null> {
-    const result = await this.jsonRpc("getTransaction", [txHash, { encoding: "json", maxSupportedTransactionVersion: 0 }]);
+    const result = await this.jsonRpc<SolTxResult | null>("getTransaction", [txHash, { encoding: "json", maxSupportedTransactionVersion: 0 }]);
     if (!result) return null;
     const slot = result.slot ?? null;
     const meta = result.meta;
@@ -93,17 +99,17 @@ export class SolProvider implements ChainProvider {
 
   async broadcastTransaction(signedTx: string): Promise<BroadcastResult> {
     try {
-      const txHash = await this.jsonRpc("sendTransaction", [signedTx, { encoding: "base64" }]);
-      return { txHash, success: true };
-    } catch (err: any) {
-      return { txHash: "", success: false, errorMessage: err.message };
+      const hash = await this.jsonRpc<string>("sendTransaction", [signedTx, { encoding: "base64" }]);
+      return { txHash: hash, success: true };
+    } catch (err: unknown) {
+      return { txHash: "", success: false, errorMessage: toErrorMessage(err) };
     }
   }
 
   async estimateFee(): Promise<FeeEstimate> {
     try {
-      const result = await this.jsonRpc("getRecentPrioritizationFees");
-      const fees = (result ?? []).map((f: any) => f.prioritizationFee ?? 0);
+      const result = await this.jsonRpc<SolPriorityFee[]>("getRecentPrioritizationFees");
+      const fees = (result ?? []).map((f: SolPriorityFee) => f.prioritizationFee ?? 0);
       const avg = fees.length > 0 ? fees.reduce((a: number, b: number) => a + b, 0) / fees.length : 5000;
       return {
         low: String(Math.max(1000, Math.floor(avg * 0.5))),
@@ -117,7 +123,7 @@ export class SolProvider implements ChainProvider {
   }
 
   async getBlockHeight(): Promise<number> {
-    return this.jsonRpc("getBlockHeight");
+    return this.jsonRpc<number>("getBlockHeight");
   }
 
   async healthCheck(): Promise<ProviderStatus> {
@@ -133,7 +139,7 @@ export class SolProvider implements ChainProvider {
         blockHeight: height,
         errorMessage: null,
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         currency: this.currency,
         provider: this.providerName,
@@ -141,7 +147,7 @@ export class SolProvider implements ChainProvider {
         lastChecked: Date.now(),
         latencyMs: Date.now() - start,
         blockHeight: null,
-        errorMessage: err.message,
+        errorMessage: toErrorMessage(err),
       };
     }
   }

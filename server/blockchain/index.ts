@@ -65,7 +65,7 @@ class BlockchainService {
         const status = await provider.healthCheck();
         this.healthCache.set(currency, status);
         results.push(status);
-      } catch (err: any) {
+      } catch (err: unknown) {
         const failStatus: ProviderStatus = {
           currency,
           provider: provider.providerName,
@@ -73,7 +73,7 @@ class BlockchainService {
           lastChecked: Date.now(),
           latencyMs: null,
           blockHeight: null,
-          errorMessage: err.message,
+          errorMessage: err instanceof Error ? err.message : String(err),
         };
         this.healthCache.set(currency, failStatus);
         results.push(failStatus);

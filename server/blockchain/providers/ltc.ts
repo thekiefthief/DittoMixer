@@ -1,5 +1,10 @@
 import type { ChainProvider, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult } from "../types";
+import type { LtcAddressResponse, LtcTxResponse, LtcFeeResponse } from "../rpc-types";
 import { RpcRateLimiter } from "../rate-limiter";
+
+function toErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 export class LtcProvider implements ChainProvider {
   readonly currency = "ltc";
@@ -16,13 +21,13 @@ export class LtcProvider implements ChainProvider {
 
   private async fetch(path: string): Promise<Response> {
     await this.limiter.acquire();
-    return fetch(`${this.baseUrl}${path}`);
+    return fetch(`${this.baseUrl}${path}`, { signal: AbortSignal.timeout(10_000) });
   }
 
   async getBalance(address: string): Promise<string> {
     const res = await this.fetch(`/address/${address}`);
     if (!res.ok) throw new Error(`LTC getBalance failed: ${res.status}`);
-    const data = await res.json() as any;
+    const data: LtcAddressResponse = await res.json();
     const funded = data.chain_stats?.funded_txo_sum ?? 0;
     const spent = data.chain_stats?.spent_txo_sum ?? 0;
     const satoshis = funded - spent;
@@ -32,7 +37,7 @@ export class LtcProvider implements ChainProvider {
   async getTransaction(txHash: string): Promise<TransactionInfo | null> {
     const res = await this.fetch(`/tx/${txHash}`);
     if (!res.ok) return null;
-    const data = await res.json() as any;
+    const data: LtcTxResponse = await res.json();
     const tipRes = await this.fetch("/blocks/tip/height");
     const tipHeight = tipRes.ok ? Number(await tipRes.text()) : 0;
     const txHeight = data.status?.block_height ?? null;
@@ -55,10 +60,11 @@ export class LtcProvider implements ChainProvider {
       method: "POST",
       headers: { "Content-Type": "text/plain" },
       body: signedTx,
+      signal: AbortSignal.timeout(15_000),
     });
     if (res.ok) {
-      const txHash = await res.text();
-      return { txHash: txHash.trim(), success: true };
+      const hash = await res.text();
+      return { txHash: hash.trim(), success: true };
     }
     const errText = await res.text();
     return { txHash: "", success: false, errorMessage: errText };
@@ -68,7 +74,7 @@ export class LtcProvider implements ChainProvider {
     try {
       const res = await this.fetch("/v1/fees/recommended");
       if (!res.ok) throw new Error("Failed");
-      const data = await res.json() as any;
+      const data: LtcFeeResponse = await res.json();
       return {
         low: String(data.economyFee ?? 2),
         medium: String(data.halfHourFee ?? 5),
@@ -99,7 +105,7 @@ export class LtcProvider implements ChainProvider {
         blockHeight: height,
         errorMessage: null,
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         currency: this.currency,
         provider: this.providerName,
@@ -107,7 +113,7 @@ export class LtcProvider implements ChainProvider {
         lastChecked: Date.now(),
         latencyMs: Date.now() - start,
         blockHeight: null,
-        errorMessage: err.message,
+        errorMessage: toErrorMessage(err),
       };
     }
   }

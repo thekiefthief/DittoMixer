@@ -1,5 +1,10 @@
 import type { ChainProvider, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult } from "../types";
+import type { XmrGetInfoResult, XmrGetTransactionsResponse, XmrBroadcastResponse, XmrFeeEstimateResult, EthJsonRpcResponse } from "../rpc-types";
 import { RpcRateLimiter } from "../rate-limiter";
+
+function toErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 export class XmrProvider implements ChainProvider {
   readonly currency = "xmr";
@@ -13,7 +18,7 @@ export class XmrProvider implements ChainProvider {
     this.limiter = new RpcRateLimiter(5, 1000);
   }
 
-  private async jsonRpc(method: string, params: any = {}): Promise<any> {
+  private async jsonRpc<T = unknown>(method: string, params: Record<string, unknown> = {}): Promise<T> {
     await this.limiter.acquire();
     const res = await fetch(`${this.daemonUrl}/json_rpc`, {
       method: "POST",
@@ -22,9 +27,9 @@ export class XmrProvider implements ChainProvider {
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new Error(`XMR RPC failed: ${res.status}`);
-    const data = await res.json() as any;
+    const data: EthJsonRpcResponse = await res.json();
     if (data.error) throw new Error(data.error.message);
-    return data.result;
+    return data.result as T;
   }
 
   async getBalance(_address: string): Promise<string> {
@@ -40,10 +45,10 @@ export class XmrProvider implements ChainProvider {
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) return null;
-    const data = await res.json() as any;
+    const data: XmrGetTransactionsResponse = await res.json();
     if (!data.txs?.length) return null;
     const tx = data.txs[0];
-    const info = await this.jsonRpc("get_info");
+    const info = await this.jsonRpc<XmrGetInfoResult>("get_info");
     const currentHeight = info.height ?? 0;
     const txHeight = tx.block_height ?? null;
     const confirmations = txHeight ? currentHeight - txHeight : 0;
@@ -70,7 +75,7 @@ export class XmrProvider implements ChainProvider {
     if (!res.ok) {
       return { txHash: "", success: false, errorMessage: `HTTP ${res.status}` };
     }
-    const data = await res.json() as any;
+    const data: XmrBroadcastResponse = await res.json();
     if (data.status === "OK") {
       return { txHash: data.tx_hash ?? "", success: true };
     }
@@ -79,7 +84,7 @@ export class XmrProvider implements ChainProvider {
 
   async estimateFee(): Promise<FeeEstimate> {
     try {
-      const result = await this.jsonRpc("get_fee_estimate");
+      const result = await this.jsonRpc<XmrFeeEstimateResult>("get_fee_estimate");
       const feePerByte = result.fee ?? 7500;
       return {
         low: String(Math.floor(feePerByte * 0.8)),
@@ -93,7 +98,7 @@ export class XmrProvider implements ChainProvider {
   }
 
   async getBlockHeight(): Promise<number> {
-    const result = await this.jsonRpc("get_info");
+    const result = await this.jsonRpc<XmrGetInfoResult>("get_info");
     return result.height ?? 0;
   }
 
@@ -110,7 +115,7 @@ export class XmrProvider implements ChainProvider {
         blockHeight: height,
         errorMessage: null,
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         currency: this.currency,
         provider: this.providerName,
@@ -118,7 +123,7 @@ export class XmrProvider implements ChainProvider {
         lastChecked: Date.now(),
         latencyMs: Date.now() - start,
         blockHeight: null,
-        errorMessage: err.message,
+        errorMessage: toErrorMessage(err),
       };
     }
   }

@@ -1,7 +1,12 @@
 import type { ChainProvider, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult } from "../types";
+import type { BlockstreamAddressResponse, BlockstreamTxResponse } from "../rpc-types";
 import { RpcRateLimiter } from "../rate-limiter";
 
 const FALLBACK_COOLDOWN_MS = 30_000;
+
+function toErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 export class BtcProvider implements ChainProvider {
   readonly currency = "btc";
@@ -53,7 +58,7 @@ export class BtcProvider implements ChainProvider {
   async getBalance(address: string): Promise<string> {
     const res = await this.fetchWithFallback(`/address/${address}`);
     if (!res.ok) throw new Error(`BTC getBalance failed: ${res.status}`);
-    const data = await res.json() as any;
+    const data: BlockstreamAddressResponse = await res.json();
     const funded = data.chain_stats?.funded_txo_sum ?? 0;
     const spent = data.chain_stats?.spent_txo_sum ?? 0;
     const satoshis = funded - spent;
@@ -63,7 +68,7 @@ export class BtcProvider implements ChainProvider {
   async getTransaction(txHash: string): Promise<TransactionInfo | null> {
     const res = await this.fetchWithFallback(`/tx/${txHash}`);
     if (!res.ok) return null;
-    const data = await res.json() as any;
+    const data: BlockstreamTxResponse = await res.json();
     const tipRes = await this.fetchWithFallback("/blocks/tip/height");
     const tipHeight = tipRes.ok ? Number(await tipRes.text()) : 0;
     const blockHeight = data.status?.block_height ?? null;
@@ -94,8 +99,8 @@ export class BtcProvider implements ChainProvider {
           signal: AbortSignal.timeout(15_000),
         });
         if (res.ok) {
-          const txHash = await res.text();
-          return { txHash: txHash.trim(), success: true };
+          const hash = await res.text();
+          return { txHash: hash.trim(), success: true };
         }
       } catch {
         continue;
@@ -109,7 +114,7 @@ export class BtcProvider implements ChainProvider {
     if (!res.ok) {
       return { low: "5", medium: "15", high: "30", unit: "sat/vB" };
     }
-    const data = await res.json() as Record<string, number>;
+    const data: Record<string, number> = await res.json();
     return {
       low: String(Math.ceil(data["144"] ?? 5)),
       medium: String(Math.ceil(data["6"] ?? 15)),
@@ -137,7 +142,7 @@ export class BtcProvider implements ChainProvider {
         blockHeight: height,
         errorMessage: null,
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         currency: this.currency,
         provider: this.providerName,
@@ -145,7 +150,7 @@ export class BtcProvider implements ChainProvider {
         lastChecked: Date.now(),
         latencyMs: Date.now() - start,
         blockHeight: null,
-        errorMessage: err.message,
+        errorMessage: toErrorMessage(err),
       };
     }
   }

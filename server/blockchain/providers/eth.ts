@@ -1,9 +1,14 @@
 import type { ChainProvider, ProviderStatus, TransactionInfo, FeeEstimate, BroadcastResult } from "../types";
+import type { EthJsonRpcResponse, EthTxResponse, EthReceiptResponse, EthLogEntry } from "../rpc-types";
 import { RpcRateLimiter } from "../rate-limiter";
 
 const FALLBACK_COOLDOWN_MS = 30_000;
 const USDT_CONTRACT = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
 const ERC20_BALANCE_OF_SIG = "0x70a08231";
+
+function toErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 export class EthProvider implements ChainProvider {
   readonly currency: string;
@@ -44,7 +49,7 @@ export class EthProvider implements ChainProvider {
     return this.usingFallback ? this.fallbackRpcUrl : this.rpcUrl;
   }
 
-  private async jsonRpc(method: string, params: any[] = []): Promise<any> {
+  private async jsonRpc<T = unknown>(method: string, params: unknown[] = []): Promise<T> {
     await this.limiter.acquire();
     const url = this.getActiveUrl();
     const id = this.requestId++;
@@ -57,13 +62,13 @@ export class EthProvider implements ChainProvider {
         signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json() as any;
+      const data: EthJsonRpcResponse = await res.json();
       if (data.error) throw new Error(data.error.message);
-      return data.result;
+      return data.result as T;
     } catch (err) {
       if (!this.usingFallback) {
         this.switchToFallback();
-        return this.jsonRpc(method, params);
+        return this.jsonRpc<T>(method, params);
       }
       throw err;
     }
@@ -72,15 +77,15 @@ export class EthProvider implements ChainProvider {
   async getBalance(address: string): Promise<string> {
     if (this.isUsdt) {
       const paddedAddress = address.toLowerCase().replace("0x", "").padStart(64, "0");
-      const data = `${ERC20_BALANCE_OF_SIG}${paddedAddress}`;
-      const result = await this.jsonRpc("eth_call", [{ to: USDT_CONTRACT, data }, "latest"]);
+      const callData = `${ERC20_BALANCE_OF_SIG}${paddedAddress}`;
+      const result = await this.jsonRpc<string>("eth_call", [{ to: USDT_CONTRACT, data: callData }, "latest"]);
       const raw = BigInt(result || "0x0");
       const divisor = BigInt(1000000);
       const whole = raw / divisor;
       const frac = raw % divisor;
       return `${whole}.${String(frac).padStart(6, "0")}`;
     }
-    const result = await this.jsonRpc("eth_getBalance", [address, "latest"]);
+    const result = await this.jsonRpc<string>("eth_getBalance", [address, "latest"]);
     const wei = BigInt(result);
     const weiPerEth = BigInt("1000000000000000000");
     const whole = wei / weiPerEth;
@@ -89,23 +94,23 @@ export class EthProvider implements ChainProvider {
   }
 
   async getTransaction(txHash: string): Promise<TransactionInfo | null> {
-    const tx = await this.jsonRpc("eth_getTransactionByHash", [txHash]);
+    const tx = await this.jsonRpc<EthTxResponse | null>("eth_getTransactionByHash", [txHash]);
     if (!tx) return null;
-    const currentBlock = await this.jsonRpc("eth_blockNumber");
+    const currentBlock = await this.jsonRpc<string>("eth_blockNumber");
     const txBlock = tx.blockNumber ? parseInt(tx.blockNumber, 16) : null;
     const tipBlock = parseInt(currentBlock, 16);
     const confirmations = txBlock ? tipBlock - txBlock + 1 : 0;
 
     if (this.isUsdt) {
-      const receipt = await this.jsonRpc("eth_getTransactionReceipt", [txHash]);
+      const receipt = await this.jsonRpc<EthReceiptResponse | null>("eth_getTransactionReceipt", [txHash]);
       const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
-      const transferLog = receipt?.logs?.find((l: any) =>
+      const transferLog = receipt?.logs?.find((l: EthLogEntry) =>
         l.address?.toLowerCase() === USDT_CONTRACT.toLowerCase() &&
         l.topics?.[0] === transferTopic
       );
       if (transferLog) {
-        const from = "0x" + (transferLog.topics[1] ?? "").slice(26);
-        const to = "0x" + (transferLog.topics[2] ?? "").slice(26);
+        const from = "0x" + (transferLog.topics?.[1] ?? "").slice(26);
+        const to = "0x" + (transferLog.topics?.[2] ?? "").slice(26);
         const raw = BigInt(transferLog.data || "0x0");
         const usdtDivisor = BigInt(1000000);
         const usdtWhole = raw / usdtDivisor;
@@ -139,16 +144,16 @@ export class EthProvider implements ChainProvider {
 
   async broadcastTransaction(signedTx: string): Promise<BroadcastResult> {
     try {
-      const txHash = await this.jsonRpc("eth_sendRawTransaction", [signedTx]);
-      return { txHash, success: true };
-    } catch (err: any) {
-      return { txHash: "", success: false, errorMessage: err.message };
+      const hash = await this.jsonRpc<string>("eth_sendRawTransaction", [signedTx]);
+      return { txHash: hash, success: true };
+    } catch (err: unknown) {
+      return { txHash: "", success: false, errorMessage: toErrorMessage(err) };
     }
   }
 
   async estimateFee(): Promise<FeeEstimate> {
     try {
-      const gasPrice = await this.jsonRpc("eth_gasPrice");
+      const gasPrice = await this.jsonRpc<string>("eth_gasPrice");
       const baseGwei = Number(BigInt(gasPrice)) / 1e9;
       return {
         low: Math.max(1, baseGwei * 0.8).toFixed(2),
@@ -162,7 +167,7 @@ export class EthProvider implements ChainProvider {
   }
 
   async getBlockHeight(): Promise<number> {
-    const result = await this.jsonRpc("eth_blockNumber");
+    const result = await this.jsonRpc<string>("eth_blockNumber");
     return parseInt(result, 16);
   }
 
@@ -179,7 +184,7 @@ export class EthProvider implements ChainProvider {
         blockHeight: height,
         errorMessage: null,
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         currency: this.currency,
         provider: this.providerName,
@@ -187,7 +192,7 @@ export class EthProvider implements ChainProvider {
         lastChecked: Date.now(),
         latencyMs: Date.now() - start,
         blockHeight: null,
-        errorMessage: err.message,
+        errorMessage: toErrorMessage(err),
       };
     }
   }

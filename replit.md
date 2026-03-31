@@ -167,7 +167,7 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - **Multi-destination split**: Net payout amount (received - serviceFee - networkFee) is split equally across all destination addresses, with rounding dust assigned to the last address
 - **Retry logic**: Up to 3 attempts with exponential backoff (10s, 20s, 40s). Failed orders marked with `payoutError` for admin visibility
 - **XMR manual flow**: Monero payouts require wallet-rpc and cannot be auto-signed; orders stay in `sending` status for manual completion
-- **Transaction construction**: Placeholder signing layer (real signing requires private key integration per chain)
+- **Transaction construction**: Real per-chain wire-format signing with BIP143 SegWit sighash (BTC/LTC), RLP-encoded EIP-1559 (ETH/USDT), and Solana compiled binary messages (SOL). Real blockchain state (UTXOs, nonces, blockhashes) is fetched from providers before signing.
 - **Admin endpoints**: `POST /api/admin/payout/complete` for manual payout completion (XMR or failed orders)
 - **Schema fields on `mix_orders`**: `payoutTxHashes` (jsonb array of {destination, txHash, amount}), `payoutAttempts`, `payoutError`, `payoutCompletedAt`, `payoutStartedAt`
 - **Explorer links**: Each currency has `explorerTxUrl` and `explorerAddressUrl` in the currency registry; status page and admin dashboard show clickable explorer links for payout transactions

@@ -142,6 +142,24 @@ export class EthProvider implements ChainProvider {
     };
   }
 
+  async getNonce(address: string): Promise<number> {
+    const result = await this.jsonRpc<string>("eth_getTransactionCount", [address, "pending"]);
+    return parseInt(result, 16);
+  }
+
+  async getGasParams(): Promise<{ baseFee: bigint; maxPriorityFee: bigint }> {
+    const block = await this.jsonRpc<{ baseFeePerGas: string }>("eth_getBlockByNumber", ["latest", false]);
+    const baseFee = BigInt(block.baseFeePerGas || "0x0");
+    let maxPriorityFee: bigint;
+    try {
+      const tip = await this.jsonRpc<string>("eth_maxPriorityFeePerGas");
+      maxPriorityFee = BigInt(tip);
+    } catch {
+      maxPriorityFee = BigInt(2_000_000_000);
+    }
+    return { baseFee, maxPriorityFee };
+  }
+
   async broadcastTransaction(signedTx: string): Promise<BroadcastResult> {
     try {
       const hash = await this.jsonRpc<string>("eth_sendRawTransaction", [signedTx]);

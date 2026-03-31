@@ -85,6 +85,12 @@ export class BtcProvider implements ChainProvider {
     };
   }
 
+  async getUtxos(address: string): Promise<Array<{ txid: string; vout: number; value: number; status: { confirmed: boolean } }>> {
+    const res = await this.fetchWithFallback(`/address/${address}/utxo`);
+    if (!res.ok) throw new Error(`BTC getUtxos failed: ${res.status}`);
+    return res.json();
+  }
+
   async broadcastTransaction(signedTx: string): Promise<BroadcastResult> {
     await this.limiter.acquire();
     const urls = this.usingFallback

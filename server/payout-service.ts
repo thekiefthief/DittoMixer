@@ -11,9 +11,18 @@ import {
   signEthTransaction,
   signSolTransaction,
   signLtcTransaction,
+  validateAddress,
 } from "./wallet/sign-tx";
+import { deriveBtcAddress } from "./wallet/derive-btc";
+import { deriveLtcAddress } from "./wallet/derive-ltc";
+import { deriveEthAddress } from "./wallet/derive-eth";
+import { deriveSolAddress } from "./wallet/derive-sol";
 import { mnemonicToSeedSync, validateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
+import type { BtcProvider } from "./blockchain/providers/btc";
+import type { LtcProvider } from "./blockchain/providers/ltc";
+import type { EthProvider } from "./blockchain/providers/eth";
+import type { SolProvider } from "./blockchain/providers/sol";
 
 const POLL_INTERVAL_MS = 15_000;
 const MAX_PAYOUT_ATTEMPTS = 3;
@@ -290,36 +299,36 @@ class PayoutService {
       return;
     }
 
-    for (const target of targets) {
-      if (successfulAddresses.has(target.address)) {
-        log(`${order.sessionCode}: skipping ${target.address.slice(0, 12)}... (already paid)`);
-        continue;
-      }
+    const pendingTargets = targets.filter(t => !successfulAddresses.has(t.address));
+    for (const skipped of targets.filter(t => successfulAddresses.has(t.address))) {
+      log(`${order.sessionCode}: skipping ${skipped.address.slice(0, 12)}... (already paid)`);
+    }
 
+    if (pendingTargets.length > 0) {
       try {
-        const signedTx = await this.signTransaction(
+        const broadcastResults = await this.signAndBroadcast(
           payoutCurrency,
           derivationIndex,
-          target.address,
-          target.amount,
-          feeEstimate
+          pendingTargets,
+          feeEstimate,
+          provider
         );
-        const result = await provider.broadcastTransaction(signedTx);
-
-        if (result.success) {
-          txResults.push({
-            destination: target.address,
-            txHash: result.txHash,
-            amount: target.amount,
-          });
-          log(`${order.sessionCode}: tx ${result.txHash} → ${target.address.slice(0, 12)}... (${target.amount} ${config.symbol})`);
-        } else {
-          lastError = result.errorMessage || "Broadcast failed";
-          log(`${order.sessionCode}: broadcast failed for ${target.address.slice(0, 12)}...: ${lastError}`);
+        for (const br of broadcastResults) {
+          if (br.success) {
+            txResults.push({
+              destination: br.destination,
+              txHash: br.txHash,
+              amount: br.amount,
+            });
+            log(`${order.sessionCode}: tx ${br.txHash} → ${br.destination.slice(0, 12)}... (${br.amount} ${config.symbol})`);
+          } else {
+            lastError = br.error || "Broadcast failed";
+            log(`${order.sessionCode}: broadcast failed for ${br.destination.slice(0, 12)}...: ${lastError}`);
+          }
         }
       } catch (err) {
         lastError = err instanceof Error ? err.message : String(err);
-        log(`${order.sessionCode}: tx error for ${target.address.slice(0, 12)}...: ${lastError}`);
+        log(`${order.sessionCode}: batch tx error: ${lastError}`);
       }
     }
 
@@ -447,111 +456,216 @@ class PayoutService {
     }
   }
 
-  private async signTransaction(
+  private async signAndBroadcast(
     currency: string,
     derivationIndex: number,
-    toAddress: string,
-    amount: string,
-    feeEstimate: { low: string; medium: string; high: string; unit: string }
-  ): Promise<string> {
+    targets: PayoutTarget[],
+    feeEstimate: { low: string; medium: string; high: string; unit: string },
+    provider: ReturnType<typeof blockchainService.getProvider>
+  ): Promise<Array<{ destination: string; txHash: string; amount: string; success: boolean; error?: string }>> {
     const seed = getWalletSeed(currency);
-    const config = getCurrency(currency);
+    const results: Array<{ destination: string; txHash: string; amount: string; success: boolean; error?: string }> = [];
+
+    for (const target of targets) {
+      if (!validateAddress(target.address, currency)) {
+        throw new Error(`Invalid ${currency.toUpperCase()} address: ${target.address.slice(0, 16)}...`);
+      }
+    }
 
     switch (currency) {
       case "btc": {
-        const amountSatoshis = BigInt(new Decimal(amount).mul(1e8).toFixed(0));
-        const feeRate = parseInt(feeEstimate.medium) || 5;
+        const feeRate = parseInt(feeEstimate.medium) || 15;
+        const fromAddress = deriveBtcAddress(seed, derivationIndex);
+        const btcProvider = provider as BtcProvider;
+        const rawUtxos = await btcProvider.getUtxos(fromAddress);
+        const confirmedUtxos = rawUtxos.filter(u => u.status.confirmed);
+        if (confirmedUtxos.length === 0) throw new Error(`No confirmed UTXOs for BTC address ${fromAddress}`);
+        const destinations = targets.map(t => ({
+          address: t.address,
+          amountSatoshis: BigInt(new Decimal(t.amount).mul(1e8).toFixed(0)),
+        }));
         const signed = signBtcTransaction({
           seed,
           derivationIndex,
-          toAddress,
-          amountSatoshis,
-          utxos: [{
-            txHash: "0".repeat(64),
-            vout: 0,
-            value: amountSatoshis + BigInt(feeRate * 250),
-            scriptPubKey: "",
-          }],
+          destinations,
+          utxos: confirmedUtxos.map(u => ({ txid: u.txid, vout: u.vout, value: u.value })),
           feeRateSatPerByte: feeRate,
+          changeAddress: fromAddress,
         });
-        return signed.rawHex;
+        const broadcastResult = await provider.broadcastTransaction(signed.rawHex);
+        for (const t of targets) {
+          results.push({
+            destination: t.address,
+            txHash: broadcastResult.success ? broadcastResult.txHash : "",
+            amount: t.amount,
+            success: broadcastResult.success,
+            error: broadcastResult.success ? undefined : broadcastResult.errorMessage,
+          });
+        }
+        break;
       }
 
       case "eth": {
-        const valueWei = BigInt(new Decimal(amount).mul("1000000000000000000").toFixed(0));
-        const gasPrice = BigInt(new Decimal(feeEstimate.medium).mul(1e9).toFixed(0)) || 20000000000n;
-        const signed = signEthTransaction({
-          seed,
-          derivationIndex,
-          account: 0,
-          toAddress,
-          valueWei,
-          nonce: 0,
-          gasLimit: 21000n,
-          maxFeePerGas: gasPrice,
-          maxPriorityFeePerGas: gasPrice / 10n,
-          chainId: 1,
-        });
-        return signed.rawHex;
+        const fromAddress = deriveEthAddress(seed, derivationIndex, 0);
+        const ethProvider = provider as EthProvider;
+        let nonce = await ethProvider.getNonce(fromAddress);
+        const { baseFee, maxPriorityFee } = await ethProvider.getGasParams();
+        const maxFeePerGas = baseFee * 2n + maxPriorityFee;
+        for (const target of targets) {
+          try {
+            const valueWei = BigInt(new Decimal(target.amount).mul("1000000000000000000").toFixed(0));
+            const signed = signEthTransaction({
+              seed,
+              derivationIndex,
+              account: 0,
+              toAddress: target.address,
+              valueWei,
+              nonce,
+              gasLimit: 21000n,
+              maxFeePerGas,
+              maxPriorityFeePerGas: maxPriorityFee,
+              chainId: 1,
+            });
+            const broadcastResult = await provider.broadcastTransaction(signed.rawHex);
+            results.push({
+              destination: target.address,
+              txHash: broadcastResult.success ? broadcastResult.txHash : "",
+              amount: target.amount,
+              success: broadcastResult.success,
+              error: broadcastResult.success ? undefined : broadcastResult.errorMessage,
+            });
+            if (broadcastResult.success) nonce++;
+          } catch (err) {
+            results.push({
+              destination: target.address,
+              txHash: "",
+              amount: target.amount,
+              success: false,
+              error: err instanceof Error ? err.message : String(err),
+            });
+          }
+        }
+        break;
       }
 
       case "usdt": {
-        const valueSmallest = BigInt(new Decimal(amount).mul(1e6).toFixed(0));
-        const gasPrice = BigInt(new Decimal(feeEstimate.medium).mul(1e9).toFixed(0)) || 20000000000n;
-        const transferData = "0xa9059cbb" +
-          toAddress.slice(2).padStart(64, "0") +
-          valueSmallest.toString(16).padStart(64, "0");
-
-        const signed = signEthTransaction({
-          seed,
-          derivationIndex,
-          account: 1,
-          toAddress: "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-          valueWei: 0n,
-          nonce: 0,
-          gasLimit: 65000n,
-          maxFeePerGas: gasPrice,
-          maxPriorityFeePerGas: gasPrice / 10n,
-          chainId: 1,
-          data: transferData,
-        });
-        return signed.rawHex;
+        const fromAddress = deriveEthAddress(seed, derivationIndex, 1);
+        const ethProvider = blockchainService.getProvider("eth") as EthProvider;
+        let nonce = await ethProvider.getNonce(fromAddress);
+        const { baseFee, maxPriorityFee } = await ethProvider.getGasParams();
+        const maxFeePerGas = baseFee * 2n + maxPriorityFee;
+        for (const target of targets) {
+          try {
+            const valueSmallest = BigInt(new Decimal(target.amount).mul(1e6).toFixed(0));
+            const transferData = "0xa9059cbb" +
+              target.address.slice(2).toLowerCase().padStart(64, "0") +
+              valueSmallest.toString(16).padStart(64, "0");
+            const signed = signEthTransaction({
+              seed,
+              derivationIndex,
+              account: 1,
+              toAddress: "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+              valueWei: 0n,
+              nonce,
+              gasLimit: 65000n,
+              maxFeePerGas,
+              maxPriorityFeePerGas: maxPriorityFee,
+              chainId: 1,
+              data: transferData,
+            });
+            const broadcastResult = await ethProvider.broadcastTransaction(signed.rawHex);
+            results.push({
+              destination: target.address,
+              txHash: broadcastResult.success ? broadcastResult.txHash : "",
+              amount: target.amount,
+              success: broadcastResult.success,
+              error: broadcastResult.success ? undefined : broadcastResult.errorMessage,
+            });
+            if (broadcastResult.success) nonce++;
+          } catch (err) {
+            results.push({
+              destination: target.address,
+              txHash: "",
+              amount: target.amount,
+              success: false,
+              error: err instanceof Error ? err.message : String(err),
+            });
+          }
+        }
+        break;
       }
 
       case "ltc": {
-        const amountLitoshis = BigInt(new Decimal(amount).mul(1e8).toFixed(0));
         const feeRate = parseInt(feeEstimate.medium) || 5;
+        const fromAddress = deriveLtcAddress(seed, derivationIndex);
+        const ltcProvider = provider as LtcProvider;
+        const rawUtxos = await ltcProvider.getUtxos(fromAddress);
+        const confirmedUtxos = rawUtxos.filter(u => u.status.confirmed);
+        if (confirmedUtxos.length === 0) throw new Error(`No confirmed UTXOs for LTC address ${fromAddress}`);
+        const destinations = targets.map(t => ({
+          address: t.address,
+          amountLitoshis: BigInt(new Decimal(t.amount).mul(1e8).toFixed(0)),
+        }));
         const signed = signLtcTransaction({
           seed,
           derivationIndex,
-          toAddress,
-          amountLitoshis,
-          utxos: [{
-            txHash: "0".repeat(64),
-            vout: 0,
-            value: amountLitoshis + BigInt(feeRate * 250),
-            scriptPubKey: "",
-          }],
+          destinations,
+          utxos: confirmedUtxos.map(u => ({ txid: u.txid, vout: u.vout, value: u.value })),
           feeRateSatPerByte: feeRate,
+          changeAddress: fromAddress,
         });
-        return signed.rawHex;
+        const broadcastResult = await provider.broadcastTransaction(signed.rawHex);
+        for (const t of targets) {
+          results.push({
+            destination: t.address,
+            txHash: broadcastResult.success ? broadcastResult.txHash : "",
+            amount: t.amount,
+            success: broadcastResult.success,
+            error: broadcastResult.success ? undefined : broadcastResult.errorMessage,
+          });
+        }
+        break;
       }
 
       case "sol": {
-        const lamports = BigInt(new Decimal(amount).mul(1e9).toFixed(0));
-        const signed = signSolTransaction({
-          seed,
-          derivationIndex,
-          toAddress,
-          lamports,
-          recentBlockhash: "1".repeat(43),
-        });
-        return signed.rawHex;
+        const solProvider = provider as SolProvider;
+        const recentBlockhash = await solProvider.getRecentBlockhash();
+        for (const target of targets) {
+          try {
+            const lamports = BigInt(new Decimal(target.amount).mul(1e9).toFixed(0));
+            const signed = signSolTransaction({
+              seed,
+              derivationIndex,
+              toAddress: target.address,
+              lamports,
+              recentBlockhash,
+            });
+            const broadcastResult = await provider.broadcastTransaction(signed.rawHex);
+            results.push({
+              destination: target.address,
+              txHash: broadcastResult.success ? broadcastResult.txHash : "",
+              amount: target.amount,
+              success: broadcastResult.success,
+              error: broadcastResult.success ? undefined : broadcastResult.errorMessage,
+            });
+          } catch (err) {
+            results.push({
+              destination: target.address,
+              txHash: "",
+              amount: target.amount,
+              success: false,
+              error: err instanceof Error ? err.message : String(err),
+            });
+          }
+        }
+        break;
       }
 
       default:
         throw new Error(`Unsupported currency for signing: ${currency}`);
     }
+
+    return results;
   }
 
   private splitPayouts(addresses: string[], totalAmount: Decimal, decimals: number): PayoutTarget[] {

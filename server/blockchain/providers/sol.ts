@@ -97,6 +97,15 @@ export class SolProvider implements ChainProvider {
     };
   }
 
+  async getRecentBlockhash(): Promise<string> {
+    const result = await this.jsonRpc<{ value: { blockhash: string } }>("getLatestBlockhash", [{ commitment: "finalized" }]);
+    return result.value.blockhash;
+  }
+
+  async getMinimumBalanceForRentExemption(size: number): Promise<number> {
+    return this.jsonRpc<number>("getMinimumBalanceForRentExemption", [size]);
+  }
+
   async broadcastTransaction(signedTx: string): Promise<BroadcastResult> {
     try {
       const hash = await this.jsonRpc<string>("sendTransaction", [signedTx, { encoding: "base64" }]);

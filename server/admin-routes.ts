@@ -322,7 +322,7 @@ export function registerAdminRoutes(app: Express): void {
         }).onConflictDoNothing();
 
         await db.update(mixOrders)
-          .set({ status: "received", totalReceived: depositAmount.toFixed(8) })
+          .set({ status: "mixing", totalReceived: depositAmount.toFixed(8) })
           .where(eq(mixOrders.id, order.id));
         const { broadcastOrderUpdate } = await import("./websocket");
         const [updated] = await db.select().from(mixOrders).where(eq(mixOrders.id, order.id));

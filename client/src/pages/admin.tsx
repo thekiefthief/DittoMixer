@@ -447,7 +447,7 @@ export default function AdminPage() {
                           <td className="py-2 px-2 text-xs" data-testid={`payout-info-${order.sessionCode}`}>
                             {order.payoutTxHashes && order.payoutTxHashes.length > 0 ? (
                               <div className="space-y-0.5">
-                                {order.payoutTxHashes.map((tx: any, i: number) => {
+                                {order.payoutTxHashes.map((tx: { destination: string; txHash: string; amount: string }, i: number) => {
                                   const payoutCurr = (order.outputCurrency && order.outputCurrency !== order.currency) ? order.outputCurrency : order.currency;
                                   const cc = CURRENCY_REGISTRY[payoutCurr];
                                   const url = cc?.explorerTxUrl ? `${cc.explorerTxUrl}${tx.txHash}` : null;

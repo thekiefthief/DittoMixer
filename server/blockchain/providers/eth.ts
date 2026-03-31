@@ -103,6 +103,18 @@ export class EthProvider implements ChainProvider {
 
     if (this.isUsdt) {
       const receipt = await this.jsonRpc<EthReceiptResponse | null>("eth_getTransactionReceipt", [txHash]);
+      const receiptStatus = receipt?.status ? parseInt(receipt.status, 16) : null;
+      if (receiptStatus === 0) {
+        return {
+          txHash,
+          confirmations: 0,
+          amount: "0",
+          from: tx.from ?? "unknown",
+          to: tx.to ?? "unknown",
+          blockHeight: txBlock,
+          timestamp: null,
+        };
+      }
       const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
       const transferLog = receipt?.logs?.find((l: EthLogEntry) =>
         l.address?.toLowerCase() === USDT_CONTRACT.toLowerCase() &&
@@ -117,7 +129,7 @@ export class EthProvider implements ChainProvider {
         const usdtFrac = raw % usdtDivisor;
         return {
           txHash,
-          confirmations,
+          confirmations: receiptStatus === 1 ? confirmations : 0,
           amount: `${usdtWhole}.${String(usdtFrac).padStart(6, "0")}`,
           from,
           to,
@@ -125,6 +137,15 @@ export class EthProvider implements ChainProvider {
           timestamp: null,
         };
       }
+      return {
+        txHash,
+        confirmations: 0,
+        amount: "0",
+        from: tx.from ?? "unknown",
+        to: tx.to ?? "unknown",
+        blockHeight: txBlock,
+        timestamp: null,
+      };
     }
 
     const value = BigInt(tx.value || "0x0");

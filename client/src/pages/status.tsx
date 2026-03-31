@@ -387,7 +387,7 @@ export default function StatusPage() {
                         <div key={i} className="space-y-1" data-testid={`payout-tx-${i}`}>
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-muted-foreground">Amount</span>
-                            <span className="font-mono">{tx.amount} {order.currency.toUpperCase()}</span>
+                            <span className="font-mono">{tx.amount} {payoutCurrency.toUpperCase()}</span>
                           </div>
                           <div className="text-xs">
                             <span className="text-muted-foreground">TX: </span>

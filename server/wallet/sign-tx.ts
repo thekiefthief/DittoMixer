@@ -134,11 +134,12 @@ function derEncodeSig(r: Uint8Array, s: Uint8Array): Uint8Array {
 }
 
 function decodeBech32Address(addr: string): { version: number; program: Uint8Array } {
-  let decoded;
+  const lc = addr.toLowerCase();
+  let decoded: { prefix: string; words: number[] };
   try {
-    decoded = bech32.decode(addr as any);
+    decoded = bech32.decode(lc, false);
   } catch {
-    decoded = bech32m.decode(addr as any);
+    decoded = bech32m.decode(lc, false);
   }
   const words = decoded.words;
   const version = words[0];
@@ -173,7 +174,8 @@ function addressToScriptPubKey(address: string, network: "btc" | "ltc" = "btc"):
   throw new Error(`Unsupported address format: ${address}`);
 }
 
-function rlpEncode(input: Uint8Array | (Uint8Array | (Uint8Array | any[])[] | any)[]): Uint8Array {
+type RlpInput = Uint8Array | RlpInput[];
+function rlpEncode(input: RlpInput): Uint8Array {
   if (input instanceof Uint8Array) {
     if (input.length === 1 && input[0] < 0x80) return input;
     if (input.length < 56) return concatBytes(new Uint8Array([0x80 + input.length]), input);

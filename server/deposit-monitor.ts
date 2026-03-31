@@ -307,13 +307,21 @@ class DepositMonitor {
       }
 
       if (deposit.existingDepositTxId) {
-        const detectedBlock = deposit.detectedAtBlock ?? currentBlock;
+        const balanceIncreased = balance.gt(deposit.previousBalance);
+
+        let detectedBlock = deposit.detectedAtBlock ?? currentBlock;
+        if (balanceIncreased) {
+          detectedBlock = currentBlock;
+          log(`Top-up detected for ${deposit.type} ${deposit.sessionCode}: ${deposit.previousBalance.toFixed(8)} → ${balance.toFixed(8)} ${deposit.currency.toUpperCase()} — resetting confirmations`);
+        }
+
         const confirmations = Math.max(0, currentBlock - detectedBlock + 1);
 
         await db.update(depositTransactions)
           .set({
             confirmations,
             amountDetected: balance.toFixed(8),
+            detectedAtBlock: detectedBlock,
             updatedAt: new Date(),
           })
           .where(eq(depositTransactions.id, deposit.existingDepositTxId));

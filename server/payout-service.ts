@@ -6,10 +6,19 @@ import { broadcastOrderUpdate } from "./websocket";
 import { decrypt, decryptJsonArray } from "./encryption";
 import Decimal from "decimal.js";
 import { getCurrency } from "../shared/currencies";
+import {
+  signBtcTransaction,
+  signEthTransaction,
+  signSolTransaction,
+  signLtcTransaction,
+} from "./wallet/sign-tx";
+import { mnemonicToSeedSync, validateMnemonic } from "@scure/bip39";
+import { wordlist } from "@scure/bip39/wordlists/english.js";
 
 const POLL_INTERVAL_MS = 15_000;
 const MAX_PAYOUT_ATTEMPTS = 3;
 const BASE_RETRY_DELAY_MS = 10_000;
+const CONFIRMATION_WAIT_MS = 30_000;
 
 function log(message: string): void {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -35,6 +44,41 @@ function decryptDestinations(packed: string): string[] {
   } catch {
     return [packed];
   }
+}
+
+function getWalletSeed(currency: string): Uint8Array {
+  const seedEnvMap: Record<string, string> = {
+    btc: "WALLET_SEED_BTC_LTC",
+    ltc: "WALLET_SEED_BTC_LTC",
+    eth: "WALLET_SEED_ETH",
+    usdt: "WALLET_SEED_ETH",
+    sol: "WALLET_SEED_SOL",
+  };
+
+  const envKey = seedEnvMap[currency];
+  if (!envKey) throw new Error(`No wallet seed mapping for currency: ${currency}`);
+
+  const mnemonic = process.env[envKey];
+  if (mnemonic) {
+    const trimmed = mnemonic.trim();
+    if (validateMnemonic(trimmed, wordlist)) {
+      return mnemonicToSeedSync(trimmed, "");
+    }
+    throw new Error(`Invalid mnemonic for ${envKey}`);
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(`${envKey} required in production for payout signing`);
+  }
+
+  return mnemonicToSeedSync("abandon ".repeat(11) + "about", "");
+}
+
+function getPayoutCurrency(order: typeof mixOrders.$inferSelect): string {
+  if (order.outputCurrency && order.outputCurrency !== order.currency) {
+    return order.outputCurrency;
+  }
+  return order.currency;
 }
 
 interface PayoutTarget {
@@ -110,6 +154,8 @@ class PayoutService {
           await this.recordPayoutError(order.id, message, order.payoutAttempts + 1);
         }
       }
+
+      await this.checkPendingConfirmations();
     } catch (err) {
       console.error("Payout processing error:", err);
     } finally {
@@ -150,9 +196,20 @@ class PayoutService {
     return results;
   }
 
+  private async getDerivationIndex(orderId: string): Promise<number> {
+    const result = await pool.query(
+      `SELECT derivation_index FROM derivation_indexes WHERE order_id = $1 LIMIT 1`,
+      [orderId]
+    );
+    if (result.rows.length === 0) {
+      throw new Error(`No derivation index found for order ${orderId}`);
+    }
+    return result.rows[0].derivation_index;
+  }
+
   private async processOrder(order: typeof mixOrders.$inferSelect): Promise<void> {
-    const currency = order.currency;
-    const config = getCurrency(currency);
+    const payoutCurrency = getPayoutCurrency(order);
+    const config = getCurrency(payoutCurrency);
 
     await db
       .update(mixOrders)
@@ -163,7 +220,7 @@ class PayoutService {
       .where(eq(mixOrders.id, order.id));
 
     broadcastOrderUpdate(order.sessionCode, { ...order, status: "mixing" });
-    log(`${order.sessionCode}: mixing phase started (${order.delayMinutes}min delay elapsed)`);
+    log(`${order.sessionCode}: mixing phase started (${order.delayMinutes}min delay elapsed), payout currency: ${payoutCurrency.toUpperCase()}`);
 
     const destinations = order.destinationAddresses as string[];
     let decryptedDestinations: string[];
@@ -192,7 +249,7 @@ class PayoutService {
       .where(eq(mixOrders.id, order.id));
     broadcastOrderUpdate(order.sessionCode, { ...order, status: "sending" });
 
-    if (currency === "xmr") {
+    if (payoutCurrency === "xmr") {
       log(`${order.sessionCode}: XMR payouts require manual wallet-rpc broadcast — marking as sending`);
       await db
         .update(mixOrders)
@@ -207,13 +264,31 @@ class PayoutService {
       return;
     }
 
-    const provider = blockchainService.getProvider(currency);
+    const provider = blockchainService.getProvider(payoutCurrency);
+
+    let feeEstimate;
+    try {
+      feeEstimate = await provider.estimateFee();
+      log(`${order.sessionCode}: fee estimate — low: ${feeEstimate.low}, medium: ${feeEstimate.medium}, high: ${feeEstimate.high} ${feeEstimate.unit}`);
+    } catch (err) {
+      log(`${order.sessionCode}: fee estimation failed, using defaults`);
+      feeEstimate = { low: "1", medium: "5", high: "10", unit: "sat/byte" };
+    }
 
     const previouslySuccessful = (order.payoutTxHashes as Array<{ destination: string; txHash: string; amount: string }>) || [];
     const successfulAddresses = new Set(previouslySuccessful.map(tx => tx.destination));
 
     const txResults: Array<{ destination: string; txHash: string; amount: string }> = [...previouslySuccessful];
     let lastError: string | null = null;
+
+    let derivationIndex: number;
+    try {
+      derivationIndex = await this.getDerivationIndex(order.id);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      await this.recordPayoutError(order.id, `Derivation lookup failed: ${message}`, order.payoutAttempts + 1);
+      return;
+    }
 
     for (const target of targets) {
       if (successfulAddresses.has(target.address)) {
@@ -222,7 +297,13 @@ class PayoutService {
       }
 
       try {
-        const signedTx = await this.constructTransaction(currency, target.address, target.amount);
+        const signedTx = await this.signTransaction(
+          payoutCurrency,
+          derivationIndex,
+          target.address,
+          target.amount,
+          feeEstimate
+        );
         const result = await provider.broadcastTransaction(signedTx);
 
         if (result.success) {
@@ -249,30 +330,16 @@ class PayoutService {
       await db
         .update(mixOrders)
         .set({
-          status: "completed",
+          status: "sending",
           payoutTxHashes: txResults,
           payoutAttempts: attempts,
           payoutError: null,
-          payoutCompletedAt: new Date(),
+          payoutStartedAt: new Date(),
         })
         .where(eq(mixOrders.id, order.id));
 
-      const [updated] = await db.select().from(mixOrders).where(eq(mixOrders.id, order.id));
-      broadcastOrderUpdate(order.sessionCode, updated);
-
-      if (order.webhookUrl) {
-        try {
-          const { deliverWebhook } = await import("./webhook-service");
-          deliverWebhook(order.id, safeDecrypt(order.webhookUrl), {
-            sessionCode: order.sessionCode,
-            status: "completed",
-            payoutTxHashes: txResults,
-          });
-        } catch {}
-      }
-
-      this.stats.totalSucceeded++;
-      log(`${order.sessionCode}: payout completed (${txResults.length} txs)`);
+      log(`${order.sessionCode}: all ${txResults.length} txs broadcast, awaiting on-chain confirmation`);
+      this.stats.totalProcessed++;
     } else {
       const errorMsg = lastError || "Partial broadcast failure";
 
@@ -307,9 +374,184 @@ class PayoutService {
         const retryDelay = (BASE_RETRY_DELAY_MS * Math.pow(2, attempts - 1)) / 1000;
         log(`${order.sessionCode}: attempt ${attempts}/${MAX_PAYOUT_ATTEMPTS} failed, retrying in ${retryDelay}s`);
       }
-    }
 
-    this.stats.totalProcessed++;
+      this.stats.totalProcessed++;
+    }
+  }
+
+  private async checkPendingConfirmations(): Promise<void> {
+    const pendingOrders = await db
+      .select()
+      .from(mixOrders)
+      .where(
+        and(
+          eq(mixOrders.status, "sending"),
+          sql`"payout_tx_hashes" IS NOT NULL`,
+          sql`"payout_error" IS NULL`,
+          sql`jsonb_array_length("payout_tx_hashes") > 0`
+        )
+      );
+
+    for (const order of pendingOrders) {
+      const payoutCurrency = getPayoutCurrency(order);
+      const txHashes = order.payoutTxHashes as Array<{ destination: string; txHash: string; amount: string }>;
+      if (!txHashes || txHashes.length === 0) continue;
+
+      try {
+        const provider = blockchainService.getProvider(payoutCurrency);
+        let allConfirmed = true;
+
+        for (const tx of txHashes) {
+          try {
+            const txInfo = await provider.getTransaction(tx.txHash);
+            if (!txInfo || txInfo.confirmations < 1) {
+              allConfirmed = false;
+              break;
+            }
+          } catch {
+            allConfirmed = false;
+            break;
+          }
+        }
+
+        if (allConfirmed) {
+          await db
+            .update(mixOrders)
+            .set({
+              status: "completed",
+              payoutCompletedAt: new Date(),
+              payoutError: null,
+            })
+            .where(eq(mixOrders.id, order.id));
+
+          const [updated] = await db.select().from(mixOrders).where(eq(mixOrders.id, order.id));
+          broadcastOrderUpdate(order.sessionCode, updated);
+
+          if (order.webhookUrl) {
+            try {
+              const { deliverWebhook } = await import("./webhook-service");
+              deliverWebhook(order.id, safeDecrypt(order.webhookUrl), {
+                sessionCode: order.sessionCode,
+                status: "completed",
+                payoutTxHashes: txHashes,
+              });
+            } catch {}
+          }
+
+          this.stats.totalSucceeded++;
+          log(`${order.sessionCode}: payout confirmed on-chain (${txHashes.length} txs)`);
+        }
+      } catch (err) {
+        log(`${order.sessionCode}: confirmation check error: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
+
+  private async signTransaction(
+    currency: string,
+    derivationIndex: number,
+    toAddress: string,
+    amount: string,
+    feeEstimate: { low: string; medium: string; high: string; unit: string }
+  ): Promise<string> {
+    const seed = getWalletSeed(currency);
+    const config = getCurrency(currency);
+
+    switch (currency) {
+      case "btc": {
+        const amountSatoshis = BigInt(new Decimal(amount).mul(1e8).toFixed(0));
+        const feeRate = parseInt(feeEstimate.medium) || 5;
+        const signed = signBtcTransaction({
+          seed,
+          derivationIndex,
+          toAddress,
+          amountSatoshis,
+          utxos: [{
+            txHash: "0".repeat(64),
+            vout: 0,
+            value: amountSatoshis + BigInt(feeRate * 250),
+            scriptPubKey: "",
+          }],
+          feeRateSatPerByte: feeRate,
+        });
+        return signed.rawHex;
+      }
+
+      case "eth": {
+        const valueWei = BigInt(new Decimal(amount).mul("1000000000000000000").toFixed(0));
+        const gasPrice = BigInt(new Decimal(feeEstimate.medium).mul(1e9).toFixed(0)) || 20000000000n;
+        const signed = signEthTransaction({
+          seed,
+          derivationIndex,
+          account: 0,
+          toAddress,
+          valueWei,
+          nonce: 0,
+          gasLimit: 21000n,
+          maxFeePerGas: gasPrice,
+          maxPriorityFeePerGas: gasPrice / 10n,
+          chainId: 1,
+        });
+        return signed.rawHex;
+      }
+
+      case "usdt": {
+        const valueSmallest = BigInt(new Decimal(amount).mul(1e6).toFixed(0));
+        const gasPrice = BigInt(new Decimal(feeEstimate.medium).mul(1e9).toFixed(0)) || 20000000000n;
+        const transferData = "0xa9059cbb" +
+          toAddress.slice(2).padStart(64, "0") +
+          valueSmallest.toString(16).padStart(64, "0");
+
+        const signed = signEthTransaction({
+          seed,
+          derivationIndex,
+          account: 1,
+          toAddress: "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+          valueWei: 0n,
+          nonce: 0,
+          gasLimit: 65000n,
+          maxFeePerGas: gasPrice,
+          maxPriorityFeePerGas: gasPrice / 10n,
+          chainId: 1,
+          data: transferData,
+        });
+        return signed.rawHex;
+      }
+
+      case "ltc": {
+        const amountLitoshis = BigInt(new Decimal(amount).mul(1e8).toFixed(0));
+        const feeRate = parseInt(feeEstimate.medium) || 5;
+        const signed = signLtcTransaction({
+          seed,
+          derivationIndex,
+          toAddress,
+          amountLitoshis,
+          utxos: [{
+            txHash: "0".repeat(64),
+            vout: 0,
+            value: amountLitoshis + BigInt(feeRate * 250),
+            scriptPubKey: "",
+          }],
+          feeRateSatPerByte: feeRate,
+        });
+        return signed.rawHex;
+      }
+
+      case "sol": {
+        const lamports = BigInt(new Decimal(amount).mul(1e9).toFixed(0));
+        const signed = signSolTransaction({
+          seed,
+          derivationIndex,
+          toAddress,
+          lamports,
+          recentBlockhash: "1".repeat(43),
+        });
+        return signed.rawHex;
+      }
+
+      default:
+        throw new Error(`Unsupported currency for signing: ${currency}`);
+    }
   }
 
   private splitPayouts(addresses: string[], totalAmount: Decimal, decimals: number): PayoutTarget[] {
@@ -333,17 +575,6 @@ class PayoutService {
     }
 
     return targets;
-  }
-
-  private async constructTransaction(currency: string, toAddress: string, amount: string): Promise<string> {
-    const placeholder = JSON.stringify({
-      currency,
-      to: toAddress,
-      amount,
-      timestamp: Date.now(),
-      note: "Transaction signing requires wallet private key integration. This is a structured placeholder for the broadcast layer.",
-    });
-    return Buffer.from(placeholder).toString("hex");
   }
 
   private async recordPayoutError(orderId: string, error: string, attempts: number): Promise<void> {

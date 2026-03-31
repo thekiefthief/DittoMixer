@@ -448,7 +448,8 @@ export default function AdminPage() {
                             {order.payoutTxHashes && order.payoutTxHashes.length > 0 ? (
                               <div className="space-y-0.5">
                                 {order.payoutTxHashes.map((tx: any, i: number) => {
-                                  const cc = CURRENCY_REGISTRY[order.currency];
+                                  const payoutCurr = (order.outputCurrency && order.outputCurrency !== order.currency) ? order.outputCurrency : order.currency;
+                                  const cc = CURRENCY_REGISTRY[payoutCurr];
                                   const url = cc?.explorerTxUrl ? `${cc.explorerTxUrl}${tx.txHash}` : null;
                                   return (
                                     <div key={i}>

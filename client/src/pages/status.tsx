@@ -380,7 +380,8 @@ export default function StatusPage() {
                   </div>
                   <div className="space-y-3">
                     {order.payoutTxHashes.map((tx: { destination: string; txHash: string; amount: string }, i: number) => {
-                      const currencyConfig = CURRENCY_REGISTRY[order.currency];
+                      const payoutCurrency = (order.outputCurrency && order.outputCurrency !== order.currency) ? order.outputCurrency : order.currency;
+                      const currencyConfig = CURRENCY_REGISTRY[payoutCurrency];
                       const explorerUrl = currencyConfig?.explorerTxUrl ? `${currencyConfig.explorerTxUrl}${tx.txHash}` : null;
                       return (
                         <div key={i} className="space-y-1" data-testid={`payout-tx-${i}`}>

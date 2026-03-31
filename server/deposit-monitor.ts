@@ -1,6 +1,6 @@
 import { db, pool } from "./db";
 import { mixOrders, stakes, depositTransactions, liquidityPool } from "@shared/schema";
-import { eq, and, or, isNull } from "drizzle-orm";
+import { eq, and, sql, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "@shared/schema";
 import { blockchainService } from "./blockchain/index";
@@ -45,6 +45,9 @@ interface PendingDeposit {
   currency: string;
   expectedAmount: string;
   depositAddress: string;
+  existingDepositTxId: string | null;
+  previousBalance: Decimal;
+  detectedAtBlock: number | null;
 }
 
 export interface DepositMonitorStats {
@@ -58,6 +61,16 @@ export interface DepositMonitorStats {
   pollCount: number;
   errorCount: number;
   lastError: string | null;
+}
+
+export interface DepositProgress {
+  orderId?: string;
+  stakeId?: string;
+  amountDetected: string;
+  expectedAmount: string;
+  confirmations: number;
+  requiredConfirmations: number;
+  confirmed: boolean;
 }
 
 class DepositMonitor {
@@ -102,6 +115,46 @@ class DepositMonitor {
     return { ...this.stats };
   }
 
+  async getDepositProgressForOrders(orderIds: string[]): Promise<Map<string, DepositProgress>> {
+    if (orderIds.length === 0) return new Map();
+    const rows = await db.select().from(depositTransactions).where(
+      inArray(depositTransactions.orderId, orderIds)
+    );
+    const map = new Map<string, DepositProgress>();
+    for (const row of rows) {
+      if (!row.orderId) continue;
+      map.set(row.orderId, {
+        orderId: row.orderId,
+        amountDetected: row.amountDetected,
+        expectedAmount: "0",
+        confirmations: row.confirmations,
+        requiredConfirmations: row.requiredConfirmations,
+        confirmed: row.confirmed === "true",
+      });
+    }
+    return map;
+  }
+
+  async getDepositProgressForStakes(stakeIds: string[]): Promise<Map<string, DepositProgress>> {
+    if (stakeIds.length === 0) return new Map();
+    const rows = await db.select().from(depositTransactions).where(
+      inArray(depositTransactions.stakeId, stakeIds)
+    );
+    const map = new Map<string, DepositProgress>();
+    for (const row of rows) {
+      if (!row.stakeId) continue;
+      map.set(row.stakeId, {
+        stakeId: row.stakeId,
+        amountDetected: row.amountDetected,
+        expectedAmount: "0",
+        confirmations: row.confirmations,
+        requiredConfirmations: row.requiredConfirmations,
+        confirmed: row.confirmed === "true",
+      });
+    }
+    return map;
+  }
+
   private async poll(): Promise<void> {
     if (this.polling) return;
     this.polling = true;
@@ -111,16 +164,10 @@ class DepositMonitor {
       const pendingDeposits = await this.getPendingDeposits();
       this.stats.pendingOrderCount = pendingDeposits.filter(d => d.type === "order").length;
       this.stats.pendingStakeCount = pendingDeposits.filter(d => d.type === "stake").length;
-
-      const unconfirmed = await this.getUnconfirmedDeposits();
-      this.stats.unconfirmedDepositCount = unconfirmed.length;
+      this.stats.unconfirmedDepositCount = pendingDeposits.filter(d => d.existingDepositTxId !== null).length;
 
       for (const deposit of pendingDeposits) {
-        await this.checkDeposit(deposit);
-      }
-
-      for (const depTx of unconfirmed) {
-        await this.updateConfirmations(depTx);
+        await this.checkAndUpdateDeposit(deposit);
       }
 
       this.stats.pollCount++;
@@ -140,19 +187,15 @@ class DepositMonitor {
     const results: PendingDeposit[] = [];
 
     const pendingOrders = await db.select().from(mixOrders).where(
-      and(eq(mixOrders.status, "pending"))
+      eq(mixOrders.status, "pending")
     );
 
     for (const order of pendingOrders) {
       if (new Date(order.createdAt) < cutoff) continue;
-      const existingDepTx = await db.select().from(depositTransactions).where(
-        and(eq(depositTransactions.orderId, order.id), eq(depositTransactions.confirmed, "false"))
+
+      const [depTx] = await db.select().from(depositTransactions).where(
+        eq(depositTransactions.orderId, order.id)
       );
-      if (existingDepTx.length > 0) continue;
-      const confirmedDepTx = await db.select().from(depositTransactions).where(
-        and(eq(depositTransactions.orderId, order.id), eq(depositTransactions.confirmed, "true"))
-      );
-      if (confirmedDepTx.length > 0) continue;
 
       results.push({
         type: "order",
@@ -161,6 +204,9 @@ class DepositMonitor {
         currency: order.currency,
         expectedAmount: order.amount,
         depositAddress: safeDecrypt(order.depositAddress),
+        existingDepositTxId: depTx?.id ?? null,
+        previousBalance: depTx ? new Decimal(depTx.amountDetected) : new Decimal(0),
+        detectedAtBlock: depTx?.detectedAtBlock ?? null,
       });
     }
 
@@ -170,14 +216,10 @@ class DepositMonitor {
 
     for (const stake of pendingStakes) {
       if (new Date(stake.createdAt) < cutoff) continue;
-      const existingDepTx = await db.select().from(depositTransactions).where(
-        and(eq(depositTransactions.stakeId, stake.id), eq(depositTransactions.confirmed, "false"))
+
+      const [depTx] = await db.select().from(depositTransactions).where(
+        eq(depositTransactions.stakeId, stake.id)
       );
-      if (existingDepTx.length > 0) continue;
-      const confirmedDepTx = await db.select().from(depositTransactions).where(
-        and(eq(depositTransactions.stakeId, stake.id), eq(depositTransactions.confirmed, "true"))
-      );
-      if (confirmedDepTx.length > 0) continue;
 
       results.push({
         type: "stake",
@@ -186,136 +228,114 @@ class DepositMonitor {
         currency: stake.currency,
         expectedAmount: stake.amount,
         depositAddress: safeDecrypt(stake.depositAddress),
+        existingDepositTxId: depTx?.id ?? null,
+        previousBalance: depTx ? new Decimal(depTx.amountDetected) : new Decimal(0),
+        detectedAtBlock: depTx?.detectedAtBlock ?? null,
       });
     }
 
     return results;
   }
 
-  private async getUnconfirmedDeposits(): Promise<schema.DepositTransaction[]> {
-    return db.select().from(depositTransactions).where(
-      eq(depositTransactions.confirmed, "false")
-    );
-  }
-
-  private async checkDeposit(deposit: PendingDeposit): Promise<void> {
+  private async checkAndUpdateDeposit(deposit: PendingDeposit): Promise<void> {
     const provider = blockchainService.getProvider(deposit.currency);
     if (!provider.supportsBalanceQuery) return;
 
     try {
       const balanceStr = await provider.getBalance(deposit.depositAddress);
       const balance = new Decimal(balanceStr);
-
-      if (balance.lte(0)) return;
-
-      const blockHeight = await provider.getBlockHeight();
+      const currentBlock = await provider.getBlockHeight();
       const requiredConfs = CONFIRMATION_REQUIREMENTS[deposit.currency] ?? 6;
+      const expected = new Decimal(deposit.expectedAmount);
 
-      const insertData: Record<string, unknown> = {
-        currency: deposit.currency,
-        address: deposit.depositAddress,
-        amountDetected: balance.toFixed(8),
-        confirmations: 0,
-        requiredConfirmations: requiredConfs,
-        confirmed: "false",
-        detectedAtBlock: blockHeight,
-        updatedAt: new Date(),
-      };
+      if (balance.lte(0) && !deposit.existingDepositTxId) return;
 
-      if (deposit.type === "order") {
-        insertData.orderId = deposit.id;
-      } else {
-        insertData.stakeId = deposit.id;
+      if (!deposit.existingDepositTxId && balance.gt(0)) {
+        const insertData: Record<string, unknown> = {
+          currency: deposit.currency,
+          address: deposit.depositAddress,
+          amountDetected: balance.toFixed(8),
+          confirmations: 0,
+          requiredConfirmations: requiredConfs,
+          confirmed: "false",
+          detectedAtBlock: currentBlock,
+          updatedAt: new Date(),
+        };
+
+        if (deposit.type === "order") {
+          insertData.orderId = deposit.id;
+        } else {
+          insertData.stakeId = deposit.id;
+        }
+
+        await db.insert(depositTransactions).values(insertData as typeof depositTransactions.$inferInsert);
+
+        const partialMsg = balance.lt(expected)
+          ? ` (partial: ${balance.toFixed(8)}/${expected.toFixed(8)})`
+          : "";
+
+        log(`Deposit detected for ${deposit.type} ${deposit.sessionCode}: ${balance.toFixed(8)} ${deposit.currency.toUpperCase()}${partialMsg} — awaiting ${requiredConfs} confirmations`);
+
+        broadcastOrderUpdate(deposit.sessionCode, {
+          type: "deposit_detected",
+          sessionCode: deposit.sessionCode,
+          amountDetected: balance.toFixed(8),
+          expectedAmount: deposit.expectedAmount,
+          confirmations: 0,
+          requiredConfirmations: requiredConfs,
+        });
+        return;
       }
 
-      await db.insert(depositTransactions).values(insertData as typeof depositTransactions.$inferInsert);
+      if (deposit.existingDepositTxId) {
+        const detectedBlock = deposit.detectedAtBlock ?? currentBlock;
+        const confirmations = Math.max(0, currentBlock - detectedBlock + 1);
 
-      const expected = new Decimal(deposit.expectedAmount);
-      const partialMsg = balance.lt(expected)
-        ? ` (partial: ${balance.toFixed(8)}/${expected.toFixed(8)})`
-        : "";
+        await db.update(depositTransactions)
+          .set({
+            confirmations,
+            amountDetected: balance.toFixed(8),
+            updatedAt: new Date(),
+          })
+          .where(eq(depositTransactions.id, deposit.existingDepositTxId));
 
-      log(`Deposit detected for ${deposit.type} ${deposit.sessionCode}: ${balance.toFixed(8)} ${deposit.currency.toUpperCase()}${partialMsg} — awaiting ${requiredConfs} confirmations`);
+        if (confirmations >= requiredConfs && balance.gte(expected)) {
+          await db.update(depositTransactions)
+            .set({ confirmed: "true", confirmations, amountDetected: balance.toFixed(8), updatedAt: new Date() })
+            .where(eq(depositTransactions.id, deposit.existingDepositTxId));
 
-      broadcastOrderUpdate(deposit.sessionCode, {
-        type: "deposit_detected",
-        sessionCode: deposit.sessionCode,
-        amountDetected: balance.toFixed(8),
-        expectedAmount: deposit.expectedAmount,
-        confirmations: 0,
-        requiredConfirmations: requiredConfs,
-      });
+          this.stats.totalConfirmedDeposits++;
+
+          if (deposit.type === "order") {
+            await this.confirmOrderDeposit(deposit.id, balance, confirmations);
+          } else {
+            await this.confirmStakeDeposit(deposit.id, balance, confirmations);
+          }
+        } else if (confirmations >= requiredConfs && balance.lt(expected)) {
+          broadcastOrderUpdate(deposit.sessionCode, {
+            type: "partial_deposit",
+            sessionCode: deposit.sessionCode,
+            amountDetected: balance.toFixed(8),
+            expectedAmount: deposit.expectedAmount,
+            remaining: expected.minus(balance).toFixed(8),
+            confirmations,
+          });
+
+          log(`Partial deposit for ${deposit.type} ${deposit.sessionCode}: ${balance.toFixed(8)}/${expected.toFixed(8)} ${deposit.currency.toUpperCase()} — awaiting more funds`);
+        } else {
+          broadcastOrderUpdate(deposit.sessionCode, {
+            type: "confirmation_update",
+            sessionCode: deposit.sessionCode,
+            confirmations,
+            requiredConfirmations: requiredConfs,
+            amountDetected: balance.toFixed(8),
+          });
+        }
+      }
     } catch (err) {
       if (err instanceof Error && !err.message.includes("rate limit") && !err.message.includes("failed: 400")) {
         console.error(`[deposit-monitor] Error checking ${deposit.currency} deposit for ${deposit.sessionCode}:`, err.message);
       }
-    }
-  }
-
-  private async updateConfirmations(depTx: schema.DepositTransaction): Promise<void> {
-    const provider = blockchainService.getProvider(depTx.currency);
-    if (!provider.supportsBalanceQuery) return;
-
-    try {
-      const currentBlock = await provider.getBlockHeight();
-      const detectedBlock = depTx.detectedAtBlock ?? currentBlock;
-      const confirmations = Math.max(0, currentBlock - detectedBlock + 1);
-
-      const address = depTx.address;
-      const balanceStr = await provider.getBalance(address);
-      const currentBalance = new Decimal(balanceStr);
-
-      await db.update(depositTransactions)
-        .set({
-          confirmations,
-          amountDetected: currentBalance.toFixed(8),
-          updatedAt: new Date(),
-        })
-        .where(eq(depositTransactions.id, depTx.id));
-
-      const sessionCode = await this.getSessionCode(depTx);
-
-      if (confirmations >= depTx.requiredConfirmations) {
-        await this.confirmDeposit(depTx, currentBalance, confirmations);
-      } else if (sessionCode) {
-        broadcastOrderUpdate(sessionCode, {
-          type: "confirmation_update",
-          sessionCode,
-          confirmations,
-          requiredConfirmations: depTx.requiredConfirmations,
-          amountDetected: currentBalance.toFixed(8),
-        });
-      }
-    } catch (err) {
-      if (err instanceof Error && !err.message.includes("rate limit")) {
-        console.error(`[deposit-monitor] Error updating confirmations for deposit ${depTx.id}:`, err.message);
-      }
-    }
-  }
-
-  private async getSessionCode(depTx: schema.DepositTransaction): Promise<string | null> {
-    if (depTx.orderId) {
-      const [order] = await db.select({ sessionCode: mixOrders.sessionCode }).from(mixOrders).where(eq(mixOrders.id, depTx.orderId));
-      return order?.sessionCode ?? null;
-    }
-    if (depTx.stakeId) {
-      const [stake] = await db.select({ sessionCode: stakes.sessionCode }).from(stakes).where(eq(stakes.id, depTx.stakeId));
-      return stake?.sessionCode ?? null;
-    }
-    return null;
-  }
-
-  private async confirmDeposit(depTx: schema.DepositTransaction, amount: Decimal, confirmations: number): Promise<void> {
-    await db.update(depositTransactions)
-      .set({ confirmed: "true", confirmations, amountDetected: amount.toFixed(8), updatedAt: new Date() })
-      .where(eq(depositTransactions.id, depTx.id));
-
-    this.stats.totalConfirmedDeposits++;
-
-    if (depTx.orderId) {
-      await this.confirmOrderDeposit(depTx.orderId, amount, confirmations);
-    } else if (depTx.stakeId) {
-      await this.confirmStakeDeposit(depTx.stakeId, amount, confirmations);
     }
   }
 
@@ -325,23 +345,12 @@ class DepositMonitor {
 
     const expected = new Decimal(order.amount);
 
-    if (depositAmount.lt(expected)) {
-      log(`Partial deposit confirmed for order ${order.sessionCode}: ${depositAmount.toFixed(8)}/${expected.toFixed(8)} ${order.currency.toUpperCase()} — keeping pending`);
-      broadcastOrderUpdate(order.sessionCode, {
-        type: "partial_deposit",
-        sessionCode: order.sessionCode,
-        amountDetected: depositAmount.toFixed(8),
-        expectedAmount: order.amount,
-        remaining: expected.minus(depositAmount).toFixed(8),
-        confirmations,
-      });
-      return;
-    }
-
-    const [updated] = await db.update(mixOrders)
-      .set({ status: "received" })
-      .where(eq(mixOrders.id, orderId))
-      .returning();
+    await db.update(mixOrders)
+      .set({
+        status: "received",
+        totalReceived: depositAmount.toFixed(8),
+      })
+      .where(eq(mixOrders.id, orderId));
 
     if (depositAmount.gt(expected)) {
       const excess = depositAmount.minus(expected);
@@ -354,7 +363,7 @@ class DepositMonitor {
       type: "orderUpdate",
       sessionCode: order.sessionCode,
       status: "received",
-      amountDetected: depositAmount.toFixed(8),
+      totalReceived: depositAmount.toFixed(8),
       confirmations,
     });
   }
@@ -362,21 +371,6 @@ class DepositMonitor {
   private async confirmStakeDeposit(stakeId: string, depositAmount: Decimal, confirmations: number): Promise<void> {
     const [stake] = await db.select().from(stakes).where(eq(stakes.id, stakeId));
     if (!stake || stake.status !== "pending") return;
-
-    const expected = new Decimal(stake.amount);
-
-    if (depositAmount.lt(expected)) {
-      log(`Partial deposit for stake ${stake.sessionCode}: ${depositAmount.toFixed(8)}/${expected.toFixed(8)} ${stake.currency.toUpperCase()} — keeping pending`);
-      broadcastOrderUpdate(stake.sessionCode, {
-        type: "partial_deposit",
-        sessionCode: stake.sessionCode,
-        amountDetected: depositAmount.toFixed(8),
-        expectedAmount: stake.amount,
-        remaining: expected.minus(depositAmount).toFixed(8),
-        confirmations,
-      });
-      return;
-    }
 
     const client = await pool.connect();
     try {

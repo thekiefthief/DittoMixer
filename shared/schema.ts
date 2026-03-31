@@ -40,7 +40,7 @@ export const stakes = pgTable("stakes", {
   currency: text("currency").notNull(),
   amount: numeric("amount", { precision: 18, scale: 8 }).notNull(),
   rewardBalance: numeric("reward_balance", { precision: 18, scale: 8 }).notNull().default("0"),
-  status: text("status").notNull().default("active"),
+  status: text("status").notNull().default("pending"),
   depositAddress: text("deposit_address").notNull(),
   stakerAddress: text("staker_address"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

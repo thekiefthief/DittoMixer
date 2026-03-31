@@ -113,6 +113,8 @@ export function registerAdminRoutes(app: Express): void {
       }
 
       const recentOrders = await db.select().from(mixOrders).orderBy(desc(mixOrders.createdAt)).limit(10);
+      const recentOrderIds = recentOrders.map(o => o.id);
+      const orderDepositProgress = await depositMonitor.getDepositProgressForOrders(recentOrderIds);
 
       const statusCounts = await db.select({
         status: mixOrders.status,
@@ -148,6 +150,7 @@ export function registerAdminRoutes(app: Express): void {
         pools,
         recentOrders: recentOrders.map(o => {
           const masked = maskOrderForAdmin(o);
+          const progress = orderDepositProgress.get(o.id);
           return {
             sessionCode: o.sessionCode,
             currency: o.currency,
@@ -162,7 +165,14 @@ export function registerAdminRoutes(app: Express): void {
             swapPriceImpact: o.swapPriceImpact,
             swapEstimatedOutput: o.swapEstimatedOutput,
             swapRoute: o.swapRoute,
+            totalReceived: o.totalReceived,
             createdAt: o.createdAt,
+            depositProgress: progress ? {
+              amountDetected: progress.amountDetected,
+              confirmations: progress.confirmations,
+              requiredConfirmations: progress.requiredConfirmations,
+              confirmed: progress.confirmed,
+            } : null,
           };
         }),
       });

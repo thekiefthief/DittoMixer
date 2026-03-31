@@ -336,7 +336,7 @@ export default function StatusPage() {
                   <span className="font-mono font-bold gradient-text text-lg">
                     {order.swapEstimatedOutput
                       ? `${parseFloat(order.swapEstimatedOutput).toFixed(6)} ${findTokenByAddress(order.swapOutputToken || "")?.symbol || "ERC-20"}`
-                      : `${order.totalReceived || (parseFloat(order.amount) - parseFloat(order.serviceFee) - parseFloat(order.networkFee)).toFixed(8)} ${(order.outputCurrency || order.currency).toUpperCase()}`
+                      : `${(parseFloat(order.amount) - parseFloat(order.serviceFee) - parseFloat(order.networkFee)).toFixed(8)} ${(order.outputCurrency || order.currency).toUpperCase()}`
                     }
                   </span>
                 </div>

@@ -313,7 +313,7 @@ export function registerAdminRoutes(app: Express): void {
           detectedAtBlock: 0,
           txHash: txHash || null,
           updatedAt: new Date(),
-        });
+        }).onConflictDoNothing();
 
         await db.update(mixOrders)
           .set({ status: "received", totalReceived: depositAmount.toFixed(8) })
@@ -345,7 +345,7 @@ export function registerAdminRoutes(app: Express): void {
           detectedAtBlock: 0,
           txHash: txHash || null,
           updatedAt: new Date(),
-        });
+        }).onConflictDoNothing();
 
         await depositMonitor.manualConfirmStake(stake.id, depositAmount);
         return res.json({ message: `Stake deposit manually confirmed for ${sessionCode}`, amount: depositAmount.toFixed(8) });

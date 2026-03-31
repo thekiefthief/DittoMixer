@@ -128,6 +128,8 @@ export const depositTransactions = pgTable("deposit_transactions", {
   index("deposit_tx_stake_idx").on(table.stakeId),
   index("deposit_tx_confirmed_idx").on(table.confirmed),
   index("deposit_tx_address_idx").on(table.address),
+  uniqueIndex("deposit_tx_order_unique_idx").on(table.orderId).where(sql`order_id IS NOT NULL`),
+  uniqueIndex("deposit_tx_stake_unique_idx").on(table.stakeId).where(sql`stake_id IS NOT NULL`),
 ]);
 
 export type DepositTransaction = typeof depositTransactions.$inferSelect;

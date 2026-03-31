@@ -160,6 +160,20 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - **Crypto libs**: `@scure/bip32` (HD key derivation), `@scure/bip39` (mnemonic→seed), `@noble/hashes` (SHA-256, RIPEMD-160, Keccak-256), `@noble/curves` (secp256k1, ed25519), `@scure/base` (bech32), `bs58` (base58), `ed25519-hd-key` (Solana HD derivation)
 - **Validation**: Generated addresses are validated against the currency registry regex patterns at derivation time
 
+## Payout Execution Engine
+- **Module**: `server/payout-service.ts` — background service that processes outgoing payouts for completed mix orders
+- **Delay scheduling**: Orders become eligible for payout after their `delayMinutes` elapses past deposit confirmation (`received` status)
+- **Status transitions**: received → mixing (delay elapsed, processing started) → sending (broadcasting txs) → completed (all txs confirmed) or failed (max retries exhausted)
+- **Multi-destination split**: Net payout amount (received - serviceFee - networkFee) is split equally across all destination addresses, with rounding dust assigned to the last address
+- **Retry logic**: Up to 3 attempts with exponential backoff (10s, 20s, 40s). Failed orders marked with `payoutError` for admin visibility
+- **XMR manual flow**: Monero payouts require wallet-rpc and cannot be auto-signed; orders stay in `sending` status for manual completion
+- **Transaction construction**: Placeholder signing layer (real signing requires private key integration per chain)
+- **Admin endpoints**: `POST /api/admin/payout/complete` for manual payout completion (XMR or failed orders)
+- **Schema fields on `mix_orders`**: `payoutTxHashes` (jsonb array of {destination, txHash, amount}), `payoutAttempts`, `payoutError`, `payoutCompletedAt`, `payoutStartedAt`
+- **Explorer links**: Each currency has `explorerTxUrl` and `explorerAddressUrl` in the currency registry; status page and admin dashboard show clickable explorer links for payout transactions
+- **Frontend**: Status page shows "Payout Transactions" card with explorer links; Admin dashboard shows Payout column with tx links, attempt counts, and error messages
+- **Stats**: `payoutService` field in `/api/admin/stats` shows totalProcessed, totalSucceeded, totalFailed, lastRunAt, running status
+
 ## Key Files
 - `shared/schema.ts` - Data models (mixOrders, stakes, liquidityPool, referralCodes, webhookDeliveries tables), Zod validation schemas
 - `shared/currencies.ts` - Centralized currency registry defining all supported currencies (symbol, name, fees, address regex, mock address config, owner wallets)
@@ -193,6 +207,7 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - `server/wallet/derive-eth.ts` - ETH/USDT BIP44 secp256k1 → keccak256 → EIP-55 address derivation
 - `server/wallet/derive-sol.ts` - SOL BIP44 ed25519 → base58 address derivation
 - `server/wallet/derive-xmr.ts` - XMR deterministic placeholder (pending wallet RPC integration)
+- `server/payout-service.ts` - Payout execution engine: delay scheduling, multi-destination split, retry with exponential backoff, explorer link data
 - `server/storage.ts` - Database operations via Drizzle (IStorage interface + DatabaseStorage)
 - `server/db.ts` - PostgreSQL connection pool
 - `server/seed.ts` - Seed data for demo orders, stakes, and liquidity pool

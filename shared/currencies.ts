@@ -11,6 +11,8 @@ export interface CurrencyConfig {
   mockAddressChars: string;
   ownerWallet: string;
   decimals: number;
+  explorerTxUrl: string;
+  explorerAddressUrl: string;
 }
 
 export const CURRENCY_REGISTRY: Record<string, CurrencyConfig> = {
@@ -27,6 +29,8 @@ export const CURRENCY_REGISTRY: Record<string, CurrencyConfig> = {
     mockAddressChars: "abcdefghijklmnopqrstuvwxyz023456789",
     ownerWallet: "bc1qownerwallet000000000000000000000000000",
     decimals: 8,
+    explorerTxUrl: "https://mempool.space/tx/",
+    explorerAddressUrl: "https://mempool.space/address/",
   },
   eth: {
     symbol: "ETH",
@@ -41,6 +45,8 @@ export const CURRENCY_REGISTRY: Record<string, CurrencyConfig> = {
     mockAddressChars: "abcdef0123456789",
     ownerWallet: "0x000000000000000000000000000000000000dead",
     decimals: 18,
+    explorerTxUrl: "https://etherscan.io/tx/",
+    explorerAddressUrl: "https://etherscan.io/address/",
   },
   ltc: {
     symbol: "LTC",
@@ -55,6 +61,8 @@ export const CURRENCY_REGISTRY: Record<string, CurrencyConfig> = {
     mockAddressChars: "abcdefghijklmnopqrstuvwxyz023456789",
     ownerWallet: "ltc1qownerwallet0000000000000000000000000",
     decimals: 8,
+    explorerTxUrl: "https://litecoinspace.org/tx/",
+    explorerAddressUrl: "https://litecoinspace.org/address/",
   },
   xmr: {
     symbol: "XMR",
@@ -69,6 +77,8 @@ export const CURRENCY_REGISTRY: Record<string, CurrencyConfig> = {
     mockAddressChars: "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz",
     ownerWallet: "4A111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
     decimals: 12,
+    explorerTxUrl: "https://xmrchain.net/tx/",
+    explorerAddressUrl: "https://xmrchain.net/search?value=",
   },
   sol: {
     symbol: "SOL",
@@ -83,6 +93,8 @@ export const CURRENCY_REGISTRY: Record<string, CurrencyConfig> = {
     mockAddressChars: "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz",
     ownerWallet: "So111111111111111111111111111111111111111111",
     decimals: 9,
+    explorerTxUrl: "https://solscan.io/tx/",
+    explorerAddressUrl: "https://solscan.io/account/",
   },
   usdt: {
     symbol: "USDT",
@@ -97,6 +109,8 @@ export const CURRENCY_REGISTRY: Record<string, CurrencyConfig> = {
     mockAddressChars: "abcdef0123456789",
     ownerWallet: "0x0000000000000000000000000000000000000001",
     decimals: 6,
+    explorerTxUrl: "https://etherscan.io/tx/",
+    explorerAddressUrl: "https://etherscan.io/address/",
   },
 };
 

@@ -17,6 +17,7 @@ import { useOrderWebSocket } from "@/hooks/use-websocket";
 import { SEO } from "@/components/seo";
 import { findTokenByAddress } from "@shared/uniswap-tokens";
 import { EncryptionBadge, EncryptionIndicator } from "@/components/encryption-badge";
+import { CURRENCY_REGISTRY } from "@shared/currencies";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
   pending: { label: "Awaiting Deposit", color: "pop-coral", progress: 10 },
@@ -42,7 +43,10 @@ export default function StatusPage() {
     }
   }, [codeFromUrl]);
 
-  const { data: order, isLoading, error, refetch } = useQuery<MixOrder & { depositProgress?: { amountDetected: string; expectedAmount: string; confirmations: number; requiredConfirmations: number; confirmed: boolean } | null }>({
+  const { data: order, isLoading, error, refetch } = useQuery<MixOrder & {
+    depositProgress?: { amountDetected: string; expectedAmount: string; confirmations: number; requiredConfirmations: number; confirmed: boolean } | null;
+    payoutTxHashes?: Array<{ destination: string; txHash: string; amount: string }> | null;
+  }>({
     queryKey: ["/api/mix", searchCode],
     enabled: searchCode.length > 0,
     refetchInterval: searchCode ? 10000 : false,
@@ -367,6 +371,46 @@ export default function StatusPage() {
                   ))}
                 </div>
               </Card>
+
+              {order.payoutTxHashes && order.payoutTxHashes.length > 0 && (
+                <Card className="p-5 memphis-card border-l-4 border-l-green-400" data-testid="payout-tx-card">
+                  <div className="flex items-center gap-2 mb-3">
+                    <ExternalLink className="w-4 h-4 text-green-500" />
+                    <span className="font-bold text-sm uppercase tracking-wider">Payout Transactions</span>
+                  </div>
+                  <div className="space-y-3">
+                    {order.payoutTxHashes.map((tx: { destination: string; txHash: string; amount: string }, i: number) => {
+                      const currencyConfig = CURRENCY_REGISTRY[order.currency];
+                      const explorerUrl = currencyConfig?.explorerTxUrl ? `${currencyConfig.explorerTxUrl}${tx.txHash}` : null;
+                      return (
+                        <div key={i} className="space-y-1" data-testid={`payout-tx-${i}`}>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-muted-foreground">Amount</span>
+                            <span className="font-mono">{tx.amount} {order.currency.toUpperCase()}</span>
+                          </div>
+                          <div className="text-xs">
+                            <span className="text-muted-foreground">TX: </span>
+                            {explorerUrl ? (
+                              <a
+                                href={explorerUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-mono text-[var(--memphis-purple)] hover:underline inline-flex items-center gap-1"
+                                data-testid={`link-explorer-tx-${i}`}
+                              >
+                                {tx.txHash.slice(0, 16)}...{tx.txHash.slice(-8)}
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            ) : (
+                              <code className="font-mono text-xs break-all">{tx.txHash}</code>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Card>
+              )}
 
               <div className="flex items-center justify-center mb-2">
                 <EncryptionBadge />

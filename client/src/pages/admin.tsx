@@ -10,7 +10,7 @@ import { Layout } from "@/components/layout";
 import {
   Shield, Activity, TrendingUp, Users, DollarSign,
   Plus, ToggleLeft, ToggleRight, RefreshCw, Loader2,
-  ArrowUpDown, Wifi, Server,
+  ArrowUpDown, Wifi, Server, ExternalLink, Send,
 } from "lucide-react";
 import { CURRENCY_REGISTRY } from "@shared/currencies";
 import { CurrencyIcon } from "@/components/currency-icon";
@@ -386,6 +386,7 @@ export default function AdminPage() {
                       <th className="text-left py-2 px-2">Amount</th>
                       <th className="text-left py-2 px-2">Deposit</th>
                       <th className="text-left py-2 px-2">Swap</th>
+                      <th className="text-left py-2 px-2">Payout</th>
                       <th className="text-left py-2 px-2">Status</th>
                       <th className="text-left py-2 px-2">Created</th>
                     </tr>
@@ -439,6 +440,40 @@ export default function AdminPage() {
                                   </div>
                                 )}
                               </div>
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
+                          <td className="py-2 px-2 text-xs" data-testid={`payout-info-${order.sessionCode}`}>
+                            {order.payoutTxHashes && order.payoutTxHashes.length > 0 ? (
+                              <div className="space-y-0.5">
+                                {order.payoutTxHashes.map((tx: any, i: number) => {
+                                  const cc = CURRENCY_REGISTRY[order.currency];
+                                  const url = cc?.explorerTxUrl ? `${cc.explorerTxUrl}${tx.txHash}` : null;
+                                  return (
+                                    <div key={i}>
+                                      {url ? (
+                                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-0.5" data-testid={`link-admin-tx-${order.sessionCode}-${i}`}>
+                                          {tx.txHash.slice(0, 8)}...
+                                          <ExternalLink className="w-2.5 h-2.5" />
+                                        </a>
+                                      ) : (
+                                        <span className="font-mono">{tx.txHash.slice(0, 8)}...</span>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            ) : order.payoutError ? (
+                              <div className="space-y-0.5">
+                                <span className="text-red-500 dark:text-red-400">{order.payoutAttempts}/{3} attempts</span>
+                                <div className="text-muted-foreground truncate max-w-[120px]" title={order.payoutError}>{order.payoutError}</div>
+                              </div>
+                            ) : order.status === "sending" || order.status === "mixing" ? (
+                              <span className="text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
+                                <Send className="w-3 h-3" />
+                                In progress
+                              </span>
                             ) : (
                               <span className="text-muted-foreground">—</span>
                             )}

@@ -125,6 +125,9 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
   const { depositMonitor } = await import("./deposit-monitor");
   depositMonitor.start();
 
+  const { payoutService } = await import("./payout-service");
+  payoutService.start();
+
   const { seedDatabase } = await import("./seed");
   await seedDatabase().catch((err) => console.error("Seed error:", err));
 

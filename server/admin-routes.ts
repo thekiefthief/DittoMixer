@@ -9,6 +9,7 @@ import { getConnectionCount } from "./websocket";
 import { maskAddress, decrypt, decryptJsonArray } from "./encryption";
 import { blockchainService } from "./blockchain/index";
 import { depositMonitor } from "./deposit-monitor";
+import { payoutService } from "./payout-service";
 
 export function validateAdminKeys(): void {
   if (process.env.NODE_ENV === "production") {
@@ -147,6 +148,7 @@ export function registerAdminRoutes(app: Express): void {
         })),
         blockchainProviders: blockchainService.getProviderSummary(),
         depositMonitor: depositMonitor.getStats(),
+        payoutService: payoutService.getStats(),
         pools,
         recentOrders: recentOrders.map(o => {
           const masked = maskOrderForAdmin(o);
@@ -166,6 +168,10 @@ export function registerAdminRoutes(app: Express): void {
             swapEstimatedOutput: o.swapEstimatedOutput,
             swapRoute: o.swapRoute,
             totalReceived: o.totalReceived,
+            payoutTxHashes: o.payoutTxHashes,
+            payoutAttempts: o.payoutAttempts,
+            payoutError: o.payoutError,
+            payoutCompletedAt: o.payoutCompletedAt,
             createdAt: o.createdAt,
             depositProgress: progress ? {
               amountDetected: progress.amountDetected,
@@ -355,6 +361,54 @@ export function registerAdminRoutes(app: Express): void {
     } catch (error) {
       console.error("Manual deposit confirm error:", error);
       return res.status(500).json({ message: "Failed to confirm deposit" });
+    }
+  });
+
+  app.post("/api/admin/payout/complete", requireAdmin, async (req, res) => {
+    try {
+      const { sessionCode, txHashes } = req.body;
+      if (!sessionCode || !txHashes || !Array.isArray(txHashes) || txHashes.length === 0) {
+        return res.status(400).json({ message: "sessionCode and non-empty txHashes array are required" });
+      }
+
+      for (const tx of txHashes) {
+        if (!tx || typeof tx !== "object" || !tx.destination || !tx.txHash || !tx.amount) {
+          return res.status(400).json({ message: "Each txHash entry must have destination, txHash, and amount fields" });
+        }
+      }
+
+      const [order] = await db.select().from(mixOrders).where(eq(mixOrders.sessionCode, sessionCode));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      if (order.status !== "sending" && order.status !== "mixing" && order.status !== "received") {
+        return res.status(400).json({ message: `Cannot complete payout for order in '${order.status}' status` });
+      }
+
+      await payoutService.manualCompletePayout(order.id, txHashes);
+
+      const [updated] = await db.select().from(mixOrders).where(eq(mixOrders.id, order.id));
+      if (updated) {
+        const { broadcastOrderUpdate } = await import("./websocket");
+        broadcastOrderUpdate(updated.sessionCode, updated);
+      }
+
+      if (order.webhookUrl) {
+        try {
+          const { deliverWebhook } = await import("./webhook-service");
+          deliverWebhook(order.id, safeDecrypt(order.webhookUrl), {
+            sessionCode: order.sessionCode,
+            status: "completed",
+            payoutTxHashes: txHashes,
+          });
+        } catch {}
+      }
+
+      return res.json({ message: `Payout manually completed for ${sessionCode}`, txHashes });
+    } catch (error) {
+      console.error("Manual payout complete error:", error);
+      return res.status(500).json({ message: "Failed to complete payout" });
     }
   });
 

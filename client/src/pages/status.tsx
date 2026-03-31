@@ -42,7 +42,7 @@ export default function StatusPage() {
     }
   }, [codeFromUrl]);
 
-  const { data: order, isLoading, error, refetch } = useQuery<MixOrder>({
+  const { data: order, isLoading, error, refetch } = useQuery<MixOrder & { depositProgress?: { amountDetected: string; expectedAmount: string; confirmations: number; requiredConfirmations: number; confirmed: boolean } | null }>({
     queryKey: ["/api/mix", searchCode],
     enabled: searchCode.length > 0,
     refetchInterval: searchCode ? 10000 : false,
@@ -197,6 +197,48 @@ export default function StatusPage() {
                 <Progress value={statusInfo.progress} className="h-2.5 mb-2" />
                 <p className="text-xs text-muted-foreground text-right font-mono">{statusInfo.progress}%</p>
               </Card>
+
+              {order.status === "pending" && order.depositProgress && (
+                <Card className="p-5 memphis-card border-l-4 border-l-amber-400" data-testid="deposit-progress-card">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Clock className="w-4 h-4 text-amber-500" />
+                    <span className="font-bold text-sm uppercase tracking-wider">Deposit Progress</span>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Detected</span>
+                      <span className="font-mono" data-testid="text-amount-detected">
+                        {parseFloat(order.depositProgress.amountDetected).toFixed(8)} {order.currency.toUpperCase()}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Expected</span>
+                      <span className="font-mono" data-testid="text-amount-expected">
+                        {parseFloat(order.depositProgress.expectedAmount).toFixed(8)} {order.currency.toUpperCase()}
+                      </span>
+                    </div>
+                    {parseFloat(order.depositProgress.amountDetected) < parseFloat(order.depositProgress.expectedAmount) && (
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-amber-600 dark:text-amber-400 font-medium">Remaining</span>
+                        <span className="font-mono text-amber-600 dark:text-amber-400" data-testid="text-amount-remaining">
+                          {(parseFloat(order.depositProgress.expectedAmount) - parseFloat(order.depositProgress.amountDetected)).toFixed(8)} {order.currency.toUpperCase()}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Confirmations</span>
+                      <span className={`font-mono ${order.depositProgress.confirmed ? "text-green-600 dark:text-green-400" : "text-amber-600 dark:text-amber-400"}`} data-testid="text-confirmations">
+                        {order.depositProgress.confirmations}/{order.depositProgress.requiredConfirmations}
+                        {order.depositProgress.confirmed && " ✓"}
+                      </span>
+                    </div>
+                    <Progress
+                      value={Math.min(100, (order.depositProgress.confirmations / order.depositProgress.requiredConfirmations) * 100)}
+                      className="h-1.5 mt-1"
+                    />
+                  </div>
+                </Card>
+              )}
 
               <Card className="p-5 space-y-3 memphis-card">
                 <div className="flex items-center justify-between gap-2 text-sm">

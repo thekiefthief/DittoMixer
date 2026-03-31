@@ -13,6 +13,7 @@ import { db } from "./db";
 import { referralCodes, mixOrders, stakes } from "@shared/schema";
 import { eq, sql } from "drizzle-orm";
 import { getSwapQuote, getSwapQuoteFromPlatformCurrency, getAllTokens, searchTokens, getPopularTokens } from "./uniswap-service";
+import { depositMonitor } from "./deposit-monitor";
 import { findTokenByAddress, isEvmCurrency, NON_EVM_CURRENCIES } from "@shared/uniswap-tokens";
 import { walletService } from "./wallet";
 
@@ -229,7 +230,20 @@ export async function registerRoutes(
       if (!order) {
         return res.status(404).json({ message: "Order not found" });
       }
-      return res.json(order);
+
+      const progressMap = await depositMonitor.getDepositProgressForOrders([order.id]);
+      const progress = progressMap.get(order.id);
+
+      return res.json({
+        ...order,
+        depositProgress: progress ? {
+          amountDetected: progress.amountDetected,
+          expectedAmount: progress.expectedAmount,
+          confirmations: progress.confirmations,
+          requiredConfirmations: progress.requiredConfirmations,
+          confirmed: progress.confirmed,
+        } : null,
+      });
     } catch (error) {
       console.error("Error fetching mix order:", error);
       return res.status(500).json({ message: "Failed to fetch order" });

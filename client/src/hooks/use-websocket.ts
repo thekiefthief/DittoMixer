@@ -4,9 +4,10 @@ interface UseWebSocketOptions {
   sessionCode: string;
   enabled?: boolean;
   onOrderUpdate?: (order: unknown) => void;
+  onDepositEvent?: (event: Record<string, unknown>) => void;
 }
 
-export function useOrderWebSocket({ sessionCode, enabled = true, onOrderUpdate }: UseWebSocketOptions) {
+export function useOrderWebSocket({ sessionCode, enabled = true, onOrderUpdate, onDepositEvent }: UseWebSocketOptions) {
   const wsRef = useRef<WebSocket | null>(null);
   const [connected, setConnected] = useState(false);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
@@ -26,14 +27,17 @@ export function useOrderWebSocket({ sessionCode, enabled = true, onOrderUpdate }
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
+          if (data.sessionCode !== sessionCode) return;
+
           if (
             data.type === "orderUpdate" &&
-            data.sessionCode === sessionCode &&
             data.order &&
             typeof data.order === "object" &&
             typeof data.order.sessionCode === "string"
           ) {
             onOrderUpdate?.(data.order);
+          } else if (data.type === "depositEvent" && data.event) {
+            onDepositEvent?.(data.event as Record<string, unknown>);
           }
         } catch {
         }
@@ -52,7 +56,7 @@ export function useOrderWebSocket({ sessionCode, enabled = true, onOrderUpdate }
     } catch {
       reconnectTimeoutRef.current = setTimeout(connect, 5000);
     }
-  }, [sessionCode, enabled, onOrderUpdate]);
+  }, [sessionCode, enabled, onOrderUpdate, onDepositEvent]);
 
   useEffect(() => {
     connect();

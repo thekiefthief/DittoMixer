@@ -59,6 +59,23 @@ export function broadcastOrderUpdate(sessionCode: string, order: unknown): void 
   }
 }
 
+export function broadcastDepositEvent(sessionCode: string, event: Record<string, unknown>): void {
+  if (!WS_ENABLED || !wss) return;
+
+  const message = JSON.stringify({ type: "depositEvent", sessionCode, event });
+
+  for (let i = subscriptions.length - 1; i >= 0; i--) {
+    const sub = subscriptions[i];
+    if (sub.sessionCode === sessionCode) {
+      if (sub.ws.readyState === WebSocket.OPEN) {
+        sub.ws.send(message);
+      } else {
+        subscriptions.splice(i, 1);
+      }
+    }
+  }
+}
+
 export function isWebSocketEnabled(): boolean {
   return WS_ENABLED && wss !== null;
 }

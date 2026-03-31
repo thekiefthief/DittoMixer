@@ -4,7 +4,7 @@ import { eq, and, sql, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "@shared/schema";
 import { blockchainService } from "./blockchain/index";
-import { broadcastOrderUpdate } from "./websocket";
+import { broadcastOrderUpdate, broadcastDepositEvent } from "./websocket";
 import { decrypt } from "./encryption";
 import Decimal from "decimal.js";
 
@@ -117,19 +117,22 @@ class DepositMonitor {
 
   async getDepositProgressForOrders(orderIds: string[]): Promise<Map<string, DepositProgress>> {
     if (orderIds.length === 0) return new Map();
-    const rows = await db.select().from(depositTransactions).where(
-      inArray(depositTransactions.orderId, orderIds)
-    );
+    const rows = await db.select({
+      dt: depositTransactions,
+      orderAmount: mixOrders.amount,
+    }).from(depositTransactions)
+      .innerJoin(mixOrders, eq(depositTransactions.orderId, mixOrders.id))
+      .where(inArray(depositTransactions.orderId, orderIds));
     const map = new Map<string, DepositProgress>();
     for (const row of rows) {
-      if (!row.orderId) continue;
-      map.set(row.orderId, {
-        orderId: row.orderId,
-        amountDetected: row.amountDetected,
-        expectedAmount: "0",
-        confirmations: row.confirmations,
-        requiredConfirmations: row.requiredConfirmations,
-        confirmed: row.confirmed === "true",
+      if (!row.dt.orderId) continue;
+      map.set(row.dt.orderId, {
+        orderId: row.dt.orderId,
+        amountDetected: row.dt.amountDetected,
+        expectedAmount: row.orderAmount,
+        confirmations: row.dt.confirmations,
+        requiredConfirmations: row.dt.requiredConfirmations,
+        confirmed: row.dt.confirmed === "true",
       });
     }
     return map;
@@ -137,19 +140,22 @@ class DepositMonitor {
 
   async getDepositProgressForStakes(stakeIds: string[]): Promise<Map<string, DepositProgress>> {
     if (stakeIds.length === 0) return new Map();
-    const rows = await db.select().from(depositTransactions).where(
-      inArray(depositTransactions.stakeId, stakeIds)
-    );
+    const rows = await db.select({
+      dt: depositTransactions,
+      stakeAmount: stakes.amount,
+    }).from(depositTransactions)
+      .innerJoin(stakes, eq(depositTransactions.stakeId, stakes.id))
+      .where(inArray(depositTransactions.stakeId, stakeIds));
     const map = new Map<string, DepositProgress>();
     for (const row of rows) {
-      if (!row.stakeId) continue;
-      map.set(row.stakeId, {
-        stakeId: row.stakeId,
-        amountDetected: row.amountDetected,
-        expectedAmount: "0",
-        confirmations: row.confirmations,
-        requiredConfirmations: row.requiredConfirmations,
-        confirmed: row.confirmed === "true",
+      if (!row.dt.stakeId) continue;
+      map.set(row.dt.stakeId, {
+        stakeId: row.dt.stakeId,
+        amountDetected: row.dt.amountDetected,
+        expectedAmount: row.stakeAmount,
+        confirmations: row.dt.confirmations,
+        requiredConfirmations: row.dt.requiredConfirmations,
+        confirmed: row.dt.confirmed === "true",
       });
     }
     return map;
@@ -276,8 +282,8 @@ class DepositMonitor {
 
         log(`Deposit detected for ${deposit.type} ${deposit.sessionCode}: ${balance.toFixed(8)} ${deposit.currency.toUpperCase()}${partialMsg} — awaiting ${requiredConfs} confirmations`);
 
-        broadcastOrderUpdate(deposit.sessionCode, {
-          type: "deposit_detected",
+        broadcastDepositEvent(deposit.sessionCode, {
+          kind: "deposit_detected",
           sessionCode: deposit.sessionCode,
           amountDetected: balance.toFixed(8),
           expectedAmount: deposit.expectedAmount,
@@ -312,8 +318,8 @@ class DepositMonitor {
             await this.confirmStakeDeposit(deposit.id, balance, confirmations);
           }
         } else if (confirmations >= requiredConfs && balance.lt(expected)) {
-          broadcastOrderUpdate(deposit.sessionCode, {
-            type: "partial_deposit",
+          broadcastDepositEvent(deposit.sessionCode, {
+            kind: "partial_deposit",
             sessionCode: deposit.sessionCode,
             amountDetected: balance.toFixed(8),
             expectedAmount: deposit.expectedAmount,
@@ -323,8 +329,8 @@ class DepositMonitor {
 
           log(`Partial deposit for ${deposit.type} ${deposit.sessionCode}: ${balance.toFixed(8)}/${expected.toFixed(8)} ${deposit.currency.toUpperCase()} — awaiting more funds`);
         } else {
-          broadcastOrderUpdate(deposit.sessionCode, {
-            type: "confirmation_update",
+          broadcastDepositEvent(deposit.sessionCode, {
+            kind: "confirmation_update",
             sessionCode: deposit.sessionCode,
             confirmations,
             requiredConfirmations: requiredConfs,
@@ -359,13 +365,10 @@ class DepositMonitor {
 
     log(`✓ Order ${order.sessionCode} deposit confirmed: ${depositAmount.toFixed(8)} ${order.currency.toUpperCase()} (${confirmations} confirmations) — status → received`);
 
-    broadcastOrderUpdate(order.sessionCode, {
-      type: "orderUpdate",
-      sessionCode: order.sessionCode,
-      status: "received",
-      totalReceived: depositAmount.toFixed(8),
-      confirmations,
-    });
+    const [updatedOrder] = await db.select().from(mixOrders).where(eq(mixOrders.id, orderId));
+    if (updatedOrder) {
+      broadcastOrderUpdate(updatedOrder.sessionCode, updatedOrder);
+    }
   }
 
   private async confirmStakeDeposit(stakeId: string, depositAmount: Decimal, confirmations: number): Promise<void> {
@@ -411,8 +414,8 @@ class DepositMonitor {
 
     log(`✓ Stake ${stake.sessionCode} deposit confirmed: ${depositAmount.toFixed(8)} ${stake.currency.toUpperCase()} (${confirmations} confirmations) — status → active, pool updated`);
 
-    broadcastOrderUpdate(stake.sessionCode, {
-      type: "stakeUpdate",
+    broadcastDepositEvent(stake.sessionCode, {
+      kind: "stake_confirmed",
       sessionCode: stake.sessionCode,
       status: "active",
       amountDetected: depositAmount.toFixed(8),

@@ -169,6 +169,7 @@ export function registerAdminRoutes(app: Express): void {
             createdAt: o.createdAt,
             depositProgress: progress ? {
               amountDetected: progress.amountDetected,
+              expectedAmount: progress.expectedAmount,
               confirmations: progress.confirmations,
               requiredConfirmations: progress.requiredConfirmations,
               confirmed: progress.confirmed,

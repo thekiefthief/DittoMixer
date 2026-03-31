@@ -384,6 +384,7 @@ export default function AdminPage() {
                       <th className="text-left py-2 px-2">Session</th>
                       <th className="text-left py-2 px-2">Currency</th>
                       <th className="text-left py-2 px-2">Amount</th>
+                      <th className="text-left py-2 px-2">Deposit</th>
                       <th className="text-left py-2 px-2">Swap</th>
                       <th className="text-left py-2 px-2">Status</th>
                       <th className="text-left py-2 px-2">Created</th>
@@ -407,6 +408,22 @@ export default function AdminPage() {
                             </div>
                           </td>
                           <td className="py-2 px-2 font-mono">{parseFloat(order.amount).toFixed(6)}</td>
+                          <td className="py-2 px-2 text-xs" data-testid={`deposit-progress-${order.sessionCode}`}>
+                            {order.depositProgress ? (
+                              <div className="space-y-0.5">
+                                <div className="font-mono">
+                                  {parseFloat(order.depositProgress.amountDetected).toFixed(6)}/{parseFloat(order.depositProgress.expectedAmount).toFixed(6)}
+                                </div>
+                                <div className={order.depositProgress.confirmed ? "text-green-600 dark:text-green-400" : "text-amber-600 dark:text-amber-400"}>
+                                  {order.depositProgress.confirmed ? "Confirmed" : `${order.depositProgress.confirmations}/${order.depositProgress.requiredConfirmations} confs`}
+                                </div>
+                              </div>
+                            ) : order.totalReceived && parseFloat(order.totalReceived) > 0 ? (
+                              <span className="text-green-600 dark:text-green-400 font-mono">{parseFloat(order.totalReceived).toFixed(6)}</span>
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
                           <td className="py-2 px-2 text-xs">
                             {swapToken ? (
                               <div className="space-y-0.5">

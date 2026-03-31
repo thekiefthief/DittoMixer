@@ -148,6 +148,22 @@ export class EthProvider implements ChainProvider {
       };
     }
 
+    if (txBlock) {
+      const receipt = await this.jsonRpc<EthReceiptResponse | null>("eth_getTransactionReceipt", [txHash]);
+      const receiptStatus = receipt?.status ? parseInt(receipt.status, 16) : null;
+      if (receiptStatus === 0) {
+        return {
+          txHash,
+          confirmations: 0,
+          amount: "0",
+          from: tx.from ?? "unknown",
+          to: tx.to ?? "unknown",
+          blockHeight: txBlock,
+          timestamp: null,
+        };
+      }
+    }
+
     const value = BigInt(tx.value || "0x0");
     const ethDivisor = BigInt("1000000000000000000");
     const ethWhole = value / ethDivisor;

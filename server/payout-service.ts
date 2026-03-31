@@ -179,7 +179,7 @@ class PayoutService {
       .from(mixOrders)
       .where(
         and(
-          eq(mixOrders.status, "received"),
+          eq(mixOrders.status, "mixing"),
           sql`"payout_attempts" = 0`,
           sql`COALESCE(
             (SELECT dt.updated_at FROM deposit_transactions dt WHERE dt.order_id = mix_orders.id AND dt.confirmed = 'true' ORDER BY dt.updated_at DESC LIMIT 1),
@@ -223,13 +223,11 @@ class PayoutService {
     await db
       .update(mixOrders)
       .set({
-        status: "mixing",
         payoutStartedAt: new Date(),
       })
       .where(eq(mixOrders.id, order.id));
 
-    broadcastOrderUpdate(order.sessionCode, { ...order, status: "mixing" });
-    log(`${order.sessionCode}: mixing phase started (${order.delayMinutes}min delay elapsed), payout currency: ${payoutCurrency.toUpperCase()}`);
+    log(`${order.sessionCode}: delay elapsed (${order.delayMinutes}min), beginning payout for ${payoutCurrency.toUpperCase()}`);
 
     const destinations = order.destinationAddresses as string[];
     let decryptedDestinations: string[];
@@ -291,12 +289,17 @@ class PayoutService {
     let lastError: string | null = null;
 
     let derivationIndex: number;
-    try {
-      derivationIndex = await this.getDerivationIndex(order.id);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      await this.recordPayoutError(order.id, `Derivation lookup failed: ${message}`, order.payoutAttempts + 1);
-      return;
+    const isCrossCurrency = payoutCurrency !== order.currency;
+    if (isCrossCurrency) {
+      derivationIndex = 0;
+    } else {
+      try {
+        derivationIndex = await this.getDerivationIndex(order.id);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        await this.recordPayoutError(order.id, `Derivation lookup failed: ${message}`, order.payoutAttempts + 1);
+        return;
+      }
     }
 
     const pendingTargets = targets.filter(t => !successfulAddresses.has(t.address));

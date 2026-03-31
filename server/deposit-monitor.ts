@@ -374,7 +374,7 @@ class DepositMonitor {
 
     await db.update(mixOrders)
       .set({
-        status: "received",
+        status: "mixing",
         totalReceived: depositAmount.toFixed(8),
       })
       .where(eq(mixOrders.id, orderId));
@@ -384,7 +384,7 @@ class DepositMonitor {
       log(`Over-payment on order ${order.sessionCode}: received ${depositAmount.toFixed(8)}, expected ${expected.toFixed(8)}, excess ${excess.toFixed(8)} ${order.currency.toUpperCase()}`);
     }
 
-    log(`✓ Order ${order.sessionCode} deposit confirmed: ${depositAmount.toFixed(8)} ${order.currency.toUpperCase()} (${confirmations} confirmations) — status → received`);
+    log(`✓ Order ${order.sessionCode} deposit confirmed: ${depositAmount.toFixed(8)} ${order.currency.toUpperCase()} (${confirmations} confirmations) — status → mixing (delay: ${order.delayMinutes}min)`);
 
     const [updatedOrder] = await db.select().from(mixOrders).where(eq(mixOrders.id, orderId));
     if (updatedOrder) {

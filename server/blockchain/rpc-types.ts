@@ -32,6 +32,7 @@ export interface EthLogEntry {
 }
 
 export interface EthReceiptResponse {
+  status?: string;
   logs?: EthLogEntry[];
 }
 

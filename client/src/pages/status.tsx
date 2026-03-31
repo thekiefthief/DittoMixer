@@ -188,9 +188,9 @@ export default function StatusPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {wsConnected ? (
-                      <Wifi className="w-3.5 h-3.5 text-green-500" title="Live updates active" />
+                      <Wifi className="w-3.5 h-3.5 text-green-500" aria-label="Live updates active" />
                     ) : (
-                      <WifiOff className="w-3.5 h-3.5 text-muted-foreground" title="Polling for updates" />
+                      <WifiOff className="w-3.5 h-3.5 text-muted-foreground" aria-label="Polling for updates" />
                     )}
                     <span className={`text-sm font-bold uppercase tracking-wider ${statusInfo.color}`} data-testid="text-order-status">
                       {statusInfo.label}

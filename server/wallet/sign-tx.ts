@@ -134,12 +134,12 @@ function derEncodeSig(r: Uint8Array, s: Uint8Array): Uint8Array {
 }
 
 function decodeBech32Address(addr: string): { version: number; program: Uint8Array } {
-  const lc = addr.toLowerCase();
+  const lc = addr.toLowerCase() as `${string}1${string}`;
   let decoded: { prefix: string; words: number[] };
   try {
-    decoded = bech32.decode(lc, false);
+    decoded = bech32.decode(lc);
   } catch {
-    decoded = bech32m.decode(lc, false);
+    decoded = bech32m.decode(lc);
   }
   const words = decoded.words;
   const version = words[0];

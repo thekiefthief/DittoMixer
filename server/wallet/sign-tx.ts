@@ -75,6 +75,45 @@ function reverseBytes(bytes: Uint8Array): Uint8Array {
   return out;
 }
 
+function bytesToBigInt(bytes: Uint8Array): bigint {
+  let result = 0n;
+  for (const b of bytes) result = (result << 8n) | BigInt(b);
+  return result;
+}
+
+function bigintToBytes(n: bigint, len: number): Uint8Array {
+  const hex = n.toString(16).padStart(len * 2, "0");
+  return hexToBytes(hex);
+}
+
+const SECP256K1_N = BigInt("0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141");
+
+function signSecp256k1LowS(hash: Uint8Array, privateKey: Uint8Array): { r: Uint8Array; s: Uint8Array; recovery: number } {
+  const sigBytes = secp256k1.sign(hash, privateKey);
+  let r = sigBytes.slice(0, 32);
+  let s = sigBytes.slice(32, 64);
+  let sBig = bytesToBigInt(s);
+  let rBig = bytesToBigInt(r);
+  if (sBig > SECP256K1_N / 2n) {
+    sBig = SECP256K1_N - sBig;
+    s = bigintToBytes(sBig, 32);
+  }
+  const publicKey = secp256k1.getPublicKey(privateKey, false);
+  let recovery = 0;
+  for (let v = 0; v < 2; v++) {
+    try {
+      const sigObj = new secp256k1.Signature(rBig, sBig, v);
+      const recovered = sigObj.recoverPublicKey(hash);
+      const recBytes = recovered.toBytes(false);
+      if (recBytes.length === publicKey.length && recBytes.every((b: number, i: number) => b === publicKey[i])) {
+        recovery = v;
+        break;
+      }
+    } catch {}
+  }
+  return { r, s, recovery };
+}
+
 function derEncodeSig(r: Uint8Array, s: Uint8Array): Uint8Array {
   function trimLeadingZeros(b: Uint8Array): Uint8Array {
     let i = 0;
@@ -304,14 +343,8 @@ export function signBtcTransaction(params: {
       writeUint32LE(1)
     );
     const sigHash = doubleSha256(preimage);
-    const sig = secp256k1.sign(sigHash, privateKey, { lowS: true });
-    const derSig = concatBytes(
-      derEncodeSig(
-        sig.toCompactRawBytes().slice(0, 32),
-        sig.toCompactRawBytes().slice(32, 64)
-      ),
-      new Uint8Array([0x01])
-    );
+    const { r, s } = signSecp256k1LowS(sigHash, privateKey);
+    const derSig = concatBytes(derEncodeSig(r, s), new Uint8Array([0x01]));
     witnesses.push(concatBytes(
       new Uint8Array([0x02]),
       writeVarInt(derSig.length), derSig,
@@ -401,9 +434,7 @@ export function signEthTransaction(params: {
   const msgToSign = concatBytes(txType, unsignedRlp);
   const msgHash = keccak_256(msgToSign);
 
-  const sig = secp256k1.sign(msgHash, privateKey, { lowS: true });
-  const r = sig.toCompactRawBytes().slice(0, 32);
-  const s = sig.toCompactRawBytes().slice(32, 64);
+  const { r, s, recovery } = signSecp256k1LowS(msgHash, privateKey);
 
   let rBytes = r;
   while (rBytes.length > 1 && rBytes[0] === 0) rBytes = rBytes.subarray(1);
@@ -412,7 +443,7 @@ export function signEthTransaction(params: {
 
   const signedFields = [
     ...unsignedFields,
-    numberToRlpBytes(sig.recovery),
+    numberToRlpBytes(recovery),
     rBytes,
     sBytes,
   ];
@@ -552,14 +583,8 @@ export function signLtcTransaction(params: {
       writeUint32LE(1)
     );
     const sigHash = doubleSha256(preimage);
-    const sig = secp256k1.sign(sigHash, privateKey, { lowS: true });
-    const derSig = concatBytes(
-      derEncodeSig(
-        sig.toCompactRawBytes().slice(0, 32),
-        sig.toCompactRawBytes().slice(32, 64)
-      ),
-      new Uint8Array([0x01])
-    );
+    const { r, s } = signSecp256k1LowS(sigHash, privateKey);
+    const derSig = concatBytes(derEncodeSig(r, s), new Uint8Array([0x01]));
     witnesses.push(concatBytes(
       new Uint8Array([0x02]),
       writeVarInt(derSig.length), derSig,

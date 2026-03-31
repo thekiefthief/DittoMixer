@@ -300,24 +300,13 @@ export async function registerRoutes(
       const sessionCode = generateSessionCode();
       const { address: depositAddress, derivationId } = await walletService.generateDepositAddress(currency);
 
-      const pool = await storage.getLiquidityPool(currency);
-      const currentStaked = pool ? new Decimal(pool.totalStaked) : new Decimal(0);
-      const currentRewards = pool ? pool.totalRewards : "0";
-
-      const stake = await storage.createStakeTransactional({
-        stake: {
-          sessionCode,
-          currency,
-          amount,
-          status: "active",
-          depositAddress,
-          stakerAddress: stakerAddress || null,
-        },
-        poolUpdate: {
-          currency,
-          totalStaked: currentStaked.plus(amountDec).toFixed(8),
-          totalRewards: currentRewards,
-        },
+      const stake = await storage.createStake({
+        sessionCode,
+        currency,
+        amount,
+        status: "pending",
+        depositAddress,
+        stakerAddress: stakerAddress || null,
       });
 
       await walletService.linkDerivationToStake(derivationId, stake.id);

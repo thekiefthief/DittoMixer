@@ -109,6 +109,29 @@ export const derivationIndexes = pgTable("derivation_indexes", {
 
 export type DerivationIndex = typeof derivationIndexes.$inferSelect;
 
+export const depositTransactions = pgTable("deposit_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: varchar("order_id"),
+  stakeId: varchar("stake_id"),
+  currency: text("currency").notNull(),
+  address: text("address").notNull(),
+  amountDetected: numeric("amount_detected", { precision: 18, scale: 8 }).notNull().default("0"),
+  confirmations: integer("confirmations").notNull().default(0),
+  requiredConfirmations: integer("required_confirmations").notNull(),
+  confirmed: text("confirmed").notNull().default("false"),
+  detectedAtBlock: integer("detected_at_block"),
+  txHash: text("tx_hash"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("deposit_tx_order_idx").on(table.orderId),
+  index("deposit_tx_stake_idx").on(table.stakeId),
+  index("deposit_tx_confirmed_idx").on(table.confirmed),
+  index("deposit_tx_address_idx").on(table.address),
+]);
+
+export type DepositTransaction = typeof depositTransactions.$inferSelect;
+
 export const insertMixOrderSchema = createInsertSchema(mixOrders, {
   destinationAddresses: z.array(z.string()),
 }).omit({

@@ -8,6 +8,7 @@ import { storage } from "./storage";
 import { getConnectionCount } from "./websocket";
 import { maskAddress, decrypt, decryptJsonArray } from "./encryption";
 import { blockchainService } from "./blockchain/index";
+import { depositMonitor } from "./deposit-monitor";
 
 export function validateAdminKeys(): void {
   if (process.env.NODE_ENV === "production") {
@@ -143,6 +144,7 @@ export function registerAdminRoutes(app: Express): void {
           orderCount: Number(cv.count),
         })),
         blockchainProviders: blockchainService.getProviderSummary(),
+        depositMonitor: depositMonitor.getStats(),
         pools,
         recentOrders: recentOrders.map(o => {
           const masked = maskOrderForAdmin(o);

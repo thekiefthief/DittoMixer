@@ -79,6 +79,17 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - **Features**: Full decrypted view of all orders, stakes, and owner fees with sensitive fields fully visible
 - **Endpoints**: `/api/superadmin/orders`, `/api/superadmin/stakes`, `/api/superadmin/fees`, `/api/superadmin/stats`
 
+## Deposit Monitoring Service
+- **Module**: `server/deposit-monitor.ts` — background service polling blockchain for incoming deposits
+- **Behavior**: Polls every 30s, checks all pending orders/stakes for on-chain balance, tracks confirmations
+- **Confirmation requirements**: BTC: 3, ETH: 12, LTC: 6, SOL: 1, XMR: 10, USDT: 12
+- **Status transitions**: Orders go "pending" → "received" on confirmed deposit; Stakes go "pending" → "active" (pool updated atomically)
+- **Partial deposits**: Tracked and reported via WebSocket; status stays pending until full amount received
+- **Over-payments**: Logged; order proceeds with requested amount
+- **Schema**: `deposit_transactions` table tracks detected deposits, confirmations, amounts
+- **Admin stats**: `depositMonitor` field in `/api/admin/stats` shows isRunning, poll counts, pending counts, errors
+- **WebSocket events**: `deposit_detected`, `confirmation_update`, `partial_deposit`, `orderUpdate`, `stakeUpdate`
+
 ## WebSocket Real-Time Updates
 - **Server**: `server/websocket.ts` — modular, gated by `WS_ENABLED` env var (defaults to true)
 - **Client**: `client/src/hooks/use-websocket.ts` — auto-reconnecting hook with payload validation

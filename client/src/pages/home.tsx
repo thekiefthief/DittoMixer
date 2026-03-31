@@ -62,62 +62,112 @@ const faqItems = [
 ];
 
 
-function WalletConnect() {
+function HeroActionPane() {
   const { address, chainName, isConnected, isConnecting, connect, disconnect } = useWallet();
 
   return (
-    <Card className="p-6 memphis-card" data-testid="card-wallet-connect">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-11 h-11 rounded-xl bg-[var(--memphis-purple)] text-white border-[3px] border-black dark:border-white/30 flex items-center justify-center">
-          <Wallet className="w-5 h-5" />
-        </div>
-        <div>
-          <h3 className="font-bold text-lg">Connect Your Wallet</h3>
-          <p className="text-xs text-muted-foreground">MetaMask, WalletConnect, Coinbase & more</p>
-        </div>
-      </div>
-
+    <Card className="p-6 sm:p-8 memphis-card border-[3px] border-black dark:border-white/30 shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_rgba(255,255,255,0.15)]" data-testid="card-hero-action-pane">
       {isConnected ? (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-[var(--memphis-mint)]/10 border-[3px] border-black/10 dark:border-white/10">
-            <div className="w-2.5 h-2.5 rounded-full bg-[var(--memphis-mint)] animate-pulse" />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Connected</p>
-              <p className="font-mono text-sm truncate" data-testid="text-home-wallet-address">{address}</p>
-              {chainName && <p className="text-xs text-muted-foreground">{chainName}</p>}
+        <div className="space-y-5">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--memphis-mint)]/10 border-2 border-black/10 dark:border-white/10 flex-1 min-w-0">
+              <div className="w-2.5 h-2.5 rounded-full bg-[var(--memphis-mint)] animate-pulse shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Connected</p>
+                <p className="font-mono text-sm truncate" data-testid="text-home-wallet-address">{address}</p>
+                {chainName && <p className="text-xs text-muted-foreground">{chainName}</p>}
+              </div>
             </div>
-          </div>
-          <div className="flex gap-3">
-            <Link href="/mix" className="flex-1">
-              <Button className="w-full memphis-btn rounded-xl text-sm" data-testid="button-wallet-start-mix">
-                Anonymize
-                <ArrowRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
             <Button
               variant="outline"
+              size="sm"
               onClick={disconnect}
-              className="text-sm"
+              className="text-xs shrink-0"
               data-testid="button-home-disconnect"
             >
               Disconnect
             </Button>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Link href="/mix">
+              <Button className="w-full memphis-btn rounded-xl text-sm h-12" data-testid="button-wallet-start-mix">
+                <Lock className="w-4 h-4 mr-2" />
+                Start Anonymizing
+                <ArrowRight className="w-4 h-4 ml-1" />
+              </Button>
+            </Link>
+            <Link href="/stake">
+              <Button className="w-full memphis-btn-mint rounded-xl text-sm h-12" data-testid="button-wallet-start-stake">
+                <TrendingUp className="w-4 h-4 mr-2" />
+                Start Staking
+                <ArrowRight className="w-4 h-4 ml-1" />
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-4 pt-2 border-t border-border/50 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5 justify-center sm:justify-start">
+              <div className="w-5 h-5 rounded bg-[var(--memphis-mint)] text-black border border-black dark:border-white/30 flex items-center justify-center font-bold text-[10px] shrink-0">1</div>
+              Connect
+            </span>
+            <ChevronRight className="w-3 h-3 hidden sm:block" />
+            <span className="flex items-center gap-1.5 justify-center sm:justify-start">
+              <div className="w-5 h-5 rounded bg-[var(--memphis-yellow)] text-black border border-black dark:border-white/30 flex items-center justify-center font-bold text-[10px] shrink-0">2</div>
+              Configure
+            </span>
+            <ChevronRight className="w-3 h-3 hidden sm:block" />
+            <span className="flex items-center gap-1.5 justify-center sm:justify-start">
+              <div className="w-5 h-5 rounded bg-[var(--memphis-pink)] text-white border border-black dark:border-white/30 flex items-center justify-center font-bold text-[10px] shrink-0">3</div>
+              Receive
+            </span>
+          </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Connect your Web3 wallet to auto-fill destination addresses when anonymizing EVM-compatible currencies (ETH, USDT).
-          </p>
+        <div className="space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-[var(--memphis-purple)] text-white border-[3px] border-black dark:border-white/30 flex items-center justify-center shrink-0">
+              <Wallet className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-bold text-lg">Get Started in Seconds</h3>
+              <p className="text-sm text-muted-foreground">Connect your wallet to anonymize or stake</p>
+            </div>
+          </div>
+
           <Button
-            className="w-full memphis-btn-mint rounded-xl"
+            className="w-full memphis-btn-mint rounded-xl h-12 text-base"
             onClick={connect}
             disabled={isConnecting}
             data-testid="button-home-connect-wallet"
           >
-            <Wallet className="w-4 h-4 mr-2" />
+            <Wallet className="w-5 h-5 mr-2" />
             {isConnecting ? "Connecting..." : "Connect Wallet"}
           </Button>
+
+          <div className="flex items-center justify-center gap-2 flex-wrap text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-muted/50">MetaMask</span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-muted/50">WalletConnect</span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-muted/50">Coinbase</span>
+            <span className="text-muted-foreground/60">& more</span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-4 pt-2 border-t border-border/50 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5 justify-center sm:justify-start">
+              <div className="w-5 h-5 rounded bg-[var(--memphis-mint)] text-black border border-black dark:border-white/30 flex items-center justify-center font-bold text-[10px] shrink-0">1</div>
+              Connect
+            </span>
+            <ChevronRight className="w-3 h-3 hidden sm:block" />
+            <span className="flex items-center gap-1.5 justify-center sm:justify-start">
+              <div className="w-5 h-5 rounded bg-[var(--memphis-yellow)] text-black border border-black dark:border-white/30 flex items-center justify-center font-bold text-[10px] shrink-0">2</div>
+              Configure
+            </span>
+            <ChevronRight className="w-3 h-3 hidden sm:block" />
+            <span className="flex items-center gap-1.5 justify-center sm:justify-start">
+              <div className="w-5 h-5 rounded bg-[var(--memphis-pink)] text-white border border-black dark:border-white/30 flex items-center justify-center font-bold text-[10px] shrink-0">3</div>
+              Receive
+            </span>
+          </div>
         </div>
       )}
     </Card>
@@ -267,7 +317,17 @@ export default function Home() {
                 animate="visible"
                 variants={fadeUp}
                 custom={4}
-                className="flex items-center justify-center gap-6 mt-14 flex-wrap"
+                className="max-w-lg mx-auto mt-12"
+              >
+                <HeroActionPane />
+              </motion.div>
+
+              <motion.div
+                initial="hidden"
+                animate="visible"
+                variants={fadeUp}
+                custom={5}
+                className="flex items-center justify-center gap-6 mt-10 flex-wrap"
               >
                 {SUPPORTED_CURRENCIES.map(key => {
                   const config = CURRENCY_REGISTRY[key];
@@ -297,62 +357,6 @@ export default function Home() {
                 </p>
               </div>
               <PlatformMetrics metrics={metrics} />
-            </div>
-          </section>
-
-          <div className="memphis-zigzag w-full" style={{ transform: 'scaleY(-1)' }} />
-
-          <section aria-label="Connect wallet and get started" className="py-16 sm:py-20 px-4 sm:px-6 relative overflow-hidden">
-            <div className="absolute inset-0 memphis-stripe opacity-5 pointer-events-none" aria-hidden="true" />
-            <div className="max-w-5xl mx-auto relative">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-                <div>
-                  <motion.div
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-50px" }}
-                    variants={fadeUp}
-                    custom={0}
-                  >
-                    <h2 className="text-3xl sm:text-4xl font-bold mb-4">Get Started in Seconds</h2>
-                    <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
-                      Connect your Web3 wallet to streamline your anonymizing experience. Your wallet address will auto-fill as a destination for EVM-compatible currencies.
-                    </p>
-                    <div className="space-y-4 mb-6">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[var(--memphis-mint)] text-black border-2 border-black dark:border-white/30 flex items-center justify-center shrink-0 font-bold text-sm">1</div>
-                        <div>
-                          <p className="font-semibold text-sm">Connect your wallet</p>
-                          <p className="text-xs text-muted-foreground">Supports MetaMask, WalletConnect, Coinbase Wallet, and more</p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[var(--memphis-yellow)] text-black border-2 border-black dark:border-white/30 flex items-center justify-center shrink-0 font-bold text-sm">2</div>
-                        <div>
-                          <p className="font-semibold text-sm">Configure your order</p>
-                          <p className="text-xs text-muted-foreground">Choose currencies, set amounts, and your wallet auto-fills as a destination</p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[var(--memphis-pink)] text-white border-2 border-black dark:border-white/30 flex items-center justify-center shrink-0 font-bold text-sm">3</div>
-                        <div>
-                          <p className="font-semibold text-sm">Receive clean funds</p>
-                          <p className="text-xs text-muted-foreground">Funds from the liquidity pool are sent to your wallet after the delay</p>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-                <motion.div
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: "-50px" }}
-                  variants={fadeUp}
-                  custom={1}
-                >
-                  <WalletConnect />
-                </motion.div>
-              </div>
             </div>
           </section>
 

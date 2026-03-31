@@ -61,6 +61,7 @@ export interface DepositMonitorStats {
   pollCount: number;
   errorCount: number;
   lastError: string | null;
+  manualConfirmationRequired: string[];
 }
 
 export interface DepositProgress {
@@ -88,6 +89,7 @@ class DepositMonitor {
     pollCount: 0,
     errorCount: 0,
     lastError: null,
+    manualConfirmationRequired: [],
   };
 
   start(): void {
@@ -172,9 +174,16 @@ class DepositMonitor {
       this.stats.pendingStakeCount = pendingDeposits.filter(d => d.type === "stake").length;
       this.stats.unconfirmedDepositCount = pendingDeposits.filter(d => d.existingDepositTxId !== null).length;
 
+      const manualRequired: string[] = [];
       for (const deposit of pendingDeposits) {
+        const provider = blockchainService.getProvider(deposit.currency);
+        if (!provider.supportsBalanceQuery) {
+          manualRequired.push(`${deposit.type}:${deposit.sessionCode}:${deposit.currency.toUpperCase()}`);
+          continue;
+        }
         await this.checkAndUpdateDeposit(deposit);
       }
+      this.stats.manualConfirmationRequired = manualRequired;
 
       this.stats.pollCount++;
       this.stats.lastPollTime = Date.now();
@@ -243,9 +252,13 @@ class DepositMonitor {
     return results;
   }
 
+  async manualConfirmStake(stakeId: string, depositAmount: Decimal): Promise<void> {
+    await this.confirmStakeDeposit(stakeId, depositAmount, 10);
+    this.stats.totalConfirmedDeposits++;
+  }
+
   private async checkAndUpdateDeposit(deposit: PendingDeposit): Promise<void> {
     const provider = blockchainService.getProvider(deposit.currency);
-    if (!provider.supportsBalanceQuery) return;
 
     try {
       const balanceStr = await provider.getBalance(deposit.depositAddress);

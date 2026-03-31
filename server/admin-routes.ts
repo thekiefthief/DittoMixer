@@ -286,6 +286,61 @@ export function registerAdminRoutes(app: Express): void {
     }
   });
 
+  app.post("/api/admin/deposit/confirm", requireAdmin, async (req, res) => {
+    try {
+      const { sessionCode, amount, txHash } = req.body;
+      if (!sessionCode || !amount) {
+        return res.status(400).json({ message: "sessionCode and amount are required" });
+      }
+
+      const [order] = await db.select().from(mixOrders).where(eq(mixOrders.sessionCode, sessionCode));
+      const [stake] = order ? [] : await db.select().from(stakes).where(eq(stakes.sessionCode, sessionCode));
+
+      if (!order && !stake) {
+        return res.status(404).json({ message: "Order or stake not found" });
+      }
+
+      const target = order || stake;
+      if (!target || (target as any).status !== "pending") {
+        return res.status(400).json({ message: "Only pending orders/stakes can be manually confirmed" });
+      }
+
+      const Decimal = (await import("decimal.js")).default;
+      const depositAmount = new Decimal(amount);
+      const requiredConfs = 10;
+
+      await db.insert(depositTransactions).values({
+        orderId: order ? order.id : null,
+        stakeId: stake ? stake.id : null,
+        currency: (target as any).currency,
+        address: "manual-confirmation",
+        amountDetected: depositAmount.toFixed(8),
+        confirmations: requiredConfs,
+        requiredConfirmations: requiredConfs,
+        confirmed: "true",
+        detectedAtBlock: 0,
+        txHash: txHash || null,
+        updatedAt: new Date(),
+      } as typeof depositTransactions.$inferInsert);
+
+      if (order) {
+        await db.update(mixOrders)
+          .set({ status: "received", totalReceived: depositAmount.toFixed(8) })
+          .where(eq(mixOrders.id, order.id));
+        const { broadcastOrderUpdate } = await import("./websocket");
+        const [updated] = await db.select().from(mixOrders).where(eq(mixOrders.id, order.id));
+        if (updated) broadcastOrderUpdate(updated.sessionCode, updated);
+      } else if (stake) {
+        await depositMonitor.manualConfirmStake(stake.id, depositAmount);
+      }
+
+      return res.json({ message: `Deposit manually confirmed for ${sessionCode}`, amount: depositAmount.toFixed(8) });
+    } catch (error) {
+      console.error("Manual deposit confirm error:", error);
+      return res.status(500).json({ message: "Failed to confirm deposit" });
+    }
+  });
+
   app.get("/api/superadmin/orders", requireSuperAdmin, async (_req, res) => {
     try {
       const orders = await db.select().from(mixOrders).orderBy(desc(mixOrders.createdAt)).limit(50);

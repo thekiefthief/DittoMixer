@@ -48,7 +48,7 @@ function encodeAddress(addr: string): string {
   return padHex(addr, 32);
 }
 
-function toTokenUnits(amount: string, decimals: number): bigint {
+export function toTokenUnits(amount: string, decimals: number): bigint {
   const d = new Decimal(amount);
   const shifted = d.mul(new Decimal(10).pow(decimals));
   return BigInt(shifted.toFixed(0));
@@ -243,8 +243,9 @@ export async function getSwapQuote(
   let gasEstimateEth: number;
   try {
     const provider = getEthProvider();
-    const { baseFee } = await provider.getGasParams();
-    gasEstimateEth = (gasUnits * Number(baseFee)) / 1e18;
+    const { baseFee, maxPriorityFee } = await provider.getGasParams();
+    const effectiveGasPrice = Number(baseFee) + Number(maxPriorityFee);
+    gasEstimateEth = (gasUnits * effectiveGasPrice) / 1e18;
   } catch {
     gasEstimateEth = (gasUnits * 30e9) / 1e18;
   }

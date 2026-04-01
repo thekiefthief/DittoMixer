@@ -612,27 +612,45 @@ class PayoutService {
         );
 
         if (swapTx.approveData && swapTx.approveToken) {
-          log(`${order.sessionCode}: sending ERC-20 approve tx for ${swapTx.approveToken.slice(0, 10)}...`);
-          const approveSigned = signEthTransaction({
-            seed,
-            derivationIndex,
-            account,
-            toAddress: swapTx.approveToken,
-            valueWei: 0n,
-            nonce,
-            gasLimit: 60000n,
-            maxFeePerGas,
-            maxPriorityFeePerGas: maxPriorityFee,
-            chainId: 1,
-            data: swapTx.approveData,
-          });
-          const approveResult = await ethProvider.broadcastTransaction(approveSigned.rawHex);
-          if (!approveResult.success) {
-            return { txHashes, error: `Approve failed for ${destAddr.slice(0, 12)}: ${approveResult.errorMessage}` };
+          let needsApprove = true;
+          try {
+            const allowanceSelector = "0xdd62ed3e";
+            const ownerPadded = fromAddress.replace("0x", "").toLowerCase().padStart(64, "0");
+            const spenderPadded = swapTx.to.replace("0x", "").toLowerCase().padStart(64, "0");
+            const allowanceData = allowanceSelector + ownerPadded + spenderPadded;
+            const allowanceResult = await ethProvider.ethCall(swapTx.approveToken, allowanceData);
+            const currentAllowance = BigInt(allowanceResult || "0x0");
+            const { toTokenUnits } = await import("./uniswap-service");
+            const neededAmount = toTokenUnits(destAmount, inputDecimals);
+            if (currentAllowance >= neededAmount) {
+              needsApprove = false;
+              log(`${order.sessionCode}: allowance sufficient, skipping approve`);
+            }
+          } catch {}
+
+          if (needsApprove) {
+            log(`${order.sessionCode}: sending ERC-20 approve tx for ${swapTx.approveToken.slice(0, 10)}...`);
+            const approveSigned = signEthTransaction({
+              seed,
+              derivationIndex,
+              account,
+              toAddress: swapTx.approveToken,
+              valueWei: 0n,
+              nonce,
+              gasLimit: 60000n,
+              maxFeePerGas,
+              maxPriorityFeePerGas: maxPriorityFee,
+              chainId: 1,
+              data: swapTx.approveData,
+            });
+            const approveResult = await ethProvider.broadcastTransaction(approveSigned.rawHex);
+            if (!approveResult.success) {
+              return { txHashes, error: `Approve failed for ${destAddr.slice(0, 12)}: ${approveResult.errorMessage}` };
+            }
+            log(`${order.sessionCode}: approve tx: ${approveResult.txHash}`);
+            nonce++;
+            await new Promise(resolve => setTimeout(resolve, 3000));
           }
-          log(`${order.sessionCode}: approve tx: ${approveResult.txHash}`);
-          nonce++;
-          await new Promise(resolve => setTimeout(resolve, 3000));
         }
 
         log(`${order.sessionCode}: executing swap via SwapRouter02 for ${destAddr.slice(0, 12)}...`);

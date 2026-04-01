@@ -250,11 +250,27 @@ export async function getSwapQuote(
   }
   const gasEstimateUsd = gasEstimateEth * ethPrice;
 
-  const inputValueUsd = amount.mul(exchangeRate).mul(ethPrice).toNumber();
-  const idealOutput = amount.mul(exchangeRate);
-  const priceImpact = idealOutput.gt(0)
-    ? idealOutput.minus(estimatedOutput).div(idealOutput).mul(100).abs()
-    : new Decimal(0);
+  let priceImpact = new Decimal(0);
+  try {
+    const spotDecimals = Math.min(inputToken.decimals, 6);
+    const spotUnit = toTokenUnits("1", spotDecimals);
+    const provider = getEthProvider();
+    let spotOut: bigint | null = null;
+    if (best.isMultiHop) {
+      const r = await quoteMultiHop(provider, inputTokenAddress, outputTokenAddress, spotUnit, best.fee, best.fee2 || 3000);
+      if (r) spotOut = r.amountOut;
+    } else {
+      const r = await quoteSinglePool(provider, inputTokenAddress, outputTokenAddress, spotUnit, best.fee);
+      if (r) spotOut = r.amountOut;
+    }
+    if (spotOut && spotOut > 0n) {
+      const spotRate = new Decimal(spotOut.toString()).div(new Decimal(spotUnit.toString()));
+      const actualRate = new Decimal(best.amountOut.toString()).div(new Decimal(amountInRaw.toString()));
+      if (spotRate.gt(0)) {
+        priceImpact = spotRate.minus(actualRate).div(spotRate).mul(100).abs();
+      }
+    }
+  } catch {}
 
   const route = best.isMultiHop
     ? `${inputToken.symbol} → WETH → ${outputToken.symbol}`
@@ -318,24 +334,27 @@ export function buildSwapCalldata(
       Buffer.from(outputTokenAddress.replace("0x", ""), "hex"),
     ]);
 
-    const paramsOffset = encodeUint256(32n);
-    const pathOffset = encodeUint256(160n);
+    const pathHex = path.toString("hex");
+    const paddedPathLen = Math.ceil(path.length / 32) * 32;
+    const paddedPath = pathHex.padEnd(paddedPathLen * 2, "0");
+
+    const selector = "0xb858183f";
+    const tupleOffset = encodeUint256(32n);
+    const pathDataOffset = encodeUint256(128n);
     const recipientEnc = encodeAddress(recipientAddress);
     const amountInEnc = encodeUint256(amountIn);
     const amountOutMinEnc = encodeUint256(amountOutMin);
     const pathLenEnc = encodeUint256(BigInt(path.length));
-    const pathHex = path.toString("hex");
-    const paddedPath = pathHex + "0".repeat((32 - (path.length % 32)) % 32 * 2);
 
-    const selector = "0xb858183f";
     return (
       selector +
-      paramsOffset +
-      pathLenEnc +
-      pathHex.padEnd(Math.ceil(pathHex.length / 64) * 64, "0") +
+      tupleOffset +
+      pathDataOffset +
       recipientEnc +
       amountInEnc +
-      amountOutMinEnc
+      amountOutMinEnc +
+      pathLenEnc +
+      paddedPath
     );
   }
 

@@ -450,19 +450,31 @@ class PayoutService {
 
     for (const order of pendingOrders) {
       const payoutCurrency = getPayoutCurrency(order);
+      const isSwapOrder = !!order.swapOutputToken;
       const txHashes = order.payoutTxHashes as Array<{ destination: string; txHash: string; amount: string }>;
       if (!txHashes || txHashes.length === 0) continue;
 
       try {
-        const provider = blockchainService.getProvider(payoutCurrency);
+        const provider = isSwapOrder
+          ? blockchainService.getProvider("eth")
+          : blockchainService.getProvider(payoutCurrency);
         let allConfirmed = true;
 
         for (const tx of txHashes) {
           try {
-            const txInfo = await provider.getTransaction(tx.txHash);
-            if (!txInfo || txInfo.confirmations < 1) {
-              allConfirmed = false;
-              break;
+            if (isSwapOrder) {
+              const ethProv = provider as EthProvider;
+              const receipt = await ethProv.getTransactionReceipt(tx.txHash);
+              if (!receipt || receipt.status !== "0x1") {
+                allConfirmed = false;
+                break;
+              }
+            } else {
+              const txInfo = await provider.getTransaction(tx.txHash);
+              if (!txInfo || txInfo.confirmations < 1) {
+                allConfirmed = false;
+                break;
+              }
             }
           } catch {
             allConfirmed = false;

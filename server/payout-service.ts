@@ -469,12 +469,25 @@ class PayoutService {
           : blockchainService.getProvider(payoutCurrency);
         let allConfirmed = true;
 
+        let hasReverted = false;
+        let revertedTxHash = "";
+
         for (const tx of txHashes) {
           try {
             if (isSwapOrder) {
               const ethProv = provider as EthProvider;
               const receipt = await ethProv.getTransactionReceipt(tx.txHash);
-              if (!receipt || receipt.status !== "0x1") {
+              if (!receipt) {
+                allConfirmed = false;
+                break;
+              }
+              if (receipt.status === "0x0") {
+                hasReverted = true;
+                revertedTxHash = tx.txHash;
+                allConfirmed = false;
+                break;
+              }
+              if (receipt.status !== "0x1") {
                 allConfirmed = false;
                 break;
               }
@@ -489,6 +502,21 @@ class PayoutService {
             allConfirmed = false;
             break;
           }
+        }
+
+        if (hasReverted) {
+          const revertError = `Swap tx reverted on-chain: ${revertedTxHash}`;
+          log(`${order.sessionCode}: ${revertError}`);
+
+          const validTxHashes = txHashes.filter(t => t.txHash !== revertedTxHash);
+          await db.update(mixOrders).set({
+            payoutTxHashes: validTxHashes.length > 0 ? validTxHashes : null,
+            payoutError: revertError,
+            payoutAttempts: order.payoutAttempts + 1,
+          }).where(eq(mixOrders.id, order.id));
+
+          this.stats.totalFailed++;
+          continue;
         }
 
         if (allConfirmed) {
@@ -520,6 +548,20 @@ class PayoutService {
         }
       } catch (err) {
         log(`${order.sessionCode}: confirmation check error: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    const STALE_SENDING_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+    for (const order of pendingOrders) {
+      if (order.payoutStartedAt) {
+        const elapsed = Date.now() - new Date(order.payoutStartedAt).getTime();
+        if (elapsed > STALE_SENDING_TIMEOUT_MS) {
+          const staleError = `Payout stale: no confirmation after ${Math.round(elapsed / 60000)} minutes — flagged for admin review`;
+          log(`${order.sessionCode}: ${staleError}`);
+          await db.update(mixOrders).set({
+            payoutError: staleError,
+          }).where(eq(mixOrders.id, order.id));
+        }
       }
     }
   }

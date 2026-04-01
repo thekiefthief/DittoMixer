@@ -5,6 +5,8 @@ import {
   type UniswapToken,
 } from "@shared/uniswap-tokens";
 import Decimal from "decimal.js";
+import { blockchainService } from "./blockchain/index";
+import { EthProvider } from "./blockchain/providers/eth";
 
 export interface SwapQuote {
   inputToken: string;
@@ -27,56 +29,184 @@ export interface SwapTransaction {
   gasLimit: string;
 }
 
-const SIMULATED_PRICES_USD: Record<string, number> = {
-  "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2": 3500,    // WETH
-  "0xdAC17F958D2ee523a2206206994597C13D831ec7": 1.0,      // USDT
-  "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48": 1.0,      // USDC
-  "0x6B175474E89094C44Da98b954EedeAC495271d0F": 1.0,      // DAI
-  "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599": 67000,    // WBTC
-  "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984": 12.5,     // UNI
-  "0x514910771AF9Ca656af840dff83E8264EcF986CA": 18.0,     // LINK
-  "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9": 95.0,     // AAVE
-  "0xD533a949740bb3306d119CC777fa900bA034cd52": 0.85,     // CRV
-  "0xC011a73ee8576Fb46F5E1c5751cA3B9Fe0af2a6F": 3.2,      // SNX
-  "0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2": 1650,     // MKR
-  "0x4d224452801ACEd8B2F0aebE155379bb5D594381": 1.8,      // APE
-  "0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE": 0.000025, // SHIB
-  "0x85F17Cf997934a597031b2E18a9aB6ebD4B9f6a4": 7.5,      // NEAR
-  "0x111111111117dC0aa78b770fA6A738034120C302": 0.55,     // 1INCH
-  "0x0D8775F648430679A709E98d2b0Cb6250d2887EF": 0.28,     // BAT
-  "0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72": 28.0,     // ENS
-  "0x6982508145454Ce325dDbE47a25d4ec3d2311933": 0.000015,  // PEPE
-  "0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32": 2.4,      // LDO
-  "0xae78736Cd615f374D3085123A210448E74Fc6393": 3700,     // rETH
-};
+const QUOTER_V2 = "0x61fFE014bA17989E743c5F6cB21bF9697530B21e";
+const SWAP_ROUTER_02 = "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45";
+const FEE_TIERS = [500, 3000, 10000];
 
-const PLATFORM_CURRENCY_PRICES_USD: Record<string, number> = {
-  eth: 3500,
-  usdt: 1.0,
-  btc: 67000,
-  ltc: 85,
-  xmr: 165,
-  sol: 175,
-};
+const quoteCache = new Map<string, { quote: SwapQuote; expiresAt: number }>();
+const CACHE_TTL_MS = 30_000;
 
-function getTokenPriceUsd(address: string): number {
-  return SIMULATED_PRICES_USD[address] || 1.0;
+function padHex(hex: string, bytes: number): string {
+  return hex.replace("0x", "").padStart(bytes * 2, "0");
 }
 
-function getPlatformCurrencyPriceUsd(currency: string): number {
-  return PLATFORM_CURRENCY_PRICES_USD[currency.toLowerCase()] || 1.0;
+function encodeUint256(val: bigint): string {
+  return val.toString(16).padStart(64, "0");
 }
 
-function addJitter(value: number, jitterPercent: number = 0.5): number {
-  const jitter = (Math.random() - 0.5) * 2 * (jitterPercent / 100);
-  return value * (1 + jitter);
+function encodeAddress(addr: string): string {
+  return padHex(addr, 32);
 }
 
-export function getSwapQuote(
+function toTokenUnits(amount: string, decimals: number): bigint {
+  const d = new Decimal(amount);
+  const shifted = d.mul(new Decimal(10).pow(decimals));
+  return BigInt(shifted.toFixed(0));
+}
+
+function fromTokenUnits(raw: bigint, decimals: number): string {
+  const divisor = BigInt(10) ** BigInt(decimals);
+  const whole = raw / divisor;
+  const frac = raw % divisor;
+  const fracStr = frac.toString().padStart(decimals, "0");
+  const display = decimals > 8 ? fracStr.slice(0, 8) : fracStr;
+  return `${whole}.${display}`;
+}
+
+function getEthProvider(): EthProvider {
+  const provider = blockchainService.getProvider("eth");
+  if (!provider || !(provider instanceof EthProvider)) {
+    throw new Error("ETH provider not available");
+  }
+  return provider;
+}
+
+async function quoteSinglePool(
+  provider: EthProvider,
+  tokenIn: string,
+  tokenOut: string,
+  amountIn: bigint,
+  fee: number
+): Promise<{ amountOut: bigint; sqrtPriceX96After: bigint; gasEstimate: bigint } | null> {
+  const selector = "0xc6a5026a";
+  const data =
+    selector +
+    encodeAddress(tokenIn) +
+    encodeAddress(tokenOut) +
+    encodeUint256(amountIn) +
+    encodeUint256(BigInt(fee)) +
+    encodeUint256(0n);
+
+  try {
+    const result = await provider.ethCall(QUOTER_V2, data);
+    if (!result || result === "0x" || result.length < 130) return null;
+    const hex = result.replace("0x", "");
+    const amountOut = BigInt("0x" + hex.slice(0, 64));
+    const sqrtPriceX96After = BigInt("0x" + hex.slice(64, 128));
+    const gasEstimate = hex.length >= 256 ? BigInt("0x" + hex.slice(192, 256)) : 150000n;
+    return { amountOut, sqrtPriceX96After, gasEstimate };
+  } catch {
+    return null;
+  }
+}
+
+async function quoteMultiHop(
+  provider: EthProvider,
+  tokenIn: string,
+  tokenOut: string,
+  amountIn: bigint,
+  fee1: number,
+  fee2: number
+): Promise<{ amountOut: bigint; gasEstimate: bigint } | null> {
+  const path = Buffer.concat([
+    Buffer.from(tokenIn.replace("0x", ""), "hex"),
+    Buffer.from(fee1.toString(16).padStart(6, "0"), "hex"),
+    Buffer.from(WETH_ADDRESS.replace("0x", ""), "hex"),
+    Buffer.from(fee2.toString(16).padStart(6, "0"), "hex"),
+    Buffer.from(tokenOut.replace("0x", ""), "hex"),
+  ]);
+
+  const pathOffset = encodeUint256(64n);
+  const amountInEnc = encodeUint256(amountIn);
+  const pathLengthEnc = encodeUint256(BigInt(path.length));
+  const pathHex = path.toString("hex");
+  const paddedPath = pathHex + "0".repeat((32 - (path.length % 32)) % 32 * 2);
+
+  const selector = "0xcdca1753";
+  const data = selector + pathOffset + amountInEnc + pathLengthEnc + paddedPath;
+
+  try {
+    const result = await provider.ethCall(QUOTER_V2, data);
+    if (!result || result === "0x" || result.length < 66) return null;
+    const hex = result.replace("0x", "");
+    const amountOut = BigInt("0x" + hex.slice(0, 64));
+    const gasEstimate = hex.length >= 256 ? BigInt("0x" + hex.slice(192, 256)) : 250000n;
+    return { amountOut, gasEstimate };
+  } catch {
+    return null;
+  }
+}
+
+interface QuoteResult {
+  amountOut: bigint;
+  gasEstimate: bigint;
+  fee: number;
+  isMultiHop: boolean;
+  fee2?: number;
+}
+
+async function getBestQuote(
+  tokenIn: string,
+  tokenOut: string,
+  amountIn: bigint
+): Promise<QuoteResult> {
+  const provider = getEthProvider();
+
+  const promises: Promise<QuoteResult | null>[] = [];
+
+  for (const fee of FEE_TIERS) {
+    promises.push(
+      quoteSinglePool(provider, tokenIn, tokenOut, amountIn, fee).then((r) =>
+        r ? { amountOut: r.amountOut, gasEstimate: r.gasEstimate, fee, isMultiHop: false } : null
+      )
+    );
+  }
+
+  const isDirectWeth =
+    tokenIn.toLowerCase() === WETH_ADDRESS.toLowerCase() ||
+    tokenOut.toLowerCase() === WETH_ADDRESS.toLowerCase();
+
+  if (!isDirectWeth) {
+    for (const fee1 of [500, 3000]) {
+      for (const fee2 of [500, 3000]) {
+        promises.push(
+          quoteMultiHop(provider, tokenIn, tokenOut, amountIn, fee1, fee2).then((r) =>
+            r ? { amountOut: r.amountOut, gasEstimate: r.gasEstimate, fee: fee1, isMultiHop: true, fee2 } : null
+          )
+        );
+      }
+    }
+  }
+
+  const results = await Promise.all(promises);
+  const valid = results.filter((r): r is QuoteResult => r !== null && r.amountOut > 0n);
+
+  if (valid.length === 0) {
+    throw new Error("No liquidity available for this token pair");
+  }
+
+  valid.sort((a, b) => (b.amountOut > a.amountOut ? 1 : b.amountOut < a.amountOut ? -1 : 0));
+  return valid[0];
+}
+
+async function getEthPriceUsd(): Promise<number> {
+  try {
+    const provider = getEthProvider();
+    const usdcAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+    const oneEth = BigInt("1000000000000000000");
+    const result = await quoteSinglePool(provider, WETH_ADDRESS, usdcAddress, oneEth, 500);
+    if (result && result.amountOut > 0n) {
+      return Number(result.amountOut) / 1e6;
+    }
+  } catch {}
+  return 3500;
+}
+
+export async function getSwapQuote(
   inputTokenAddress: string,
   outputTokenAddress: string,
   inputAmount: string
-): SwapQuote {
+): Promise<SwapQuote> {
   const inputToken = findTokenByAddress(inputTokenAddress);
   const outputToken = findTokenByAddress(outputTokenAddress);
 
@@ -93,147 +223,189 @@ export function getSwapQuote(
     throw new Error("Amount must be positive");
   }
 
-  const inputPriceUsd = getTokenPriceUsd(inputTokenAddress);
-  const outputPriceUsd = getTokenPriceUsd(outputTokenAddress);
-
-  const exchangeRate = addJitter(inputPriceUsd / outputPriceUsd);
-  const rawOutput = amount.mul(exchangeRate);
-
-  const uniswapFeeRate = 0.003;
-  const swapFee = rawOutput.mul(uniswapFeeRate);
-  const estimatedOutput = rawOutput.minus(swapFee);
-
-  const inputValueUsd = amount.mul(inputPriceUsd).toNumber();
-  let priceImpact: number;
-  if (inputValueUsd > 100000) {
-    priceImpact = addJitter(0.8, 20);
-  } else if (inputValueUsd > 10000) {
-    priceImpact = addJitter(0.3, 20);
-  } else {
-    priceImpact = addJitter(0.05, 30);
+  const cacheKey = `${inputTokenAddress}-${outputTokenAddress}-${inputAmount}`;
+  const cached = quoteCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.quote;
   }
 
-  const gasEstimateGwei = addJitter(150000);
-  const gasPriceGwei = addJitter(30);
-  const gasEstimateEth = (gasEstimateGwei * gasPriceGwei) / 1e9;
-  const gasEstimateUsd = gasEstimateEth * 3500;
+  const amountInRaw = toTokenUnits(inputAmount, inputToken.decimals);
+  const best = await getBestQuote(inputTokenAddress, outputTokenAddress, amountInRaw);
 
-  const needsMultiHop =
-    inputTokenAddress !== WETH_ADDRESS && outputTokenAddress !== WETH_ADDRESS;
-  const route = needsMultiHop
+  const estimatedOutput = fromTokenUnits(best.amountOut, outputToken.decimals);
+  const exchangeRate = new Decimal(estimatedOutput).div(amount);
+  const feeBps = best.fee / 10000;
+  const grossOutput = new Decimal(estimatedOutput).div(1 - feeBps);
+  const swapFee = grossOutput.minus(estimatedOutput);
+
+  const ethPrice = await getEthPriceUsd();
+  const gasUnits = Number(best.gasEstimate);
+  let gasEstimateEth: number;
+  try {
+    const provider = getEthProvider();
+    const { baseFee } = await provider.getGasParams();
+    gasEstimateEth = (gasUnits * Number(baseFee)) / 1e18;
+  } catch {
+    gasEstimateEth = (gasUnits * 30e9) / 1e18;
+  }
+  const gasEstimateUsd = gasEstimateEth * ethPrice;
+
+  const inputValueUsd = amount.mul(exchangeRate).mul(ethPrice).toNumber();
+  const idealOutput = amount.mul(exchangeRate);
+  const priceImpact = idealOutput.gt(0)
+    ? idealOutput.minus(estimatedOutput).div(idealOutput).mul(100).abs()
+    : new Decimal(0);
+
+  const route = best.isMultiHop
     ? `${inputToken.symbol} → WETH → ${outputToken.symbol}`
     : `${inputToken.symbol} → ${outputToken.symbol}`;
 
-  return {
+  const quote: SwapQuote = {
     inputToken: inputTokenAddress,
     outputToken: outputTokenAddress,
     inputAmount: amount.toFixed(inputToken.decimals > 8 ? 8 : inputToken.decimals),
-    estimatedOutput: estimatedOutput.toFixed(
+    estimatedOutput: new Decimal(estimatedOutput).toFixed(
       outputToken.decimals > 8 ? 8 : outputToken.decimals
     ),
     priceImpact: priceImpact.toFixed(4),
     swapFee: swapFee.toFixed(outputToken.decimals > 8 ? 8 : outputToken.decimals),
     gasEstimate: gasEstimateEth.toFixed(6),
     gasEstimateUsd: gasEstimateUsd.toFixed(2),
-    exchangeRate: new Decimal(exchangeRate).toFixed(8),
+    exchangeRate: exchangeRate.toFixed(8),
     route,
-    validUntil: Date.now() + 30000,
+    validUntil: Date.now() + CACHE_TTL_MS,
   };
+
+  quoteCache.set(cacheKey, { quote, expiresAt: Date.now() + CACHE_TTL_MS });
+  return quote;
 }
 
-export function getSwapQuoteFromPlatformCurrency(
+const PLATFORM_WETH_MAP: Record<string, string> = {
+  eth: WETH_ADDRESS,
+  usdt: "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+};
+
+export async function getSwapQuoteFromPlatformCurrency(
   platformCurrency: string,
   outputTokenAddress: string,
   inputAmount: string
-): SwapQuote {
-  const outputToken = findTokenByAddress(outputTokenAddress);
-  if (!outputToken) {
-    throw new Error("Unsupported output token");
+): Promise<SwapQuote> {
+  const inputTokenAddress = PLATFORM_WETH_MAP[platformCurrency.toLowerCase()];
+  if (!inputTokenAddress) {
+    throw new Error(`DEX swaps only available for EVM currencies (eth, usdt), got: ${platformCurrency}`);
   }
-
-  const amount = new Decimal(inputAmount);
-  if (amount.lte(0)) {
-    throw new Error("Amount must be positive");
-  }
-
-  const inputPriceUsd = getPlatformCurrencyPriceUsd(platformCurrency);
-  const outputPriceUsd = getTokenPriceUsd(outputTokenAddress);
-
-  const exchangeRate = addJitter(inputPriceUsd / outputPriceUsd);
-  const rawOutput = amount.mul(exchangeRate);
-
-  const uniswapFeeRate = 0.003;
-  const swapFee = rawOutput.mul(uniswapFeeRate);
-  const estimatedOutput = rawOutput.minus(swapFee);
-
-  const inputValueUsd = amount.mul(inputPriceUsd).toNumber();
-  let priceImpact: number;
-  if (inputValueUsd > 100000) {
-    priceImpact = addJitter(0.8, 20);
-  } else if (inputValueUsd > 10000) {
-    priceImpact = addJitter(0.3, 20);
-  } else {
-    priceImpact = addJitter(0.05, 30);
-  }
-
-  const gasEstimateGwei = addJitter(150000);
-  const gasPriceGwei = addJitter(30);
-  const gasEstimateEth = (gasEstimateGwei * gasPriceGwei) / 1e9;
-  const gasEstimateUsd = gasEstimateEth * 3500;
-
-  const currencySymbol = platformCurrency.toUpperCase();
-  const route = `${currencySymbol} → WETH → ${outputToken.symbol}`;
-
-  return {
-    inputToken: platformCurrency,
-    outputToken: outputTokenAddress,
-    inputAmount: amount.toFixed(8),
-    estimatedOutput: estimatedOutput.toFixed(
-      outputToken.decimals > 8 ? 8 : outputToken.decimals
-    ),
-    priceImpact: priceImpact.toFixed(4),
-    swapFee: swapFee.toFixed(outputToken.decimals > 8 ? 8 : outputToken.decimals),
-    gasEstimate: gasEstimateEth.toFixed(6),
-    gasEstimateUsd: gasEstimateUsd.toFixed(2),
-    exchangeRate: new Decimal(exchangeRate).toFixed(8),
-    route,
-    validUntil: Date.now() + 30000,
-  };
+  return getSwapQuote(inputTokenAddress, outputTokenAddress, inputAmount);
 }
 
-export function buildSwapTransaction(
+export function buildSwapCalldata(
+  inputTokenAddress: string,
+  outputTokenAddress: string,
+  amountIn: bigint,
+  amountOutMin: bigint,
+  recipientAddress: string,
+  fee: number,
+  isMultiHop: boolean,
+  fee2?: number
+): string {
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 1800);
+
+  if (isMultiHop) {
+    const path = Buffer.concat([
+      Buffer.from(inputTokenAddress.replace("0x", ""), "hex"),
+      Buffer.from(fee.toString(16).padStart(6, "0"), "hex"),
+      Buffer.from(WETH_ADDRESS.replace("0x", ""), "hex"),
+      Buffer.from((fee2 || 3000).toString(16).padStart(6, "0"), "hex"),
+      Buffer.from(outputTokenAddress.replace("0x", ""), "hex"),
+    ]);
+
+    const paramsOffset = encodeUint256(32n);
+    const pathOffset = encodeUint256(160n);
+    const recipientEnc = encodeAddress(recipientAddress);
+    const amountInEnc = encodeUint256(amountIn);
+    const amountOutMinEnc = encodeUint256(amountOutMin);
+    const pathLenEnc = encodeUint256(BigInt(path.length));
+    const pathHex = path.toString("hex");
+    const paddedPath = pathHex + "0".repeat((32 - (path.length % 32)) % 32 * 2);
+
+    const selector = "0xb858183f";
+    return (
+      selector +
+      paramsOffset +
+      pathLenEnc +
+      pathHex.padEnd(Math.ceil(pathHex.length / 64) * 64, "0") +
+      recipientEnc +
+      amountInEnc +
+      amountOutMinEnc
+    );
+  }
+
+  const selector = "0x04e45aaf";
+  return (
+    selector +
+    encodeAddress(inputTokenAddress) +
+    encodeAddress(outputTokenAddress) +
+    encodeUint256(BigInt(fee)) +
+    encodeAddress(recipientAddress) +
+    encodeUint256(amountIn) +
+    encodeUint256(amountOutMin) +
+    encodeUint256(0n)
+  );
+}
+
+export function buildApproveCalldata(spender: string, amount: bigint): string {
+  const selector = "0x095ea7b3";
+  return selector + encodeAddress(spender) + encodeUint256(amount);
+}
+
+export async function buildSwapTransaction(
   inputTokenAddress: string,
   outputTokenAddress: string,
   inputAmount: string,
   recipientAddress: string,
   slippageTolerance: number = 0.5
-): SwapTransaction {
-  const quote = getSwapQuote(inputTokenAddress, outputTokenAddress, inputAmount);
-  const minOutput = new Decimal(quote.estimatedOutput).mul(
-    1 - slippageTolerance / 100
+): Promise<SwapTransaction & { approveData?: string; approveToken?: string; fee: number; isMultiHop: boolean; fee2?: number }> {
+  const inputToken = findTokenByAddress(inputTokenAddress);
+  const outputToken = findTokenByAddress(outputTokenAddress);
+  if (!inputToken || !outputToken) throw new Error("Unsupported token pair");
+
+  const amountIn = toTokenUnits(inputAmount, inputToken.decimals);
+  const best = await getBestQuote(inputTokenAddress, outputTokenAddress, amountIn);
+
+  const slippageFactor = new Decimal(1).minus(new Decimal(slippageTolerance).div(100));
+  const amountOutMin = BigInt(
+    new Decimal(best.amountOut.toString()).mul(slippageFactor).toFixed(0)
   );
 
-  const encodedData = `0x${Buffer.from(
-    JSON.stringify({
-      method: "exactInputSingle",
-      params: {
-        tokenIn: inputTokenAddress,
-        tokenOut: outputTokenAddress,
-        fee: 3000,
-        recipient: recipientAddress,
-        deadline: Math.floor(Date.now() / 1000) + 1800,
-        amountIn: inputAmount,
-        amountOutMinimum: minOutput.toFixed(8),
-        sqrtPriceLimitX96: "0",
-      },
-    })
-  ).toString("hex")}`;
+  const swapData = buildSwapCalldata(
+    inputTokenAddress,
+    outputTokenAddress,
+    amountIn,
+    amountOutMin,
+    recipientAddress,
+    best.fee,
+    best.isMultiHop,
+    best.fee2
+  );
+
+  const isNativeEth = inputTokenAddress.toLowerCase() === WETH_ADDRESS.toLowerCase();
+
+  let approveData: string | undefined;
+  let approveToken: string | undefined;
+  if (!isNativeEth) {
+    approveData = buildApproveCalldata(SWAP_ROUTER_02, amountIn);
+    approveToken = inputTokenAddress;
+  }
 
   return {
-    to: "0xE592427A0AEce92De3Edee1F18E0157C05861564",
-    data: encodedData,
-    value: inputTokenAddress === WETH_ADDRESS ? inputAmount : "0",
-    gasLimit: "250000",
+    to: SWAP_ROUTER_02,
+    data: "0x" + swapData.replace("0x", ""),
+    value: isNativeEth ? amountIn.toString() : "0",
+    gasLimit: (Number(best.gasEstimate) + 50000).toString(),
+    approveData: approveData ? "0x" + approveData.replace("0x", "") : undefined,
+    approveToken,
+    fee: best.fee,
+    isMultiHop: best.isMultiHop,
+    fee2: best.fee2,
   };
 }
 

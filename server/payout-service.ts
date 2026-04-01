@@ -23,6 +23,8 @@ import type { BtcProvider } from "./blockchain/providers/btc";
 import type { LtcProvider } from "./blockchain/providers/ltc";
 import type { EthProvider } from "./blockchain/providers/eth";
 import type { SolProvider } from "./blockchain/providers/sol";
+import { buildSwapTransaction } from "./uniswap-service";
+import { WETH_ADDRESS } from "@shared/uniswap-tokens";
 
 const POLL_INTERVAL_MS = 15_000;
 const MAX_PAYOUT_ATTEMPTS = 3;
@@ -302,6 +304,48 @@ class PayoutService {
       }
     }
 
+    if (order.swapOutputToken && (order.currency === "eth" || order.currency === "usdt")) {
+      try {
+        const swapResults = await this.executeSwapAndDeliver(
+          order,
+          decryptedDestinations,
+          netAmount,
+          derivationIndex,
+          previouslySuccessful
+        );
+        for (const sr of swapResults.txHashes) {
+          txResults.push(sr);
+        }
+        if (swapResults.error) lastError = swapResults.error;
+
+        const allDelivered = decryptedDestinations.every(addr => txResults.some(t => t.destination === addr));
+        await db.update(mixOrders).set({
+          payoutTxHashes: txResults,
+          payoutAttempts: order.payoutAttempts + 1,
+          status: allDelivered ? "sending" : "sending",
+          payoutError: lastError || null,
+          payoutStartedAt: new Date(),
+        }).where(eq(mixOrders.id, order.id));
+
+        if (allDelivered && !lastError) {
+          log(`${order.sessionCode}: swap + delivery complete — awaiting confirmation`);
+          this.stats.totalSucceeded++;
+        } else if (lastError) {
+          log(`${order.sessionCode}: swap delivery partial/failed: ${lastError}`);
+          this.stats.totalFailed++;
+        }
+        this.stats.totalProcessed++;
+        broadcastOrderUpdate(order.sessionCode, { ...order, status: "sending", payoutTxHashes: txResults });
+        return;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        await this.recordPayoutError(order.id, `Swap execution failed: ${message}`, order.payoutAttempts + 1);
+        this.stats.totalFailed++;
+        this.stats.totalProcessed++;
+        return;
+      }
+    }
+
     const pendingTargets = targets.filter(t => !successfulAddresses.has(t.address));
     for (const skipped of targets.filter(t => successfulAddresses.has(t.address))) {
       log(`${order.sessionCode}: skipping ${skipped.address.slice(0, 12)}... (already paid)`);
@@ -457,6 +501,108 @@ class PayoutService {
         log(`${order.sessionCode}: confirmation check error: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
+  }
+
+  private async executeSwapAndDeliver(
+    order: typeof mixOrders.$inferSelect,
+    destinations: string[],
+    netAmount: Decimal,
+    derivationIndex: number,
+    previouslySuccessful: Array<{ destination: string; txHash: string; amount: string }>
+  ): Promise<{ txHashes: Array<{ destination: string; txHash: string; amount: string }>; error: string | null }> {
+    const txHashes: Array<{ destination: string; txHash: string; amount: string }> = [];
+    const successfulAddresses = new Set(previouslySuccessful.map(t => t.destination));
+    const pendingDestinations = destinations.filter(addr => !successfulAddresses.has(addr));
+
+    if (pendingDestinations.length === 0) {
+      return { txHashes, error: null };
+    }
+
+    const inputCurrency = order.currency;
+    const swapToken = order.swapOutputToken!;
+    const inputTokenAddress = inputCurrency === "eth"
+      ? WETH_ADDRESS
+      : "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+
+    const ethProvider = blockchainService.getProvider("eth") as EthProvider;
+    const seed = getWalletSeed("eth");
+    const account = inputCurrency === "usdt" ? 1 : 0;
+    const fromAddress = deriveEthAddress(seed, derivationIndex, account);
+
+    const perDestAmount = netAmount.div(pendingDestinations.length);
+    let nonce = await ethProvider.getNonce(fromAddress);
+    const { baseFee, maxPriorityFee } = await ethProvider.getGasParams();
+    const maxFeePerGas = baseFee * 2n + maxPriorityFee;
+
+    for (const destAddr of pendingDestinations) {
+      try {
+        const swapTx = await buildSwapTransaction(
+          inputTokenAddress,
+          swapToken,
+          perDestAmount.toFixed(8),
+          destAddr,
+          1.0
+        );
+
+        if (swapTx.approveData && swapTx.approveToken) {
+          log(`${order.sessionCode}: sending ERC-20 approve tx for ${swapTx.approveToken.slice(0, 10)}...`);
+          const approveSigned = signEthTransaction({
+            seed,
+            derivationIndex,
+            account,
+            toAddress: swapTx.approveToken,
+            valueWei: 0n,
+            nonce,
+            gasLimit: 60000n,
+            maxFeePerGas,
+            maxPriorityFeePerGas: maxPriorityFee,
+            chainId: 1,
+            data: swapTx.approveData,
+          });
+          const approveResult = await ethProvider.broadcastTransaction(approveSigned.rawHex);
+          if (!approveResult.success) {
+            txHashes.push({ destination: destAddr, txHash: "", amount: perDestAmount.toFixed(8) });
+            continue;
+          }
+          log(`${order.sessionCode}: approve tx: ${approveResult.txHash}`);
+          nonce++;
+          await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+
+        log(`${order.sessionCode}: executing swap via SwapRouter02 for ${destAddr.slice(0, 12)}...`);
+        const swapSigned = signEthTransaction({
+          seed,
+          derivationIndex,
+          account,
+          toAddress: swapTx.to,
+          valueWei: BigInt(swapTx.value),
+          nonce,
+          gasLimit: BigInt(swapTx.gasLimit),
+          maxFeePerGas,
+          maxPriorityFeePerGas: maxPriorityFee,
+          chainId: 1,
+          data: swapTx.data,
+        });
+        const swapResult = await ethProvider.broadcastTransaction(swapSigned.rawHex);
+        if (swapResult.success) {
+          txHashes.push({
+            destination: destAddr,
+            txHash: swapResult.txHash,
+            amount: perDestAmount.toFixed(8),
+          });
+          log(`${order.sessionCode}: swap tx ${swapResult.txHash} → ${destAddr.slice(0, 12)}...`);
+          nonce++;
+        } else {
+          txHashes.push({ destination: destAddr, txHash: "", amount: perDestAmount.toFixed(8) });
+          return { txHashes, error: `Swap broadcast failed: ${swapResult.errorMessage}` };
+        }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return { txHashes, error: `Swap execution error: ${message}` };
+      }
+    }
+
+    return { txHashes, error: null };
   }
 
   private async signAndBroadcast(

@@ -180,7 +180,7 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - `shared/constants.ts` - Derived shared constants (FEE_RATE, FEE_SPLIT, NETWORK_FEES, MIN_AMOUNTS, MIN_STAKE_AMOUNTS, OWNER_WALLET) from currency registry
 - `client/src/components/currency-icon.tsx` - Dynamic currency icon component mapping currency keys to react-icons/si icons
 - `shared/uniswap-tokens.ts` - Curated ERC-20 token registry (20 tokens) with addresses, logos, decimals, and helper functions (isEvmCurrency, findTokenByAddress)
-- `server/uniswap-service.ts` - Simulated Uniswap V3 service: quote generation, gas estimation, swap execution with realistic price data and jitter
+- `server/uniswap-service.ts` - Real Uniswap V3 on-chain integration: quotes from QuoterV2 contract, swap calldata for SwapRouter02, ERC-20 approve helper, 30s quote cache
 - `server/routes.ts` - API endpoints: POST/GET /api/mix, POST /api/stake, GET /api/stake/:sessionCode, POST /api/stake/:sessionCode/withdraw, GET /api/pool, GET /api/pool/apy, GET /api/referral/:code, GET /api/mix/:sessionCode/receipt, GET /api/swap/tokens, GET /api/swap/quote
 - `server/encryption.ts` - AES-256-GCM encryption/decryption utilities, key validation, masking helpers
 - `server/admin-routes.ts` - Admin dashboard API endpoints (stats, referrals, order status updates) + superadmin decrypted data endpoints
@@ -247,6 +247,6 @@ CryptoShaker is a multi-currency cryptocurrency anonymizer application with a pr
 - Destination address format validation per-currency via centralized regex patterns in currency registry
 - Fee split: 50% to liquidity providers (proportional to stake), 50% to owner wallet
 - Cross-currency anonymizing: opt-in via outputCurrency field; anonymize between any supported currency pair
-- **Uniswap V3 DEX payout**: EVM-based inputs (ETH, USDT) can receive mixing payouts or staking withdrawals in any of 20 curated ERC-20 tokens (WETH, USDC, DAI, WBTC, UNI, LINK, AAVE, etc.) via simulated Uniswap V3 swap. Same-token payouts skip swap; different tokens show real-time quote with estimated output, price impact, swap fee, gas, and route. Non-EVM currencies (BTC, LTC, XMR, SOL) continue using pool-based cross-currency logic.
+- **Uniswap V3 DEX payout**: EVM-based inputs (ETH, USDT) can receive mixing payouts or staking withdrawals in any of 20 curated ERC-20 tokens (WETH, USDC, DAI, WBTC, UNI, LINK, AAVE, etc.) via real Uniswap V3 on-chain swap. Quotes from QuoterV2 contract (`0x61fFE014bA17989E743c5F6cB21bF9697530B21e`), swaps via SwapRouter02 (`0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45`). Auto ERC-20 approve before swaps. 30s quote cache. Shows real-time pricing with slippage, price impact, swap fee, gas, and route (single-pool or multi-hop via WETH). Non-EVM currencies (BTC, LTC, XMR, SOL) continue using pool-based cross-currency logic.
 - Rewards paid in native currency (BTC fees → BTC rewards, ETH fees → ETH rewards)
 - Liquidity providers can withdraw staked amount + rewards at any time

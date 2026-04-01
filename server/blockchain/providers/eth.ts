@@ -197,6 +197,10 @@ export class EthProvider implements ChainProvider {
     return { baseFee, maxPriorityFee };
   }
 
+  async ethCall(to: string, data: string): Promise<string> {
+    return this.jsonRpc<string>("eth_call", [{ to, data }, "latest"]);
+  }
+
   async broadcastTransaction(signedTx: string): Promise<BroadcastResult> {
     try {
       const hash = await this.jsonRpc<string>("eth_sendRawTransaction", [signedTx]);

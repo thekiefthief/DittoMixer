@@ -141,7 +141,7 @@ export async function registerRoutes(
 
       if (isDexSwap) {
         try {
-          const quote = getSwapQuoteFromPlatformCurrency(currency, swapOutputToken!, totalReceivedDec.toFixed(8));
+          const quote = await getSwapQuoteFromPlatformCurrency(currency, swapOutputToken!, totalReceivedDec.toFixed(8));
           swapQuoteData = {
             rate: quote.exchangeRate,
             fee: quote.swapFee,
@@ -368,7 +368,7 @@ export async function registerRoutes(
         }
         const totalWithdrawal = new Decimal(stake.amount).plus(stake.rewardBalance).toFixed(8);
         try {
-          const quote = getSwapQuoteFromPlatformCurrency(stake.currency, swapOutputToken, totalWithdrawal);
+          const quote = await getSwapQuoteFromPlatformCurrency(stake.currency, swapOutputToken, totalWithdrawal);
           swapDetails = {
             token: swapOutputToken,
             rate: quote.exchangeRate,
@@ -434,9 +434,9 @@ export async function registerRoutes(
 
       let quote;
       if (inputCurrency) {
-        quote = getSwapQuoteFromPlatformCurrency(inputCurrency, outputToken, amount);
+        quote = await getSwapQuoteFromPlatformCurrency(inputCurrency, outputToken, amount);
       } else if (inputToken) {
-        quote = getSwapQuote(inputToken, outputToken, amount);
+        quote = await getSwapQuote(inputToken, outputToken, amount);
       } else {
         return res.status(400).json({ message: "Either inputToken or inputCurrency is required" });
       }

@@ -322,8 +322,6 @@ export function buildSwapCalldata(
   isMultiHop: boolean,
   fee2?: number
 ): string {
-  const deadline = BigInt(Math.floor(Date.now() / 1000) + 1800);
-
   if (isMultiHop) {
     const path = Buffer.concat([
       Buffer.from(inputTokenAddress.replace("0x", ""), "hex"),

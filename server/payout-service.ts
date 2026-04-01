@@ -551,17 +551,20 @@ class PayoutService {
     const account = inputCurrency === "usdt" ? 1 : 0;
     const fromAddress = deriveEthAddress(seed, derivationIndex, account);
 
-    const perDestAmount = netAmount.div(pendingDestinations.length);
+    const inputDecimals = inputCurrency === "usdt" ? 6 : 18;
+    const perDestAmounts = this.splitPayouts(pendingDestinations, netAmount, inputDecimals);
     let nonce = await ethProvider.getNonce(fromAddress);
     const { baseFee, maxPriorityFee } = await ethProvider.getGasParams();
     const maxFeePerGas = baseFee * 2n + maxPriorityFee;
 
-    for (const destAddr of pendingDestinations) {
+    for (let i = 0; i < pendingDestinations.length; i++) {
+      const destAddr = pendingDestinations[i];
+      const destAmount = perDestAmounts[i].amount;
       try {
         const swapTx = await buildSwapTransaction(
           inputTokenAddress,
           swapToken,
-          perDestAmount.toFixed(8),
+          destAmount,
           destAddr,
           1.0
         );
@@ -609,7 +612,7 @@ class PayoutService {
           txHashes.push({
             destination: destAddr,
             txHash: swapResult.txHash,
-            amount: perDestAmount.toFixed(8),
+            amount: destAmount,
           });
           log(`${order.sessionCode}: swap tx ${swapResult.txHash} → ${destAddr.slice(0, 12)}...`);
           nonce++;

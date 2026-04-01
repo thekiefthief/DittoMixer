@@ -305,7 +305,13 @@ class PayoutService {
       }
     }
 
-    if (order.swapOutputToken && (order.currency === "eth" || order.currency === "usdt")) {
+    const inputTokenForSwap = order.currency === "eth" ? WETH_ADDRESS.toLowerCase()
+      : order.currency === "usdt" ? "0xdac17f958d2ee523a2206206994597c13d831ec7" : null;
+    const needsSwap = order.swapOutputToken
+      && inputTokenForSwap
+      && order.swapOutputToken.toLowerCase() !== inputTokenForSwap;
+
+    if (needsSwap && (order.currency === "eth" || order.currency === "usdt")) {
       try {
         const swapResults = await this.executeSwapAndDeliver(
           order,

@@ -252,8 +252,7 @@ export async function getSwapQuote(
 
   let priceImpact = new Decimal(0);
   try {
-    const spotDecimals = Math.min(inputToken.decimals, 6);
-    const spotUnit = toTokenUnits("1", spotDecimals);
+    const spotUnit = toTokenUnits("1", inputToken.decimals);
     const provider = getEthProvider();
     let spotOut: bigint | null = null;
     if (best.isMultiHop) {

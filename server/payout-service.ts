@@ -284,7 +284,8 @@ class PayoutService {
       feeEstimate = { low: "1", medium: "5", high: "10", unit: "sat/byte" };
     }
 
-    const previouslySuccessful = (order.payoutTxHashes as Array<{ destination: string; txHash: string; amount: string }>) || [];
+    const rawPrevious = (order.payoutTxHashes as Array<{ destination: string; txHash: string; amount: string }>) || [];
+    const previouslySuccessful = rawPrevious.filter(tx => tx.txHash && tx.txHash.length > 0);
     const successfulAddresses = new Set(previouslySuccessful.map(tx => tx.destination));
 
     const txResults: Array<{ destination: string; txHash: string; amount: string }> = [...previouslySuccessful];
@@ -318,7 +319,9 @@ class PayoutService {
         }
         if (swapResults.error) lastError = swapResults.error;
 
-        const allDelivered = decryptedDestinations.every(addr => txResults.some(t => t.destination === addr));
+        const allDelivered = decryptedDestinations.every(addr =>
+          txResults.some(t => t.destination === addr && t.txHash && t.txHash.length > 0)
+        );
         await db.update(mixOrders).set({
           payoutTxHashes: txResults,
           payoutAttempts: order.payoutAttempts + 1,
@@ -523,7 +526,8 @@ class PayoutService {
     previouslySuccessful: Array<{ destination: string; txHash: string; amount: string }>
   ): Promise<{ txHashes: Array<{ destination: string; txHash: string; amount: string }>; error: string | null }> {
     const txHashes: Array<{ destination: string; txHash: string; amount: string }> = [];
-    const successfulAddresses = new Set(previouslySuccessful.map(t => t.destination));
+    const validPrevious = previouslySuccessful.filter(t => t.txHash && t.txHash.length > 0);
+    const successfulAddresses = new Set(validPrevious.map(t => t.destination));
     const pendingDestinations = destinations.filter(addr => !successfulAddresses.has(addr));
 
     if (pendingDestinations.length === 0) {
@@ -573,8 +577,7 @@ class PayoutService {
           });
           const approveResult = await ethProvider.broadcastTransaction(approveSigned.rawHex);
           if (!approveResult.success) {
-            txHashes.push({ destination: destAddr, txHash: "", amount: perDestAmount.toFixed(8) });
-            continue;
+            return { txHashes, error: `Approve failed for ${destAddr.slice(0, 12)}: ${approveResult.errorMessage}` };
           }
           log(`${order.sessionCode}: approve tx: ${approveResult.txHash}`);
           nonce++;
@@ -605,8 +608,7 @@ class PayoutService {
           log(`${order.sessionCode}: swap tx ${swapResult.txHash} → ${destAddr.slice(0, 12)}...`);
           nonce++;
         } else {
-          txHashes.push({ destination: destAddr, txHash: "", amount: perDestAmount.toFixed(8) });
-          return { txHashes, error: `Swap broadcast failed: ${swapResult.errorMessage}` };
+          return { txHashes, error: `Swap broadcast failed for ${destAddr.slice(0, 12)}: ${swapResult.errorMessage}` };
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);

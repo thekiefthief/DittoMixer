@@ -325,7 +325,7 @@ class PayoutService {
         await db.update(mixOrders).set({
           payoutTxHashes: txResults,
           payoutAttempts: order.payoutAttempts + 1,
-          status: allDelivered ? "sending" : "sending",
+          status: "sending",
           payoutError: lastError || null,
           payoutStartedAt: new Date(),
         }).where(eq(mixOrders.id, order.id));

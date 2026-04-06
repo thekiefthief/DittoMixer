@@ -252,7 +252,16 @@ export default function Home() {
                 custom={0}
                 className="flex flex-col items-center mb-8"
               >
-                <DittoMascot className="w-32 h-32 sm:w-40 sm:h-40 mb-4" />
+                <div className="relative w-56 h-56 sm:w-72 sm:h-72 mb-4">
+                  <video
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-contain rounded-3xl"
+                    src="/ditto-animation.mp4"
+                  />
+                </div>
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-white text-sm font-bold uppercase tracking-wider border border-white/20 backdrop-blur-sm">
                   <Lock className="w-3.5 h-3.5" />
                   Zero-knowledge protocol

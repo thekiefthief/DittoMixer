@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { CoinShakerLogo, DittoMascot } from "@/components/logo";
+import { CoinShakerLogo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WalletButton } from "@/components/wallet-button";
 import { Menu, X } from "lucide-react";
@@ -109,7 +109,6 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <CoinShakerLogo className="w-7 h-7" />
-            <DittoMascot className="w-7 h-7" />
             <span className="font-bold text-lg">Ditto Coin</span>
           </div>
           <div className="flex items-center flex-wrap justify-center sm:justify-end gap-x-5 gap-y-2">

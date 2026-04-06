@@ -7,7 +7,7 @@ import { CurrencyIcon } from "@/components/currency-icon";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
-import { CoinShakerLogo, DittoMascot } from "@/components/logo";
+import { CoinShakerLogo } from "@/components/logo";
 import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 import { SEO } from "@/components/seo";
@@ -252,10 +252,7 @@ export default function Home() {
                 custom={0}
                 className="flex flex-col items-center mb-8"
               >
-                <div className="flex items-center gap-3 mb-1">
-                  <CoinShakerLogo className="w-20 h-20 sm:w-24 sm:h-24 border-[3px] border-black dark:border-white/30 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.15)]" />
-                  <DittoMascot className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-lg" />
-                </div>
+                <CoinShakerLogo className="w-20 h-20 sm:w-24 sm:h-24 mb-5 border-[3px] border-black dark:border-white/30 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.15)]" />
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--memphis-mint)] text-black text-sm font-bold uppercase tracking-wider border-2 border-black dark:border-white/30">
                   <Lock className="w-3.5 h-3.5" />
                   Zero-knowledge protocol

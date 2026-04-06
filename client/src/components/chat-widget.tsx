@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MessageCircle, X, Send, Loader2, Bot, User } from "lucide-react";
+import { MessageCircle, X, Send, Loader2, User } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { motion, AnimatePresence } from "framer-motion";
+import { DittoMascot } from "@/components/logo";
 
 type Message = {
   role: "user" | "assistant";
@@ -64,9 +65,7 @@ export function ChatWidget() {
             <div className="rounded-2xl border-3 border-black dark:border-white/20 bg-background shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_rgba(255,255,255,0.1)] overflow-hidden flex flex-col h-[480px]">
               <div className="flex items-center justify-between gap-2 px-4 py-3 border-b-3 border-black dark:border-white/20 bg-[var(--memphis-purple)] text-white">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center border-2 border-black dark:border-white/30">
-                    <Bot className="w-4 h-4" />
-                  </div>
+                  <DittoMascot className="w-7 h-7" />
                   <span className="font-bold text-sm uppercase tracking-wider">AI Privacy Advisor</span>
                 </div>
                 <Button
@@ -87,9 +86,7 @@ export function ChatWidget() {
                     className={`flex gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                   >
                     {msg.role === "assistant" && (
-                      <div className="w-6 h-6 rounded-full bg-[var(--memphis-mint)] flex items-center justify-center shrink-0 mt-1 border-2 border-black dark:border-white/30">
-                        <Bot className="w-3.5 h-3.5 text-black" />
-                      </div>
+                      <DittoMascot className="w-6 h-6 shrink-0 mt-1" />
                     )}
                     <div
                       className={`rounded-2xl px-3.5 py-2 text-sm max-w-[80%] leading-relaxed border-2 ${

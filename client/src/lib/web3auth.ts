@@ -1,0 +1,91 @@
+import { Web3Auth } from "@web3auth/modal";
+import { EthereumPrivateKeyProvider } from "@web3auth/ethereum-provider";
+import { CHAIN_NAMESPACES, WEB3AUTH_NETWORK } from "@web3auth/base";
+import type { IProvider } from "@web3auth/base";
+
+const clientId = import.meta.env.VITE_WEB3AUTH_CLIENT_ID || "";
+
+const chainConfig = {
+  chainNamespace: CHAIN_NAMESPACES.EIP155,
+  chainId: "0x1",
+  rpcTarget: "https://ethereum-rpc.publicnode.com",
+  displayName: "Ethereum Mainnet",
+  blockExplorerUrl: "https://etherscan.io",
+  ticker: "ETH",
+  tickerName: "Ethereum",
+};
+
+let web3authInstance: Web3Auth | null = null;
+let initPromise: Promise<void> | null = null;
+
+export function isWeb3AuthAvailable(): boolean {
+  return !!clientId;
+}
+
+export async function getWeb3Auth(): Promise<Web3Auth | null> {
+  if (!clientId) {
+    console.warn("[DittoTumbler] VITE_WEB3AUTH_CLIENT_ID is not set. Social login disabled.");
+    return null;
+  }
+
+  if (web3authInstance) {
+    if (!initPromise) {
+      return web3authInstance;
+    }
+    await initPromise;
+    return web3authInstance;
+  }
+
+  const privateKeyProvider = new EthereumPrivateKeyProvider({
+    config: { chainConfig },
+  });
+
+  const isProduction = import.meta.env.PROD;
+
+  web3authInstance = new Web3Auth({
+    clientId,
+    web3AuthNetwork: isProduction ? WEB3AUTH_NETWORK.SAPPHIRE_MAINNET : WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
+    privateKeyProvider,
+    uiConfig: {
+      appName: "DittoTumbler",
+      mode: "dark",
+      loginMethodsOrder: ["google", "twitter", "discord", "email_passwordless"],
+      primaryButton: "socialLogin",
+    },
+  });
+
+  initPromise = web3authInstance.initModal().then(() => {
+    initPromise = null;
+  }).catch((err) => {
+    console.error("[DittoTumbler] Web3Auth init failed:", err);
+    web3authInstance = null;
+    initPromise = null;
+  });
+
+  await initPromise;
+  return web3authInstance;
+}
+
+export async function connectWeb3Auth(): Promise<IProvider | null> {
+  const w3a = await getWeb3Auth();
+  if (!w3a) return null;
+  const provider = await w3a.connect();
+  return provider;
+}
+
+export async function disconnectWeb3Auth(): Promise<void> {
+  if (web3authInstance?.connected) {
+    await web3authInstance.logout();
+  }
+}
+
+export async function getWeb3AuthProvider(): Promise<IProvider | null> {
+  if (web3authInstance?.connected && web3authInstance.provider) {
+    return web3authInstance.provider;
+  }
+  return null;
+}
+
+export function isWeb3AuthConnected(): boolean {
+  return !!web3authInstance?.connected;
+}

@@ -12,6 +12,7 @@ import StatusPage from "@/pages/status";
 import StakePage from "@/pages/stake";
 import NotFound from "@/pages/not-found";
 import { ChatWidget } from "@/components/chat-widget";
+import { ConnectionChooserGlobal } from "@/components/connection-chooser-global";
 import { ConsentBanner } from "@/components/consent-banner";
 
 const AdminPage = lazy(() => import("@/pages/admin"));
@@ -59,6 +60,7 @@ function App() {
           <TooltipProvider>
             <Toaster />
             <Router />
+            <ConnectionChooserGlobal />
             <ChatWidget />
           </TooltipProvider>
         </QueryClientProvider>

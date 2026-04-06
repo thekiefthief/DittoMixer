@@ -45,24 +45,14 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-2">
+              <WalletButton />
+            </div>
             <Link href="/stake">
               <span className="hidden md:inline-flex items-center memphis-btn-mint rounded-xl px-5 text-sm h-9 font-bold uppercase tracking-wider cursor-pointer" data-testid="link-nav-earn">
                 Earn
               </span>
             </Link>
-            <div className="hidden sm:flex items-center gap-2">
-              <WalletButton />
-            </div>
-            <a
-              href="https://github.com/thekiefthief/dittocoin"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:flex items-center p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              data-testid="link-nav-github"
-              aria-label="GitHub"
-            >
-              <SiGithub className="w-4 h-4" />
-            </a>
             {actions}
             <button
               className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"

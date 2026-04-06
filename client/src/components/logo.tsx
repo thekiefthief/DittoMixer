@@ -6,7 +6,9 @@ interface LogoProps {
   className?: string;
 }
 
-export function CoinShakerLogo({ className = "w-6 h-6" }: LogoProps) {
+export const CoinShakerLogo = DittoLogo;
+
+export function DittoLogo({ className = "w-6 h-6" }: LogoProps) {
   return (
     <img
       src={dittoLogo}

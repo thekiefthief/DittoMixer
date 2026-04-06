@@ -1,12 +1,12 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { CoinShakerLogo } from "@/components/logo";
+import { DittoLogo } from "@/components/logo";
 import { Home } from "lucide-react";
 
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
-      <CoinShakerLogo className="w-14 h-14 mb-6" />
+      <DittoLogo className="w-14 h-14 mb-6" />
       <h1 className="text-7xl font-bold mb-3 gradient-text">404</h1>
       <p className="text-muted-foreground mb-8 text-lg">This page doesn't exist</p>
       <Link href="/">

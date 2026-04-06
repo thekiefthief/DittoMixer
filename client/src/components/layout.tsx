@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { CoinShakerLogo } from "@/components/logo";
+import { DittoLogo } from "@/components/logo";
 import { WalletButton } from "@/components/wallet-button";
 import { Menu, X } from "lucide-react";
 import { SiGithub } from "react-icons/si";
@@ -27,7 +27,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
           <div className="flex items-center gap-5">
             <Link href="/">
               <div className="flex items-center gap-2.5 cursor-pointer" data-testid={logoTestId}>
-                <CoinShakerLogo className="w-9 h-9 rounded-lg" />
+                <DittoLogo className="w-9 h-9 rounded-lg" />
                 <span className="font-bold text-xl tracking-tight"><span className="text-foreground">Ditto</span><span className="text-[var(--memphis-mint)]">Coin</span></span>
               </div>
             </Link>
@@ -109,7 +109,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
       <footer className="py-8 px-4 sm:px-6 bg-gradient-to-b from-transparent to-[#f8f5ff] dark:to-[#0d0820] relative" style={{ borderTop: '3px solid transparent', borderImage: 'linear-gradient(90deg, var(--memphis-mint), var(--memphis-purple), var(--memphis-pink)) 1' }}>
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <CoinShakerLogo className="w-7 h-7 rounded-lg" />
+            <DittoLogo className="w-7 h-7 rounded-lg" />
             <span className="font-bold text-lg"><span className="text-foreground">Ditto</span><span className="text-[var(--memphis-mint)]">Coin</span></span>
           </div>
           <div className="flex items-center flex-wrap justify-center sm:justify-end gap-x-5 gap-y-2">

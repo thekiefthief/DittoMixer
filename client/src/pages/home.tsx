@@ -7,7 +7,7 @@ import { CurrencyIcon } from "@/components/currency-icon";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
-import { CoinShakerLogo, DittoHero } from "@/components/logo";
+import { DittoLogo, DittoHero } from "@/components/logo";
 import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 import { SEO } from "@/components/seo";

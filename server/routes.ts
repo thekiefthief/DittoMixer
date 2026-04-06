@@ -312,7 +312,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
       const isCross = order.outputCurrency && order.outputCurrency !== order.currency;
       const lines = [
         "═══════════════════════════════════════════",
-        "       CRYPTOSHAKER - TRANSACTION RECEIPT    ",
+        "        DITTO COIN - TRANSACTION RECEIPT      ",
         "═══════════════════════════════════════════",
         "",
         `Session Code:    ${order.sessionCode}`,

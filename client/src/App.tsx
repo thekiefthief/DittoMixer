@@ -18,6 +18,7 @@ import PrivacyPage from "@/pages/privacy";
 import SuperAdminPage from "@/pages/superadmin";
 import NotFound from "@/pages/not-found";
 import { ChatWidget } from "@/components/chat-widget";
+import { ConsentBanner } from "@/components/consent-banner";
 
 function Router() {
   return (

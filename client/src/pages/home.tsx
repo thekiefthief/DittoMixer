@@ -239,8 +239,8 @@ export default function Home() {
       />
       <main className="pt-16">
         <article>
-          <section aria-label="Hero — privacy-first cryptocurrency anonymizer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden">
-            <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <section aria-label="Hero — privacy-first cryptocurrency anonymizer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden bg-gradient-to-br from-[#1a0a2e] via-[#2d1052] to-[#0d0d2b]">
+            <div className="absolute inset-0 pointer-events-none opacity-20" aria-hidden="true">
               <div className="absolute inset-0 grid-bg" />
             </div>
 
@@ -252,8 +252,8 @@ export default function Home() {
                 custom={0}
                 className="flex flex-col items-center mb-8"
               >
-                <DittoMascot className="w-28 h-28 sm:w-36 sm:h-36 mb-3 drop-shadow-xl" />
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--memphis-purple)] text-white text-sm font-bold uppercase tracking-wider border-2 border-black dark:border-white/30">
+                <DittoMascot className="w-32 h-32 sm:w-40 sm:h-40 mb-4" />
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-white text-sm font-bold uppercase tracking-wider border border-white/20 backdrop-blur-sm">
                   <Lock className="w-3.5 h-3.5" />
                   Zero-knowledge protocol
                 </div>
@@ -264,11 +264,11 @@ export default function Home() {
                 animate="visible"
                 variants={fadeUp}
                 custom={1}
-                className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6"
+                className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6 text-white"
               >
                 Privacy-first crypto anonymizing
                 <br />
-                <span className="gradient-text">for Bitcoin, Ethereum & beyond.</span>
+                <span className="bg-gradient-to-r from-[#E06BA0] via-[#A56BE0] to-[#30DFC5] bg-clip-text text-transparent">for Bitcoin, Ethereum & beyond.</span>
               </motion.h1>
 
               <motion.p
@@ -276,7 +276,7 @@ export default function Home() {
                 animate="visible"
                 variants={fadeUp}
                 custom={2}
-                className="text-muted-foreground text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
+                className="text-white/70 text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
               >
                 Ditto Coin severs the on-chain link between your source and destination wallets
                 using time-delayed, multi-hop transfers through our community-funded liquidity pool —
@@ -292,20 +292,20 @@ export default function Home() {
               >
                 <div className="flex items-center justify-center gap-4 flex-wrap">
                   <Link href="/mix">
-                    <Button size="lg" className="text-base px-8 memphis-btn rounded-xl" data-testid="button-hero-start">
+                    <Button size="lg" className="text-base px-8 bg-[var(--memphis-pink)] hover:bg-[#c0407a] text-white font-bold rounded-xl border-2 border-white/20 shadow-lg shadow-pink-500/20 transition-all hover:shadow-xl hover:shadow-pink-500/30 hover:-translate-y-0.5 uppercase tracking-wider" data-testid="button-hero-start">
                       Start Anonymizing
                       <ChevronRight className="w-4 h-4 ml-1" />
                     </Button>
                   </Link>
                   <Link href="/stake">
-                    <Button size="lg" className="text-base px-8 memphis-btn-mint rounded-xl" data-testid="button-hero-stake">
+                    <Button size="lg" className="text-base px-8 bg-[var(--memphis-mint)] hover:bg-[#15b39a] text-black font-bold rounded-xl border-2 border-white/20 shadow-lg shadow-teal-500/20 transition-all hover:shadow-xl hover:shadow-teal-500/30 hover:-translate-y-0.5 uppercase tracking-wider" data-testid="button-hero-stake">
                       Earn Rewards
                       <TrendingUp className="w-4 h-4 ml-1" />
                     </Button>
                   </Link>
                 </div>
                 <a href="/dittocoin-whitepaper.pdf" download="dittocoin-whitepaper.pdf">
-                  <Button size="lg" variant="ghost" className="text-base px-8 font-bold uppercase tracking-wider" data-testid="button-hero-whitepaper">
+                  <Button size="lg" variant="ghost" className="text-base px-8 font-bold uppercase tracking-wider text-white/80 hover:text-white hover:bg-white/10" data-testid="button-hero-whitepaper">
                     Read the Whitepaper
                     <FileText className="w-4 h-4 ml-1" />
                   </Button>
@@ -332,7 +332,7 @@ export default function Home() {
                 {SUPPORTED_CURRENCIES.map(key => {
                   const config = CURRENCY_REGISTRY[key];
                   return (
-                    <div key={key} className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
+                    <div key={key} className="flex items-center gap-2 text-sm text-white/60 font-medium">
                       <CurrencyIcon currency={key} className="w-5 h-5" />
                       {config.name}
                     </div>

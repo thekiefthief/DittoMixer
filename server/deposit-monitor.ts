@@ -201,53 +201,61 @@ class DepositMonitor {
     const cutoff = new Date(Date.now() - STALE_ORDER_HOURS * 60 * 60 * 1000);
     const results: PendingDeposit[] = [];
 
-    const pendingOrders = await db.select().from(mixOrders).where(
-      eq(mixOrders.status, "pending")
-    );
+    const pendingOrderRows = await db
+      .select({
+        order: mixOrders,
+        depTx: depositTransactions,
+      })
+      .from(mixOrders)
+      .leftJoin(depositTransactions, eq(depositTransactions.orderId, mixOrders.id))
+      .where(eq(mixOrders.status, "pending"));
 
-    for (const order of pendingOrders) {
-      if (new Date(order.createdAt) < cutoff) continue;
-
-      const [depTx] = await db.select().from(depositTransactions).where(
-        eq(depositTransactions.orderId, order.id)
-      );
-
-      results.push({
+    const seenOrders = new Map<string, PendingDeposit>();
+    for (const row of pendingOrderRows) {
+      if (new Date(row.order.createdAt) < cutoff) continue;
+      const existing = seenOrders.get(row.order.id);
+      if (existing && existing.existingDepositTxId !== null) continue;
+      seenOrders.set(row.order.id, {
         type: "order",
-        id: order.id,
-        sessionCode: order.sessionCode,
-        currency: order.currency,
-        expectedAmount: order.amount,
-        depositAddress: safeDecrypt(order.depositAddress),
-        existingDepositTxId: depTx?.id ?? null,
-        previousBalance: depTx ? new Decimal(depTx.amountDetected) : new Decimal(0),
-        detectedAtBlock: depTx?.detectedAtBlock ?? null,
+        id: row.order.id,
+        sessionCode: row.order.sessionCode,
+        currency: row.order.currency,
+        expectedAmount: row.order.amount,
+        depositAddress: safeDecrypt(row.order.depositAddress),
+        existingDepositTxId: row.depTx?.id ?? null,
+        previousBalance: row.depTx ? new Decimal(row.depTx.amountDetected) : new Decimal(0),
+        detectedAtBlock: row.depTx?.detectedAtBlock ?? null,
       });
     }
+    results.push(...seenOrders.values());
 
-    const pendingStakes = await db.select().from(stakes).where(
-      eq(stakes.status, "pending")
-    );
+    const pendingStakeRows = await db
+      .select({
+        stake: stakes,
+        depTx: depositTransactions,
+      })
+      .from(stakes)
+      .leftJoin(depositTransactions, eq(depositTransactions.stakeId, stakes.id))
+      .where(eq(stakes.status, "pending"));
 
-    for (const stake of pendingStakes) {
-      if (new Date(stake.createdAt) < cutoff) continue;
-
-      const [depTx] = await db.select().from(depositTransactions).where(
-        eq(depositTransactions.stakeId, stake.id)
-      );
-
-      results.push({
+    const seenStakes = new Map<string, PendingDeposit>();
+    for (const row of pendingStakeRows) {
+      if (new Date(row.stake.createdAt) < cutoff) continue;
+      const existing = seenStakes.get(row.stake.id);
+      if (existing && existing.existingDepositTxId !== null) continue;
+      seenStakes.set(row.stake.id, {
         type: "stake",
-        id: stake.id,
-        sessionCode: stake.sessionCode,
-        currency: stake.currency,
-        expectedAmount: stake.amount,
-        depositAddress: safeDecrypt(stake.depositAddress),
-        existingDepositTxId: depTx?.id ?? null,
-        previousBalance: depTx ? new Decimal(depTx.amountDetected) : new Decimal(0),
-        detectedAtBlock: depTx?.detectedAtBlock ?? null,
+        id: row.stake.id,
+        sessionCode: row.stake.sessionCode,
+        currency: row.stake.currency,
+        expectedAmount: row.stake.amount,
+        depositAddress: safeDecrypt(row.stake.depositAddress),
+        existingDepositTxId: row.depTx?.id ?? null,
+        previousBalance: row.depTx ? new Decimal(row.depTx.amountDetected) : new Decimal(0),
+        detectedAtBlock: row.depTx?.detectedAtBlock ?? null,
       });
     }
+    results.push(...seenStakes.values());
 
     return results;
   }

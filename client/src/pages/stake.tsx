@@ -26,7 +26,7 @@ import { EncryptionBadge, EncryptionIndicator } from "@/components/encryption-ba
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
 type PoolStats = Record<string, PoolEntry>;
-type ApyData = Record<string, { apy: number; dailyRate: number; weeklyProjected: number; monthlyProjected: number }>;
+type ApyData = Record<string, { apy: string; dailyRate: string; totalStaked: string; totalRewards: string; providers: number }>;
 
 function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
   const { data: apyData } = useQuery<ApyData>({

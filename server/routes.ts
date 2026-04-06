@@ -157,8 +157,8 @@ Sitemap: ${BASE_URL}/sitemap.xml
       if (referralCode && discountPercent.gt(0)) {
         await db.update(referralCodes)
           .set({
-            usageCount: (await db.select().from(referralCodes).where(eq(referralCodes.code, referralCode)))[0]?.usageCount + 1 || 1,
-            totalDiscountGiven: ((parseFloat((await db.select().from(referralCodes).where(eq(referralCodes.code, referralCode)))[0]?.totalDiscountGiven || "0")) + parseFloat(discountAmount.toFixed(8))).toFixed(8),
+            usageCount: sql`${referralCodes.usageCount} + 1`,
+            totalDiscountGiven: sql`(${referralCodes.totalDiscountGiven}::numeric + ${discountAmount.toFixed(8)}::numeric)::text`,
           })
           .where(eq(referralCodes.code, referralCode));
       }

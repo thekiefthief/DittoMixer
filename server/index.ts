@@ -185,6 +185,7 @@ function shutdown(signal: string) {
   log(`${signal} received — shutting down gracefully`);
   if (purgeInterval) clearInterval(purgeInterval);
   import("./deposit-monitor").then(({ depositMonitor }) => depositMonitor.stop()).catch(() => {});
+  import("./payout-service").then(({ payoutService }) => payoutService.stop()).catch(() => {});
   import("./blockchain/index").then(({ blockchainService }) => blockchainService.stopPeriodicHealthChecks()).catch(() => {});
 
   httpServer.close(async () => {

@@ -52,7 +52,7 @@ function TokenSearchPicker({
   const isInputEvm = isEvmCurrency(currency);
 
   const { data: dexTokens } = useQuery<UniswapToken[]>({
-    queryKey: ["/api/swap/tokens", tokenSearch],
+    queryKey: ["/api/swap/tokens"],
     enabled: isInputEvm && showDexTokens,
   });
 
@@ -803,7 +803,7 @@ function DestinationsStep({
       )}
 
       <Card className="p-4 mb-6">
-        <h4 className="font-medium text-sm mb-3 font-medium">Order summary</h4>
+        <h4 className="font-medium text-sm mb-3">Order summary</h4>
         <div className="space-y-2 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Deposit Currency</span>

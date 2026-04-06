@@ -414,7 +414,7 @@ export default function StakePage() {
     >
       <SEO
         title="Earn Rewards - Provide Liquidity & Earn Crypto"
-        description="Deposit cryptocurrency into CryptoShaker's liquidity pool and earn a share of transaction fees. No lock-ups, no slashing — withdraw anytime with accumulated rewards."
+        description="Deposit cryptocurrency into Ditto Coin's liquidity pool and earn a share of transaction fees. No lock-ups, no slashing — withdraw anytime with accumulated rewards."
         canonical="/stake"
         keywords="crypto liquidity pool, earn crypto rewards, DeFi staking, liquidity provider, passive crypto income, yield farming"
       />

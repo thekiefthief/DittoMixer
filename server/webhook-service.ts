@@ -22,7 +22,7 @@ async function attemptDelivery(deliveryId: string, webhookUrl: string, payload: 
 
     const response = await fetch(webhookUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-CryptoShaker-Event": "order.status_changed" },
+      headers: { "Content-Type": "application/json", "X-Ditto Coin-Event": "order.status_changed" },
       body: JSON.stringify(payload),
       signal: controller.signal,
     });

@@ -1270,7 +1270,7 @@ export default function MixPage() {
     >
       <SEO
         title="Anonymize Cryptocurrency - Private Bitcoin & Ethereum Anonymizing"
-        description="Start a private cryptocurrency anonymizing transaction with CryptoShaker. Choose your currency, set a time delay, and receive clean coins at your destination addresses. Non-custodial, zero-knowledge privacy."
+        description="Start a private cryptocurrency anonymizing transaction with Ditto Coin. Choose your currency, set a time delay, and receive clean coins at your destination addresses. Non-custodial, zero-knowledge privacy."
         canonical="/mix"
         keywords="anonymize cryptocurrency, Bitcoin anonymizing, Ethereum anonymizing, crypto anonymizer, anonymous transfer, private Bitcoin transaction"
       />

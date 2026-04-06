@@ -38,7 +38,7 @@ export default function CoinsPage() {
     >
       <SEO
         title="Supported Cryptocurrencies - Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT Anonymizer"
-        description="CryptoShaker supports anonymizing for Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). Non-custodial, zero-knowledge privacy for all major cryptocurrencies."
+        description="Ditto Coin supports anonymizing for Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). Non-custodial, zero-knowledge privacy for all major cryptocurrencies."
         canonical="/coins"
         keywords="cryptocurrency anonymizer, Bitcoin anonymizer, Ethereum anonymizer, Litecoin anonymizer, Monero anonymizer, Solana anonymizer, USDT anonymizer, multi-currency anonymizer, crypto privacy, non-custodial anonymizer"
       />
@@ -51,7 +51,7 @@ export default function CoinsPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl mb-3">Supported Coins</h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              CryptoShaker supports {SUPPORTED_CURRENCIES.length} major cryptocurrencies for private, non-custodial anonymizing.
+              Ditto Coin supports {SUPPORTED_CURRENCIES.length} major cryptocurrencies for private, non-custodial anonymizing.
               Each currency has its own dedicated liquidity pool and configurable anonymizing parameters.
             </p>
           </div>

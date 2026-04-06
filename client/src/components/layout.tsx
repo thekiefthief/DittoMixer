@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { CoinShakerLogo } from "@/components/logo";
+import { CoinShakerLogo, DittoMascot } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WalletButton } from "@/components/wallet-button";
 import { Menu, X } from "lucide-react";
@@ -30,7 +30,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             <Link href="/">
               <div className="flex items-center gap-2.5 cursor-pointer" data-testid={logoTestId}>
                 <CoinShakerLogo className="w-9 h-9" />
-                <span className="font-bold text-xl tracking-tight">CryptoShaker</span>
+                <span className="font-bold text-xl tracking-tight">Ditto Coin</span>
               </div>
             </Link>
             <div className="hidden md:flex items-center gap-5">
@@ -41,7 +41,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                   </span>
                 </Link>
               ))}
-              <a href="/cryptoshaker-whitepaper.pdf" download="cryptoshaker-whitepaper.pdf" className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-nav-whitepaper">
+              <a href="/dittocoin-whitepaper.pdf" download="dittocoin-whitepaper.pdf" className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-nav-whitepaper">
                 Whitepaper
               </a>
             </div>
@@ -51,7 +51,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
               <WalletButton />
             </div>
             <a
-              href="https://github.com/thekiefthief/cryptoshaker"
+              href="https://github.com/thekiefthief/dittocoin"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:flex items-center p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
@@ -88,8 +88,8 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                 </Link>
               ))}
               <a
-                href="/cryptoshaker-whitepaper.pdf"
-                download="cryptoshaker-whitepaper.pdf"
+                href="/dittocoin-whitepaper.pdf"
+                download="dittocoin-whitepaper.pdf"
                 className="block text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer py-2"
                 data-testid="link-nav-whitepaper-mobile"
                 onClick={() => setMenuOpen(false)}
@@ -109,7 +109,8 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <CoinShakerLogo className="w-7 h-7" />
-            <span className="font-bold text-lg">CryptoShaker</span>
+            <DittoMascot className="w-7 h-7" />
+            <span className="font-bold text-lg">Ditto Coin</span>
           </div>
           <div className="flex items-center flex-wrap justify-center sm:justify-end gap-x-5 gap-y-2">
             <Link href="/how-it-works">
@@ -117,7 +118,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                 Under the Hood
               </span>
             </Link>
-            <a href="/cryptoshaker-whitepaper.pdf" download="cryptoshaker-whitepaper.pdf" className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-footer-whitepaper">
+            <a href="/dittocoin-whitepaper.pdf" download="dittocoin-whitepaper.pdf" className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-footer-whitepaper">
               Whitepaper
             </a>
             <Link href="/terms">
@@ -131,7 +132,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
               </span>
             </Link>
             <a
-              href="https://github.com/thekiefthief/cryptoshaker"
+              href="https://github.com/thekiefthief/dittocoin"
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground transition-colors"

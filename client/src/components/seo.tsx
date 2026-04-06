@@ -9,7 +9,7 @@ interface SEOProps {
   type?: string;
 }
 
-const BASE_URL = "https://cryptoshaker.io";
+const BASE_URL = "https://dittocoin.com";
 
 export function SEO({
   title,
@@ -19,9 +19,9 @@ export function SEO({
   keywords,
   type = "website",
 }: SEOProps) {
-  const fullTitle = title.includes("CryptoShaker")
+  const fullTitle = title.includes("Ditto Coin")
     ? title
-    : `${title} | CryptoShaker`;
+    : `${title} | Ditto Coin`;
   const canonicalUrl = canonical
     ? `${BASE_URL}${canonical}`
     : undefined;
@@ -35,7 +35,7 @@ export function SEO({
       <meta name="robots" content="index, follow" />
 
       <meta property="og:type" content={type} />
-      <meta property="og:site_name" content="CryptoShaker" />
+      <meta property="og:site_name" content="Ditto Coin" />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={ogImage} />

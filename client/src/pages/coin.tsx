@@ -29,7 +29,7 @@ type PoolStats = Record<string, PoolEntry>;
 const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName: string; useCases: string[] }> = {
   btc: {
     tagline: "Private Bitcoin Anonymizing",
-    longDesc: "CryptoShaker's Bitcoin anonymizer breaks the on-chain link between your BTC wallets using time-delayed transfers and a community liquidity pool. No accounts, no logs, no KYC — just private Bitcoin transactions.",
+    longDesc: "Ditto Coin's Bitcoin anonymizer breaks the on-chain link between your BTC wallets using time-delayed transfers and a community liquidity pool. No accounts, no logs, no KYC — just private Bitcoin transactions.",
     networkName: "Bitcoin network",
     useCases: [
       "Break transaction history between wallets",
@@ -40,7 +40,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   eth: {
     tagline: "Anonymous Ethereum Anonymizing",
-    longDesc: "Anonymize your ETH through CryptoShaker's non-custodial Ethereum anonymizer. Your deposit enters a shared liquidity pool and clean ETH is sent to your destination addresses after a configurable delay — breaking the on-chain link completely.",
+    longDesc: "Anonymize your ETH through Ditto Coin's non-custodial Ethereum anonymizer. Your deposit enters a shared liquidity pool and clean ETH is sent to your destination addresses after a configurable delay — breaking the on-chain link completely.",
     networkName: "Ethereum network",
     useCases: [
       "Private ETH transfers between wallets",
@@ -51,7 +51,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   ltc: {
     tagline: "Fast Litecoin Anonymizing",
-    longDesc: "CryptoShaker's Litecoin anonymizer leverages LTC's faster block times for quick, private transactions. Deposit LTC, set your delay, and receive clean coins from the liquidity pool at your destination addresses.",
+    longDesc: "Ditto Coin's Litecoin anonymizer leverages LTC's faster block times for quick, private transactions. Deposit LTC, set your delay, and receive clean coins from the liquidity pool at your destination addresses.",
     networkName: "Litecoin network",
     useCases: [
       "Quick private LTC transfers",
@@ -62,7 +62,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   xmr: {
     tagline: "Enhanced Monero Privacy",
-    longDesc: "While Monero already offers strong privacy features, CryptoShaker adds an extra layer by routing your XMR through a community liquidity pool with time delays — making transactions even harder to trace through advanced analysis techniques.",
+    longDesc: "While Monero already offers strong privacy features, Ditto Coin adds an extra layer by routing your XMR through a community liquidity pool with time delays — making transactions even harder to trace through advanced analysis techniques.",
     networkName: "Monero network",
     useCases: [
       "Extra privacy layer on top of Monero's built-in features",
@@ -73,7 +73,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   sol: {
     tagline: "Private Solana Anonymizing",
-    longDesc: "Anonymize your SOL with CryptoShaker's high-speed Solana anonymizer. Solana's fast finality combined with our time-delayed pool-based anonymizing gives you private transactions without sacrificing speed.",
+    longDesc: "Anonymize your SOL with Ditto Coin's high-speed Solana anonymizer. Solana's fast finality combined with our time-delayed pool-based anonymizing gives you private transactions without sacrificing speed.",
     networkName: "Solana network",
     useCases: [
       "Private SOL transfers between wallets",
@@ -84,7 +84,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   usdt: {
     tagline: "Private Tether Transfers",
-    longDesc: "CryptoShaker's USDT anonymizer lets you transfer Tether privately through our liquidity pool. Break the on-chain link between your stablecoin wallets with time-delayed, non-custodial anonymizing.",
+    longDesc: "Ditto Coin's USDT anonymizer lets you transfer Tether privately through our liquidity pool. Break the on-chain link between your stablecoin wallets with time-delayed, non-custodial anonymizing.",
     networkName: "ERC-20 (Ethereum)",
     useCases: [
       "Private stablecoin transfers",
@@ -153,7 +153,7 @@ export default function CoinPage() {
       }
     >
       <SEO
-        title={`${config.name} (${config.symbol}) Anonymizer - ${seo.tagline} | CryptoShaker`}
+        title={`${config.name} (${config.symbol}) Anonymizer - ${seo.tagline} | Ditto Coin`}
         description={seo.longDesc}
         canonical={`/coins/${currency}`}
         keywords={`${config.name} anonymizer, ${config.symbol} anonymizer, anonymize ${config.symbol}, anonymous ${config.name}, private ${config.symbol} transfer, ${config.name} privacy, ${config.symbol} anonymizer no KYC, non-custodial ${config.name} anonymizer`}

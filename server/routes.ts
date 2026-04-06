@@ -289,7 +289,7 @@ export async function registerRoutes(
       ];
 
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
-      res.setHeader("Content-Disposition", `attachment; filename="cryptoshaker-receipt-${order.sessionCode}.txt"`);
+      res.setHeader("Content-Disposition", `attachment; filename="dittocoin-receipt-${order.sessionCode}.txt"`);
       return res.send(lines.join("\n"));
     } catch (error) {
       console.error("Error generating receipt:", error);

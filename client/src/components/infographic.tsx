@@ -50,7 +50,7 @@ export function Infographic() {
   const opsPercent = (FEE_RATE * (1 - FEE_SPLIT) * 100).toFixed(1);
 
   return (
-    <section aria-label="How CryptoShaker anonymizer works — infographic" className="py-20 sm:py-28 px-4 sm:px-6">
+    <section aria-label="How Ditto Coin anonymizer works — infographic" className="py-20 sm:py-28 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial="hidden"
@@ -60,7 +60,7 @@ export function Infographic() {
           custom={0}
           className="text-center mb-14"
         >
-          <h2 className="text-3xl sm:text-4xl font-bold mb-3">How CryptoShaker Works</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold mb-3">How Ditto Coin Works</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             A macro view of the anonymizing process — from deposit to payout, with every privacy layer in between.
           </p>

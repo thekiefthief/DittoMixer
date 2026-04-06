@@ -98,7 +98,7 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
   const wsEnabled = process.env.WS_ENABLED !== "false";
   const aiAvailable = !!(process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY);
 
-  log(`Starting CryptoShaker in ${env} mode`);
+  log(`Starting Ditto Coin in ${env} mode`);
   log(`  WebSocket: ${wsEnabled ? "enabled" : "disabled"}`);
   log(`  AI features: ${aiAvailable ? "available" : "unavailable (no API key)"}`);
   const seedExplicit = process.env.SEED_DB === "true";

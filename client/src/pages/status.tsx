@@ -96,7 +96,7 @@ export default function StatusPage() {
     >
       <SEO
         title="Track Order - Real-Time Status"
-        description="Track your CryptoShaker order in real-time. Enter your session code to see the current status, progress, and details of your cryptocurrency anonymizing transaction."
+        description="Track your Ditto Coin order in real-time. Enter your session code to see the current status, progress, and details of your cryptocurrency anonymizing transaction."
         canonical="/status"
       />
       <main className="pt-16 pb-20">

@@ -4,7 +4,7 @@ const projectId = import.meta.env.VITE_WALLETCONNECT_API_KEY || import.meta.env.
 
 if (!projectId) {
   console.warn(
-    "[CryptoShaker] VITE_WALLETCONNECT_API_KEY is not set. " +
+    "[Ditto Coin] VITE_WALLETCONNECT_API_KEY is not set. " +
     "WalletConnect features may not work. Get a free project ID at https://cloud.walletconnect.com"
   );
 }
@@ -42,9 +42,9 @@ const arbitrum = {
 };
 
 const metadata = {
-  name: "CryptoShaker",
+  name: "Ditto Coin",
   description: "Privacy-first crypto anonymizer",
-  url: typeof window !== "undefined" ? window.location.origin : "https://cryptoshaker.io",
+  url: typeof window !== "undefined" ? window.location.origin : "https://dittocoin.com",
   icons: [],
 };
 

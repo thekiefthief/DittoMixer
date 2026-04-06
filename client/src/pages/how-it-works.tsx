@@ -121,8 +121,8 @@ export default function HowItWorksPage() {
       }
     >
       <SEO
-        title="Under the Hood - How CryptoShaker Works"
-        description="Full transparency on how CryptoShaker's cryptocurrency anonymizer works. See the anonymizing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, and where every fee goes."
+        title="Under the Hood - How Ditto Coin Works"
+        description="Full transparency on how Ditto Coin's cryptocurrency anonymizer works. See the anonymizing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, and where every fee goes."
         canonical="/how-it-works"
         keywords="how crypto anonymizer works, cryptocurrency anonymizer explained, Bitcoin anonymizing process, crypto privacy technology, non-custodial anonymizer architecture"
       />
@@ -134,7 +134,7 @@ export default function HowItWorksPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl mb-3">Under the Hood</h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Full transparency on how CryptoShaker works — from the moment you start anonymizing
+              Full transparency on how Ditto Coin works — from the moment you start anonymizing
               to where every fraction of every fee ends up.
             </p>
           </div>
@@ -187,7 +187,7 @@ export default function HowItWorksPage() {
             <SectionTitle color="bg-[var(--memphis-yellow)]">Where Your Fees Go</SectionTitle>
             <Card className="memphis-card p-6 sm:p-8">
               <p className="text-sm text-muted-foreground mb-6">
-                CryptoShaker charges a flat <span className="font-bold text-foreground">{feePercent}% service fee</span> on
+                Ditto Coin charges a flat <span className="font-bold text-foreground">{feePercent}% service fee</span> on
                 every transaction. Here's exactly how it's split:
               </p>
 
@@ -289,7 +289,7 @@ export default function HowItWorksPage() {
               <div className="rounded-xl bg-muted/50 border border-border p-4">
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   <span className="font-bold text-foreground">No lock-ups.</span> Unlike DeFi staking protocols,
-                  CryptoShaker has no lock-up periods, no slashing, and no impermanent loss. Your deposit
+                  Ditto Coin has no lock-up periods, no slashing, and no impermanent loss. Your deposit
                   is always withdrawable at face value plus earned rewards.
                 </p>
               </div>
@@ -387,7 +387,7 @@ export default function HowItWorksPage() {
                   <div>
                     <h4 className="font-bold text-sm mb-1">Non-Custodial Design</h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      CryptoShaker never holds your funds in a centralized wallet. Deposits go directly into the
+                      Ditto Coin never holds your funds in a centralized wallet. Deposits go directly into the
                       liquidity pool, and payouts come directly from the pool. There is no intermediary balance.
                     </p>
                   </div>

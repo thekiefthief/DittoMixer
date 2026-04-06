@@ -7,7 +7,7 @@ import { CurrencyIcon } from "@/components/currency-icon";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
-import { CoinShakerLogo } from "@/components/logo";
+import { CoinShakerLogo, DittoMascot } from "@/components/logo";
 import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 import { SEO } from "@/components/seo";
@@ -37,27 +37,27 @@ const faqItems = [
   {
     question: "What is a non-custodial crypto anonymizer?",
     answer:
-      "A non-custodial crypto anonymizer breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. CryptoShaker uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
+      "A non-custodial crypto anonymizer breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. Ditto Coin uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
   },
   {
-    question: "How does CryptoShaker protect my privacy?",
+    question: "How does Ditto Coin protect my privacy?",
     answer:
-      "CryptoShaker uses multi-hop routing, time-delayed transfers, and a zero-knowledge architecture. We never store IP addresses, browser fingerprints, or personally identifiable information. All transaction data is automatically purged 72 hours after creation.",
+      "Ditto Coin uses multi-hop routing, time-delayed transfers, and a zero-knowledge architecture. We never store IP addresses, browser fingerprints, or personally identifiable information. All transaction data is automatically purged 72 hours after creation.",
   },
   {
-    question: "Which cryptocurrencies does CryptoShaker support?",
+    question: "Which cryptocurrencies does Ditto Coin support?",
     answer:
-      "CryptoShaker supports Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). You can anonymize within the same currency or convert between any supported pair during the anonymizing process.",
+      "Ditto Coin supports Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). You can anonymize within the same currency or convert between any supported pair during the anonymizing process.",
   },
   {
-    question: "What are the fees for using CryptoShaker?",
+    question: "What are the fees for using Ditto Coin?",
     answer:
-      "CryptoShaker charges a flat 2% fee per transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts vary by currency.",
+      "Ditto Coin charges a flat 2% fee per transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts vary by currency.",
   },
   {
-    question: "Do I need to create an account to use CryptoShaker?",
+    question: "Do I need to create an account to use Ditto Coin?",
     answer:
-      "No. CryptoShaker is fully session-based — no accounts, no emails, no personal data. You receive a one-time session code to track your order, which expires after the transaction is complete.",
+      "No. Ditto Coin is fully session-based — no accounts, no emails, no personal data. You receive a one-time session code to track your order, which expires after the transaction is complete.",
   },
 ];
 
@@ -232,8 +232,8 @@ export default function Home() {
       }
     >
       <SEO
-        title="CryptoShaker - Privacy-First Cryptocurrency Anonymizer | Bitcoin, Ethereum & Altcoin Privacy"
-        description="CryptoShaker is the non-custodial cryptocurrency anonymizer for Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT. Zero-knowledge privacy, no logs, multi-hop routing, and time-delayed transfers."
+        title="Ditto Coin - Privacy-First Cryptocurrency Anonymizer | Bitcoin, Ethereum & Altcoin Privacy"
+        description="Ditto Coin is the non-custodial cryptocurrency anonymizer for Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT. Zero-knowledge privacy, no logs, multi-hop routing, and time-delayed transfers."
         canonical="/"
         keywords="cryptocurrency anonymizer, Bitcoin anonymizer, Ethereum anonymizer, altcoin anonymizer, crypto anonymizer, Bitcoin privacy, non-custodial anonymizer, DeFi privacy, anonymous crypto transactions"
       />
@@ -252,7 +252,10 @@ export default function Home() {
                 custom={0}
                 className="flex flex-col items-center mb-8"
               >
-                <CoinShakerLogo className="w-20 h-20 sm:w-24 sm:h-24 mb-5 border-[3px] border-black dark:border-white/30 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.15)]" />
+                <div className="flex items-center gap-3 mb-1">
+                  <CoinShakerLogo className="w-20 h-20 sm:w-24 sm:h-24 border-[3px] border-black dark:border-white/30 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.15)]" />
+                  <DittoMascot className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-lg" />
+                </div>
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--memphis-mint)] text-black text-sm font-bold uppercase tracking-wider border-2 border-black dark:border-white/30">
                   <Lock className="w-3.5 h-3.5" />
                   Zero-knowledge protocol
@@ -278,7 +281,7 @@ export default function Home() {
                 custom={2}
                 className="text-muted-foreground text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
               >
-                CryptoShaker severs the on-chain link between your source and destination wallets
+                Ditto Coin severs the on-chain link between your source and destination wallets
                 using time-delayed, multi-hop transfers through our community-funded liquidity pool —
                 zero logs, zero knowledge, total privacy.
               </motion.p>
@@ -304,7 +307,7 @@ export default function Home() {
                     </Button>
                   </Link>
                 </div>
-                <a href="/cryptoshaker-whitepaper.pdf" download="cryptoshaker-whitepaper.pdf">
+                <a href="/dittocoin-whitepaper.pdf" download="dittocoin-whitepaper.pdf">
                   <Button size="lg" variant="ghost" className="text-base px-8 font-bold uppercase tracking-wider" data-testid="button-hero-whitepaper">
                     Read the Whitepaper
                     <FileText className="w-4 h-4 ml-1" />
@@ -353,7 +356,7 @@ export default function Home() {
               <div className="text-center mb-10">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">Platform at a Glance</h2>
                 <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                  Real-time stats from the CryptoShaker network
+                  Real-time stats from the Ditto Coin network
                 </p>
               </div>
               <PlatformMetrics metrics={metrics} />
@@ -497,7 +500,7 @@ export default function Home() {
               <div className="text-center mb-16">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
                 <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                  Common questions about non-custodial crypto anonymizing and how CryptoShaker works.
+                  Common questions about non-custodial crypto anonymizing and how Ditto Coin works.
                 </p>
               </div>
 

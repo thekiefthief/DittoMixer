@@ -253,7 +253,7 @@ export default function Home() {
                 className="flex flex-col items-center mb-8"
               >
                 <DittoMascot className="w-28 h-28 sm:w-36 sm:h-36 mb-3 drop-shadow-xl" />
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--ditto-gold)] text-white text-sm font-bold uppercase tracking-wider border-2 border-black dark:border-white/30">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--memphis-purple)] text-white text-sm font-bold uppercase tracking-wider border-2 border-black dark:border-white/30">
                   <Lock className="w-3.5 h-3.5" />
                   Zero-knowledge protocol
                 </div>

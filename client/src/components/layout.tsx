@@ -15,7 +15,6 @@ interface LayoutProps {
 }
 
 const NAV_LINKS = [
-  { href: "/stake", label: "Earn", hoverColor: "hover:text-[var(--memphis-pink)]", testId: "link-nav-stake" },
   { href: "/coins", label: "Coins", hoverColor: "hover:text-[var(--memphis-yellow)]", testId: "link-nav-coins" },
 ];
 
@@ -47,6 +46,11 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Link href="/stake">
+              <span className="hidden md:inline-flex items-center memphis-btn-mint rounded-xl px-5 text-sm h-9 font-bold uppercase tracking-wider cursor-pointer" data-testid="link-nav-earn">
+                Earn
+              </span>
+            </Link>
             <div className="hidden sm:flex items-center gap-2">
               <WalletButton />
             </div>
@@ -96,6 +100,15 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
               >
                 Whitepaper
               </a>
+              <Link href="/stake">
+                <span
+                  className="inline-flex items-center memphis-btn-mint rounded-xl px-5 text-sm h-9 font-bold uppercase tracking-wider cursor-pointer mt-1"
+                  data-testid="link-nav-earn-mobile"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Earn
+                </span>
+              </Link>
               <div className="pt-2 border-t border-border sm:hidden">
                 <WalletButton />
               </div>

@@ -19,12 +19,21 @@ export function CoinShakerLogo({ className = "w-6 h-6" }: LogoProps) {
 
 export function DittoMascot({ className = "w-10 h-10" }: LogoProps) {
   return (
-    <img
-      src={dittoMascot}
-      alt="Ditto Coin Mascot"
-      className={`${className} object-contain`}
-      draggable={false}
-    />
+    <div className={`${className} relative`}>
+      <img
+        src={dittoMascot}
+        alt="Ditto Coin Mascot"
+        className="w-full h-full object-contain mix-blend-multiply dark:hidden"
+        draggable={false}
+      />
+      <img
+        src={dittoMascot}
+        alt="Ditto Coin Mascot"
+        className="w-full h-full object-contain hidden dark:block"
+        draggable={false}
+        style={{ filter: "brightness(1.1) contrast(1.1) drop-shadow(0 4px 12px rgba(155, 79, 217, 0.4))", mixBlendMode: "screen" }}
+      />
+    </div>
   );
 }
 

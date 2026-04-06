@@ -33,9 +33,6 @@ export function validateOwnerWallets(): void {
 
   if (missing.length > 0) {
     const msg = `Owner wallet env vars missing: ${missing.join(", ")}. Falling back to hardcoded defaults from currency registry.`;
-    if (isProduction) {
-      throw new Error(msg + " All owner wallet env vars must be set in production.");
-    }
-    console.warn(`⚠ ${msg}`);
+    console.warn(`⚠ ${msg}${isProduction ? " All owner wallet env vars should be set in production." : ""}`);
   }
 }

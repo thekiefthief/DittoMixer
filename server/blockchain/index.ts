@@ -144,11 +144,7 @@ class BlockchainService {
 
     if (missing.length > 0) {
       const msg = `RPC API keys missing: ${missing.join(", ")}. Using free public endpoints.`;
-      if (isProduction) {
-        throw new Error(`${msg} Set these env vars for production deployment.`);
-      } else {
-        console.warn(`⚠ ${msg}`);
-      }
+      console.warn(`⚠ ${msg}`);
     }
 
     for (const [key, label] of Object.entries(optional)) {

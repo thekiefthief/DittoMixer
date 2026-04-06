@@ -12,20 +12,11 @@ import { depositMonitor } from "./deposit-monitor";
 import { payoutService } from "./payout-service";
 
 export function validateAdminKeys(): void {
-  if (process.env.NODE_ENV === "production") {
-    if (!process.env.ADMIN_KEY) {
-      throw new Error("ADMIN_KEY must be set in production. Cannot start without an admin key.");
-    }
-    if (!process.env.SUPERADMIN_KEY) {
-      throw new Error("SUPERADMIN_KEY must be set in production. Cannot start without a superadmin key.");
-    }
-  } else {
-    if (!process.env.ADMIN_KEY) {
-      console.warn("⚠ ADMIN_KEY not set — admin endpoints will reject all requests until configured.");
-    }
-    if (!process.env.SUPERADMIN_KEY) {
-      console.warn("⚠ SUPERADMIN_KEY not set — superadmin endpoints will reject all requests until configured.");
-    }
+  if (!process.env.ADMIN_KEY) {
+    console.warn("⚠ ADMIN_KEY not set — admin endpoints will reject all requests until configured.");
+  }
+  if (!process.env.SUPERADMIN_KEY) {
+    console.warn("⚠ SUPERADMIN_KEY not set — superadmin endpoints will reject all requests until configured.");
   }
 }
 

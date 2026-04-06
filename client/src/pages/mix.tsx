@@ -66,23 +66,27 @@ function TokenSearchPicker({
     <div className="mt-3 space-y-3">
       <div>
         <span className="text-xs text-muted-foreground font-medium block mb-2">Pool currencies:</span>
-        <div className="flex gap-2 flex-wrap">
-          {otherCurrencies.map(c => (
-            <button
-              key={c}
-              onClick={() => {
-                setOutputCurrency(c);
-                setSelectedToken(null);
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all border ${
-                outputCurrency === c && !selectedToken ? "bg-primary/10 border-primary text-primary" : "bg-muted border-border text-muted-foreground"
-              }`}
-              data-testid={`button-output-${c}`}
-            >
-              <CurrencyIcon currency={c} className="w-3.5 h-3.5" />
-              {c.toUpperCase()}
-            </button>
-          ))}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          {otherCurrencies.map(c => {
+            const config = CURRENCY_REGISTRY[c];
+            return (
+              <button
+                key={c}
+                onClick={() => {
+                  setOutputCurrency(c);
+                  setSelectedToken(null);
+                }}
+                className={`p-6 rounded-xl border-[3px] transition-all text-left ${
+                  outputCurrency === c && !selectedToken ? "border-black dark:border-white/30 bg-[var(--memphis-mint)]/10 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)]" : "border-black/20 dark:border-white/15 hover:border-black dark:hover:border-white/30"
+                }`}
+                data-testid={`button-output-${c}`}
+              >
+                <CurrencyIcon currency={c} className="w-10 h-10 mb-3" />
+                <p className="font-semibold text-lg">{config.name}</p>
+                <p className="text-sm text-muted-foreground">{config.symbol}</p>
+              </button>
+            );
+          })}
         </div>
       </div>
 

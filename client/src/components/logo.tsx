@@ -1,4 +1,5 @@
 import dittoLogo from "@assets/ditto_header_logo.png";
+import dittoHero from "@assets/ditto_hero_logo.png";
 import dittoSticker from "@assets/image_1775449020181.png";
 
 interface LogoProps {
@@ -21,6 +22,17 @@ export function DittoMascot({ className = "w-10 h-10" }: LogoProps) {
     <img
       src={dittoLogo}
       alt="Ditto Coin Mascot"
+      className={`${className} object-contain`}
+      draggable={false}
+    />
+  );
+}
+
+export function DittoHero({ className = "w-10 h-10" }: LogoProps) {
+  return (
+    <img
+      src={dittoHero}
+      alt="Ditto Coin Hero"
       className={`${className} object-contain`}
       draggable={false}
     />

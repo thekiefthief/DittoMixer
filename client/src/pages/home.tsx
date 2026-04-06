@@ -7,7 +7,7 @@ import { CurrencyIcon } from "@/components/currency-icon";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
-import { CoinShakerLogo, DittoMascot } from "@/components/logo";
+import { CoinShakerLogo, DittoHero } from "@/components/logo";
 import { FEE_RATE, FEE_SPLIT, MIN_AMOUNTS } from "@shared/constants";
 import { useWallet } from "@/hooks/use-wallet";
 import { SEO } from "@/components/seo";
@@ -252,16 +252,7 @@ export default function Home() {
                 custom={0}
                 className="flex flex-col items-center mb-8"
               >
-                <div className="relative w-56 h-56 sm:w-72 sm:h-72 mb-4">
-                  <video
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-contain rounded-3xl"
-                    src="/ditto-animation.mp4"
-                  />
-                </div>
+                <DittoHero className="w-64 h-auto sm:w-80 mb-4 drop-shadow-[0_0_40px_rgba(123,47,190,0.4)]" />
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-white text-sm font-bold uppercase tracking-wider border border-white/20 backdrop-blur-sm">
                   <Lock className="w-3.5 h-3.5" />
                   Zero-knowledge protocol

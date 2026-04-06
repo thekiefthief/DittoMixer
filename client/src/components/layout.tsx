@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { CoinShakerLogo } from "@/components/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { WalletButton } from "@/components/wallet-button";
 import { Menu, X } from "lucide-react";
 import { SiGithub } from "react-icons/si";
@@ -64,7 +63,6 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
             >
               <SiGithub className="w-4 h-4" />
             </a>
-            <ThemeToggle />
             {actions}
             <button
               className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"

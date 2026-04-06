@@ -240,10 +240,10 @@ export default function Home() {
       <main className="pt-16">
         <article>
           <section aria-label="Hero — privacy-first cryptocurrency anonymizer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden bg-gradient-to-br from-[#1a0a2e] via-[#2d1052] to-[#0d0d2b] retro-noise">
-            <div className="absolute inset-0 pointer-events-none opacity-15" aria-hidden="true">
+            <div className="absolute inset-0 pointer-events-none opacity-[0.06]" aria-hidden="true">
               <div className="absolute inset-0 retro-halftone" />
             </div>
-            <div className="absolute inset-0 pointer-events-none retro-speed-lines opacity-40" aria-hidden="true" />
+            <div className="absolute inset-0 pointer-events-none retro-speed-lines opacity-[0.12]" aria-hidden="true" />
 
             <div className="max-w-4xl mx-auto text-center relative">
               <motion.div

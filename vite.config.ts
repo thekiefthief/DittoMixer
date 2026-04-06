@@ -37,6 +37,7 @@ export default defineConfig({
           ui: ["@radix-ui/react-dialog", "@radix-ui/react-slot", "@radix-ui/react-tooltip", "@radix-ui/react-tabs", "@radix-ui/react-select", "@radix-ui/react-label"],
           query: ["@tanstack/react-query"],
           motion: ["framer-motion"],
+          "w3m-modal": ["@web3modal/ethers", "@web3modal/siwe"],
         },
       },
     },

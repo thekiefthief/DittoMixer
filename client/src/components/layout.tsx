@@ -24,7 +24,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
 
   return (
     <div className="min-h-screen bg-background">
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-black/10 dark:border-white/10 bg-background/90 backdrop-blur-xl">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl" style={{ borderBottom: '3px solid transparent', borderImage: 'linear-gradient(90deg, var(--memphis-pink), var(--memphis-purple), var(--memphis-mint)) 1' }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-5">
             <Link href="/">
@@ -105,7 +105,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
       </nav>
       <SecurityBar />
       {children}
-      <footer className="border-t border-black/10 dark:border-white/10 py-8 px-4 sm:px-6 bg-gradient-to-b from-transparent to-[#f8f5ff] dark:to-[#0d0820]">
+      <footer className="py-8 px-4 sm:px-6 bg-gradient-to-b from-transparent to-[#f8f5ff] dark:to-[#0d0820] relative" style={{ borderTop: '3px solid transparent', borderImage: 'linear-gradient(90deg, var(--memphis-mint), var(--memphis-purple), var(--memphis-pink)) 1' }}>
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <CoinShakerLogo className="w-7 h-7 rounded-lg" />

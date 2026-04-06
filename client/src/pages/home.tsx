@@ -239,10 +239,11 @@ export default function Home() {
       />
       <main className="pt-16">
         <article>
-          <section aria-label="Hero — privacy-first cryptocurrency anonymizer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden bg-gradient-to-br from-[#1a0a2e] via-[#2d1052] to-[#0d0d2b]">
-            <div className="absolute inset-0 pointer-events-none opacity-20" aria-hidden="true">
-              <div className="absolute inset-0 grid-bg" />
+          <section aria-label="Hero — privacy-first cryptocurrency anonymizer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden bg-gradient-to-br from-[#1a0a2e] via-[#2d1052] to-[#0d0d2b] retro-noise">
+            <div className="absolute inset-0 pointer-events-none opacity-15" aria-hidden="true">
+              <div className="absolute inset-0 retro-halftone" />
             </div>
+            <div className="absolute inset-0 pointer-events-none retro-speed-lines opacity-40" aria-hidden="true" />
 
             <div className="max-w-4xl mx-auto text-center relative">
               <motion.div
@@ -253,7 +254,7 @@ export default function Home() {
                 className="flex flex-col items-center mb-8"
               >
                 <DittoHero className="w-64 h-auto sm:w-80 mb-4 drop-shadow-[0_0_40px_rgba(123,47,190,0.4)]" />
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-white text-sm font-bold uppercase tracking-wider border border-white/20 backdrop-blur-sm">
+                <div className="retro-badge">
                   <Lock className="w-3.5 h-3.5" />
                   Zero-knowledge protocol
                 </div>
@@ -342,13 +343,13 @@ export default function Home() {
             </div>
           </section>
 
-          <div className="memphis-zigzag w-full" />
+          <div className="retro-90s-section-divider w-full" />
 
           <Infographic />
 
-          <div className="memphis-zigzag w-full" />
+          <div className="retro-90s-section-divider w-full" />
 
-          <section aria-label="Platform metrics" className="py-16 sm:py-20 px-4 sm:px-6">
+          <section aria-label="Platform metrics" className="py-16 sm:py-20 px-4 sm:px-6 relative retro-slash-divider">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-10">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">Platform at a Glance</h2>
@@ -360,10 +361,10 @@ export default function Home() {
             </div>
           </section>
 
-          <div className="memphis-zigzag w-full" style={{ transform: 'scaleY(-1)' }} />
+          <div className="retro-90s-section-divider w-full" />
 
-          <section aria-label="Earn rewards by providing liquidity" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden">
-            <div className="absolute inset-0 memphis-triangles opacity-30 pointer-events-none" aria-hidden="true" />
+          <section aria-label="Earn rewards by providing liquidity" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden retro-noise">
+            <div className="absolute inset-0 retro-halftone-mint opacity-[0.04] pointer-events-none" aria-hidden="true" />
             <div className="max-w-5xl mx-auto relative">
               <div className="text-center mb-14">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">Provide Liquidity, Earn Rewards</h2>
@@ -460,10 +461,10 @@ export default function Home() {
             </div>
           </section>
 
-          <div className="memphis-zigzag w-full" style={{ transform: 'scaleY(-1)' }} />
+          <div className="retro-90s-section-divider w-full" />
 
-          <section aria-label="Transparent fee structure" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden">
-            <div className="absolute inset-0 memphis-dots opacity-5 pointer-events-none" aria-hidden="true" />
+          <section aria-label="Transparent fee structure" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden retro-slash-divider">
+            <div className="absolute inset-0 retro-halftone opacity-[0.03] pointer-events-none" aria-hidden="true" />
             <div className="max-w-3xl mx-auto relative">
               <div className="text-center mb-12">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">Transparent fees</h2>
@@ -490,9 +491,9 @@ export default function Home() {
             </div>
           </section>
 
-          <div className="memphis-zigzag w-full" />
+          <div className="retro-90s-section-divider w-full" />
 
-          <section aria-label="Frequently asked questions about crypto anonymizing" className="py-20 sm:py-28 px-4 sm:px-6">
+          <section aria-label="Frequently asked questions about crypto anonymizing" className="py-20 sm:py-28 px-4 sm:px-6 relative retro-noise">
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-16">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">Frequently Asked Questions</h2>

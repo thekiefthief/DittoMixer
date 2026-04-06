@@ -500,4 +500,132 @@
   }
 
   .retro-btn, .retro-inset { }
+
+  .retro-halftone {
+    background-image: radial-gradient(circle, var(--memphis-pink) 1px, transparent 1px);
+    background-size: 6px 6px;
+  }
+  .dark .retro-halftone {
+    background-image: radial-gradient(circle, rgba(214,75,138,0.4) 1px, transparent 1px);
+  }
+
+  .retro-halftone-mint {
+    background-image: radial-gradient(circle, var(--memphis-mint) 1px, transparent 1px);
+    background-size: 6px 6px;
+  }
+
+  .retro-slash-divider {
+    position: relative;
+    overflow: hidden;
+  }
+  .retro-slash-divider::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -60deg,
+      transparent,
+      transparent 8px,
+      var(--memphis-purple) 8px,
+      var(--memphis-purple) 10px
+    );
+    opacity: 0.08;
+  }
+  .dark .retro-slash-divider::before {
+    opacity: 0.12;
+  }
+
+  .retro-90s-border {
+    border: 3px solid transparent;
+    border-image: linear-gradient(135deg, var(--memphis-pink), var(--memphis-purple), var(--memphis-mint)) 1;
+  }
+
+  .retro-noise {
+    position: relative;
+  }
+  .retro-noise::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+  .dark .retro-noise::after {
+    opacity: 0.06;
+  }
+
+  .retro-splatter {
+    background-image:
+      radial-gradient(ellipse 8px 6px at 15% 25%, var(--memphis-pink) 0%, transparent 100%),
+      radial-gradient(ellipse 5px 8px at 82% 18%, var(--memphis-mint) 0%, transparent 100%),
+      radial-gradient(ellipse 6px 4px at 45% 78%, var(--memphis-purple) 0%, transparent 100%),
+      radial-gradient(ellipse 4px 7px at 68% 62%, var(--memphis-pink) 0%, transparent 100%),
+      radial-gradient(ellipse 7px 5px at 28% 55%, var(--memphis-mint) 0%, transparent 100%);
+  }
+
+  .retro-angular-accent {
+    clip-path: polygon(0 15%, 100% 0%, 100% 85%, 0% 100%);
+  }
+
+  .retro-speed-lines {
+    background-image:
+      linear-gradient(135deg, transparent 40%, var(--memphis-mint) 40%, var(--memphis-mint) 40.5%, transparent 40.5%),
+      linear-gradient(135deg, transparent 45%, var(--memphis-pink) 45%, var(--memphis-pink) 45.3%, transparent 45.3%),
+      linear-gradient(135deg, transparent 52%, var(--memphis-purple) 52%, var(--memphis-purple) 52.3%, transparent 52.3%);
+  }
+  .dark .retro-speed-lines {
+    background-image:
+      linear-gradient(135deg, transparent 40%, rgba(26,200,176,0.3) 40%, rgba(26,200,176,0.3) 40.5%, transparent 40.5%),
+      linear-gradient(135deg, transparent 45%, rgba(214,75,138,0.3) 45%, rgba(214,75,138,0.3) 45.3%, transparent 45.3%),
+      linear-gradient(135deg, transparent 52%, rgba(123,47,190,0.3) 52%, rgba(123,47,190,0.3) 52.3%, transparent 52.3%);
+  }
+
+  @keyframes retro-flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.92; }
+  }
+
+  @keyframes retro-glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 1px); }
+    40% { transform: translate(1px, -1px); }
+    60% { transform: translate(-1px, 2px); }
+    80% { transform: translate(2px, -1px); }
+    100% { transform: translate(0); }
+  }
+
+  .retro-flicker {
+    animation: retro-flicker 3s ease-in-out infinite;
+  }
+
+  .retro-90s-section-divider {
+    height: 4px;
+    background: linear-gradient(90deg, var(--memphis-pink), var(--memphis-purple), var(--memphis-mint), var(--memphis-pink));
+    background-size: 200% 100%;
+    animation: gradient-slide 4s linear infinite;
+  }
+  @keyframes gradient-slide {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .retro-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    background: #000;
+    color: #fff;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .dark .retro-badge {
+    background: #fff;
+    color: #000;
+  }
 }

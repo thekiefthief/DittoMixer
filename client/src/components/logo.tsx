@@ -1,4 +1,4 @@
-import dittoLogo from "@assets/ditto_logo_clean.png";
+import dittoLogo from "@assets/ditto_header_logo.png";
 import dittoSticker from "@assets/image_1775449020181.png";
 
 interface LogoProps {

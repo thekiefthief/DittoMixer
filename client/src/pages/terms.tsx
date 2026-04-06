@@ -97,7 +97,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">14. Contact</h2>
-              <p>For questions regarding these Terms of Service, please open an issue on our <a href="https://github.com/thekiefthief/dittotumbler" target="_blank" rel="noopener noreferrer" className="text-foreground underline hover:text-[var(--memphis-purple)] transition-colors">GitHub repository</a>.</p>
+              <p>For questions regarding these Terms of Service, please open an issue on our <a href="https://github.com/thekiefthief/cryptoshaker" target="_blank" rel="noopener noreferrer" className="text-foreground underline hover:text-[var(--memphis-purple)] transition-colors">GitHub repository</a>.</p>
             </section>
           </div>
         </article>

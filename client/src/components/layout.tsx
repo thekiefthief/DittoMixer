@@ -132,7 +132,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
               </span>
             </Link>
             <a
-              href="https://github.com/thekiefthief/dittotumbler"
+              href="https://github.com/thekiefthief/cryptoshaker"
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground transition-colors"

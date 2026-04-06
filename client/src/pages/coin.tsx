@@ -29,7 +29,7 @@ type PoolStats = Record<string, PoolEntry>;
 const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName: string; useCases: string[] }> = {
   btc: {
     tagline: "Bitcoin Tumbler & BTC Mixer",
-    longDesc: "Ditto Coin's Bitcoin tumbler breaks the on-chain link between your BTC wallets using time-delayed transfers and a community liquidity pool. The best BTC mixer with no accounts, no logs, no KYC — just private Bitcoin transactions.",
+    longDesc: "DittoTumbler's Bitcoin tumbler breaks the on-chain link between your BTC wallets using time-delayed transfers and a community liquidity pool. The best BTC mixer with no accounts, no logs, no KYC — just private Bitcoin transactions.",
     networkName: "Bitcoin network",
     useCases: [
       "Tumble BTC to break transaction history between wallets",
@@ -40,7 +40,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   eth: {
     tagline: "Ethereum Mixer & ETH Tumbler",
-    longDesc: "Mix your ETH through Ditto Coin's non-custodial Ethereum mixer. Your deposit enters a shared liquidity pool and clean ETH is sent to your destination addresses after a configurable delay — breaking the on-chain link completely.",
+    longDesc: "Mix your ETH through DittoTumbler's non-custodial Ethereum mixer. Your deposit enters a shared liquidity pool and clean ETH is sent to your destination addresses after a configurable delay — breaking the on-chain link completely.",
     networkName: "Ethereum network",
     useCases: [
       "Private ETH mixing between wallets",
@@ -51,7 +51,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   ltc: {
     tagline: "Litecoin Tumbler & LTC Mixer",
-    longDesc: "Ditto Coin's Litecoin tumbler leverages LTC's faster block times for quick, private transactions. Deposit LTC into our mixer, set your delay, and receive clean coins from the liquidity pool at your destination addresses.",
+    longDesc: "DittoTumbler's Litecoin tumbler leverages LTC's faster block times for quick, private transactions. Deposit LTC into our mixer, set your delay, and receive clean coins from the liquidity pool at your destination addresses.",
     networkName: "Litecoin network",
     useCases: [
       "Quick private LTC tumbling",
@@ -62,7 +62,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   xmr: {
     tagline: "Monero Mixer & XMR Tumbler",
-    longDesc: "While Monero already offers strong privacy features, Ditto Coin's Monero mixer adds an extra layer by routing your XMR through a community liquidity pool with time delays — making transactions even harder to trace through advanced analysis techniques.",
+    longDesc: "While Monero already offers strong privacy features, DittoTumbler's Monero mixer adds an extra layer by routing your XMR through a community liquidity pool with time delays — making transactions even harder to trace through advanced analysis techniques.",
     networkName: "Monero network",
     useCases: [
       "Extra privacy layer on top of Monero's built-in features",
@@ -73,7 +73,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   sol: {
     tagline: "Solana Tumbler & SOL Mixer",
-    longDesc: "Tumble your SOL with Ditto Coin's high-speed Solana mixer. Solana's fast finality combined with our time-delayed pool-based tumbling gives you private transactions without sacrificing speed.",
+    longDesc: "Tumble your SOL with DittoTumbler's high-speed Solana mixer. Solana's fast finality combined with our time-delayed pool-based tumbling gives you private transactions without sacrificing speed.",
     networkName: "Solana network",
     useCases: [
       "Private SOL tumbling between wallets",
@@ -84,7 +84,7 @@ const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName:
   },
   usdt: {
     tagline: "USDT Mixer & Tether Tumbler",
-    longDesc: "Ditto Coin's USDT mixer lets you transfer Tether privately through our tumbler liquidity pool. Break the on-chain link between your stablecoin wallets with time-delayed, non-custodial mixing.",
+    longDesc: "DittoTumbler's USDT mixer lets you transfer Tether privately through our tumbler liquidity pool. Break the on-chain link between your stablecoin wallets with time-delayed, non-custodial mixing.",
     networkName: "ERC-20 (Ethereum)",
     useCases: [
       "Private stablecoin tumbling",
@@ -153,7 +153,7 @@ export default function CoinPage() {
       }
     >
       <SEO
-        title={`${config.name} (${config.symbol}) Tumbler & Mixer - ${seo.tagline} | Ditto Coin`}
+        title={`${config.name} (${config.symbol}) Tumbler & Mixer - ${seo.tagline} | DittoTumbler`}
         description={seo.longDesc}
         canonical={`/coins/${currency}`}
         keywords={`${config.name} tumbler, ${config.symbol} tumbler, ${config.name} mixer, ${config.symbol} mixer, mix ${config.symbol}, tumble ${config.name}, private ${config.symbol} transfer, ${config.name} privacy, ${config.symbol} mixer no KYC, non-custodial ${config.name} tumbler`}

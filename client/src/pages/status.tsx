@@ -96,7 +96,7 @@ export default function StatusPage() {
     >
       <SEO
         title="Track Order - Real-Time Tumbler Status"
-        description="Track your Ditto Coin tumbler order in real-time. Enter your session code to see the current status, progress, and details of your crypto mixing transaction."
+        description="Track your DittoTumbler tumbler order in real-time. Enter your session code to see the current status, progress, and details of your crypto mixing transaction."
         canonical="/status"
         keywords="crypto tumbler status, Bitcoin mixer tracking, mix order status, tumbler transaction tracker"
       />

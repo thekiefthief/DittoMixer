@@ -28,7 +28,7 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
-  const BASE_URL = "https://dittocoin.com";
+  const BASE_URL = "https://dittotumbler.com";
 
   app.get("/sitemap.xml", (_req, res) => {
     const publicPages = [
@@ -341,7 +341,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
       ];
 
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
-      res.setHeader("Content-Disposition", `attachment; filename="dittocoin-receipt-${order.sessionCode}.txt"`);
+      res.setHeader("Content-Disposition", `attachment; filename="dittotumbler-receipt-${order.sessionCode}.txt"`);
       return res.send(lines.join("\n"));
     } catch (error) {
       console.error("Error generating receipt:", error);

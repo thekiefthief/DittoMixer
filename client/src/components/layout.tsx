@@ -39,7 +39,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                   </span>
                 </Link>
               ))}
-              <a href="/dittocoin-whitepaper.pdf" download="dittocoin-whitepaper.pdf" className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-nav-whitepaper">
+              <a href="/dittotumbler-whitepaper.pdf" download="dittotumbler-whitepaper.pdf" className="text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-nav-whitepaper">
                 Whitepaper
               </a>
             </div>
@@ -80,8 +80,8 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                 </Link>
               ))}
               <a
-                href="/dittocoin-whitepaper.pdf"
-                download="dittocoin-whitepaper.pdf"
+                href="/dittotumbler-whitepaper.pdf"
+                download="dittotumbler-whitepaper.pdf"
                 className="block text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer py-2"
                 data-testid="link-nav-whitepaper-mobile"
                 onClick={() => setMenuOpen(false)}
@@ -118,7 +118,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
                 Under the Hood
               </span>
             </Link>
-            <a href="/dittocoin-whitepaper.pdf" download="dittocoin-whitepaper.pdf" className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-footer-whitepaper">
+            <a href="/dittotumbler-whitepaper.pdf" download="dittotumbler-whitepaper.pdf" className="text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-[var(--memphis-mint)] transition-colors cursor-pointer" data-testid="link-footer-whitepaper">
               Whitepaper
             </a>
             <Link href="/terms">
@@ -132,7 +132,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
               </span>
             </Link>
             <a
-              href="https://github.com/thekiefthief/dittocoin"
+              href="https://github.com/thekiefthief/dittotumbler"
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground transition-colors"

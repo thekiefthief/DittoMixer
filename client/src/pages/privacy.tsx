@@ -5,10 +5,10 @@ export default function PrivacyPage() {
   return (
     <Layout>
       <SEO
-        title="Privacy Policy | Ditto Coin"
-        description="Ditto Coin Privacy Policy. Learn how we protect your privacy and handle data on our crypto tumbler and mixer platform."
+        title="Privacy Policy | DittoTumbler"
+        description="DittoTumbler Privacy Policy. Learn how we protect your privacy and handle data on our crypto tumbler and mixer platform."
         canonical="/privacy"
-        keywords="crypto tumbler privacy, cryptocurrency mixer privacy policy, Ditto Coin data protection, Bitcoin tumbler privacy"
+        keywords="crypto tumbler privacy, cryptocurrency mixer privacy policy, DittoTumbler data protection, Bitcoin tumbler privacy"
       />
       <main className="pt-24 pb-16 px-4 sm:px-6">
         <article className="max-w-3xl mx-auto">
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           <div className="space-y-8 text-sm leading-relaxed text-muted-foreground">
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">1. Our Commitment to Privacy</h2>
-              <p>Ditto Coin is built with privacy as its core principle. We collect the absolute minimum data necessary to facilitate mixing transactions and operate the platform. We do not sell, share, or monetize any user data. Your financial privacy is not a feature — it is our foundation.</p>
+              <p>DittoTumbler is built with privacy as its core principle. We collect the absolute minimum data necessary to facilitate mixing transactions and operate the platform. We do not sell, share, or monetize any user data. Your financial privacy is not a feature — it is our foundation.</p>
             </section>
 
             <section>
@@ -41,17 +41,17 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">3. 72-Hour Data Purge</h2>
-              <p>All transaction data is <strong className="text-foreground">automatically and permanently deleted</strong> 72 hours after creation. This includes order details, wallet addresses, amounts, and all associated metadata. Once purged, this data cannot be recovered by anyone — including Ditto Coin operators. This policy is enforced programmatically and cannot be overridden.</p>
+              <p>All transaction data is <strong className="text-foreground">automatically and permanently deleted</strong> 72 hours after creation. This includes order details, wallet addresses, amounts, and all associated metadata. Once purged, this data cannot be recovered by anyone — including DittoTumbler operators. This policy is enforced programmatically and cannot be overridden.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">4. No Account Required</h2>
-              <p>Ditto Coin does not require account registration. You can use the Service by connecting a Web3 wallet or by providing destination addresses directly. No signup, no email, no KYC. We cannot identify you and we do not want to.</p>
+              <p>DittoTumbler does not require account registration. You can use the Service by connecting a Web3 wallet or by providing destination addresses directly. No signup, no email, no KYC. We cannot identify you and we do not want to.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">5. Non-Custodial Architecture</h2>
-              <p>Ditto Coin is non-custodial. At no point do we hold, control, or have custody of your cryptocurrency. Funds flow through smart contracts and community liquidity pools. We cannot freeze, seize, or redirect your assets.</p>
+              <p>DittoTumbler is non-custodial. At no point do we hold, control, or have custody of your cryptocurrency. Funds flow through smart contracts and community liquidity pools. We cannot freeze, seize, or redirect your assets.</p>
             </section>
 
             <section>
@@ -61,12 +61,12 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">7. Blockchain Data</h2>
-              <p>Cryptocurrency transactions are recorded on public blockchains. While Ditto Coin purges all internal records, on-chain transaction data is permanent and publicly accessible. The tumbling process is designed to break the on-chain link between source and destination addresses.</p>
+              <p>Cryptocurrency transactions are recorded on public blockchains. While DittoTumbler purges all internal records, on-chain transaction data is permanent and publicly accessible. The tumbling process is designed to break the on-chain link between source and destination addresses.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">8. Third-Party Services</h2>
-              <p>Ditto Coin may integrate with third-party wallet providers (e.g., MetaMask, WalletConnect, Phantom) for transaction signing. These providers have their own privacy policies. We do not share any data with these providers beyond what is required for transaction execution.</p>
+              <p>DittoTumbler may integrate with third-party wallet providers (e.g., MetaMask, WalletConnect, Phantom) for transaction signing. These providers have their own privacy policies. We do not share any data with these providers beyond what is required for transaction execution.</p>
             </section>
 
             <section>
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">11. Children's Privacy</h2>
-              <p>Ditto Coin is not intended for use by individuals under the age of 18. We do not knowingly process data from minors.</p>
+              <p>DittoTumbler is not intended for use by individuals under the age of 18. We do not knowingly process data from minors.</p>
             </section>
 
             <section>
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">13. Contact</h2>
-              <p>For privacy-related questions or concerns, please open an issue on our <a href="https://github.com/thekiefthief/dittocoin" target="_blank" rel="noopener noreferrer" className="text-foreground underline hover:text-[var(--memphis-purple)] transition-colors">GitHub repository</a>.</p>
+              <p>For privacy-related questions or concerns, please open an issue on our <a href="https://github.com/thekiefthief/dittotumbler" target="_blank" rel="noopener noreferrer" className="text-foreground underline hover:text-[var(--memphis-purple)] transition-colors">GitHub repository</a>.</p>
             </section>
           </div>
         </article>

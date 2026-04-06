@@ -122,7 +122,7 @@ export default function HowItWorksPage() {
     >
       <SEO
         title="Under the Hood - How Our Crypto Tumbler Works"
-        description="Full transparency on how Ditto Coin's crypto tumbler and Bitcoin mixer works. See the mixing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, and where every fee goes."
+        description="Full transparency on how DittoTumbler's crypto tumbler and Bitcoin mixer works. See the mixing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, and where every fee goes."
         canonical="/how-it-works"
         keywords="how crypto tumbler works, cryptocurrency mixer explained, Bitcoin tumbling process, crypto privacy technology, non-custodial tumbler architecture, how Bitcoin mixer works"
       />
@@ -134,7 +134,7 @@ export default function HowItWorksPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl mb-3">Under the Hood</h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Full transparency on how Ditto Coin works — from the moment you start mixing
+              Full transparency on how DittoTumbler works — from the moment you start mixing
               to where every fraction of every fee ends up.
             </p>
           </div>
@@ -187,7 +187,7 @@ export default function HowItWorksPage() {
             <SectionTitle color="bg-[var(--memphis-yellow)]">Where Your Fees Go</SectionTitle>
             <Card className="memphis-card p-6 sm:p-8">
               <p className="text-sm text-muted-foreground mb-6">
-                Ditto Coin charges a flat <span className="font-bold text-foreground">{feePercent}% service fee</span> on
+                DittoTumbler charges a flat <span className="font-bold text-foreground">{feePercent}% service fee</span> on
                 every transaction. Here's exactly how it's split:
               </p>
 
@@ -289,7 +289,7 @@ export default function HowItWorksPage() {
               <div className="rounded-xl bg-muted/50 border border-border p-4">
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   <span className="font-bold text-foreground">No lock-ups.</span> Unlike DeFi staking protocols,
-                  Ditto Coin has no lock-up periods, no slashing, and no impermanent loss. Your deposit
+                  DittoTumbler has no lock-up periods, no slashing, and no impermanent loss. Your deposit
                   is always withdrawable at face value plus earned rewards.
                 </p>
               </div>
@@ -387,7 +387,7 @@ export default function HowItWorksPage() {
                   <div>
                     <h4 className="font-bold text-sm mb-1">Non-Custodial Design</h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      Ditto Coin never holds your funds in a centralized wallet. Deposits go directly into the
+                      DittoTumbler never holds your funds in a centralized wallet. Deposits go directly into the
                       liquidity pool, and payouts come directly from the pool. There is no intermediary balance.
                     </p>
                   </div>

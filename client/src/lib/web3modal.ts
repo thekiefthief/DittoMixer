@@ -4,7 +4,7 @@ const projectId = import.meta.env.VITE_WALLETCONNECT_API_KEY || import.meta.env.
 
 if (!projectId) {
   console.warn(
-    "[Ditto Coin] VITE_WALLETCONNECT_API_KEY is not set. " +
+    "[DittoTumbler] VITE_WALLETCONNECT_API_KEY is not set. " +
     "WalletConnect features may not work. Get a free project ID at https://cloud.walletconnect.com"
   );
 }
@@ -42,9 +42,9 @@ const arbitrum = {
 };
 
 const metadata = {
-  name: "Ditto Coin",
+  name: "DittoTumbler",
   description: "Privacy-first crypto tumbler & mixer",
-  url: typeof window !== "undefined" ? window.location.origin : "https://dittocoin.com",
+  url: typeof window !== "undefined" ? window.location.origin : "https://dittotumbler.com",
   icons: [],
 };
 

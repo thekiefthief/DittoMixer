@@ -1274,7 +1274,7 @@ export default function MixPage() {
     >
       <SEO
         title="Mix Cryptocurrency - Private Bitcoin Tumbler & Ethereum Mixer"
-        description="Start a private crypto mixing transaction with Ditto Coin. Choose your currency, set a time delay, and receive clean coins at your destination addresses. Non-custodial Bitcoin tumbler with zero-knowledge privacy."
+        description="Start a private crypto mixing transaction with DittoTumbler. Choose your currency, set a time delay, and receive clean coins at your destination addresses. Non-custodial Bitcoin tumbler with zero-knowledge privacy."
         canonical="/mix"
         keywords="mix cryptocurrency, Bitcoin tumbler, Ethereum mixer, crypto mixer, Bitcoin mixer, anonymous transfer, private Bitcoin transaction, coin tumbling"
       />

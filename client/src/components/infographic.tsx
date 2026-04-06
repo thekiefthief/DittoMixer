@@ -50,7 +50,7 @@ export function Infographic() {
   const opsPercent = (FEE_RATE * (1 - FEE_SPLIT) * 100).toFixed(1);
 
   return (
-    <section aria-label="How Ditto Coin tumbler works — infographic" className="py-20 sm:py-28 px-4 sm:px-6">
+    <section aria-label="How DittoTumbler tumbler works — infographic" className="py-20 sm:py-28 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial="hidden"
@@ -60,7 +60,7 @@ export function Infographic() {
           custom={0}
           className="text-center mb-14"
         >
-          <h2 className="text-3xl sm:text-4xl font-bold mb-3">How Ditto Coin Works</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold mb-3">How DittoTumbler Works</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             A macro view of the mixing process — from deposit to payout, with every privacy layer in between.
           </p>
@@ -170,7 +170,7 @@ export function Infographic() {
             <div className="mt-8 pt-8 border-t-2 border-dashed border-black/10 dark:border-white/10" data-testid="infographic-crowd-funding">
               <p className="font-bold text-lg sm:text-xl text-center mb-2">Community-Powered Liquidity</p>
               <p className="text-sm text-muted-foreground text-center max-w-2xl mx-auto mb-6">
-                Ditto Coin doesn't rely on a central treasury — every drop of liquidity is crowd-funded by the community. Anyone can become a liquidity provider, earn passive income, and withdraw anytime.
+                DittoTumbler doesn't rely on a central treasury — every drop of liquidity is crowd-funded by the community. Anyone can become a liquidity provider, earn passive income, and withdraw anytime.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

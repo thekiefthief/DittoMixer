@@ -12,7 +12,7 @@ export function DittoLogo({ className = "w-6 h-6" }: LogoProps) {
   return (
     <img
       src={dittoLogo}
-      alt="Ditto Coin Logo"
+      alt="DittoTumbler Logo"
       className={`${className} object-contain`}
       draggable={false}
     />
@@ -23,7 +23,7 @@ export function DittoMascot({ className = "w-10 h-10" }: LogoProps) {
   return (
     <img
       src={dittoLogo}
-      alt="Ditto Coin Mascot"
+      alt="DittoTumbler Mascot"
       className={`${className} object-contain`}
       draggable={false}
     />
@@ -34,7 +34,7 @@ export function DittoHero({ className = "w-10 h-10" }: LogoProps) {
   return (
     <img
       src={dittoHero}
-      alt="Ditto Coin Hero"
+      alt="DittoTumbler Hero"
       className={`${className} object-contain`}
       draggable={false}
     />

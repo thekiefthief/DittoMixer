@@ -37,27 +37,27 @@ const faqItems = [
   {
     question: "What is a non-custodial crypto tumbler?",
     answer:
-      "A non-custodial crypto tumbler (also called a crypto mixer) breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. Ditto Coin uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
+      "A non-custodial crypto tumbler (also called a crypto mixer) breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. DittoTumbler uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
   },
   {
-    question: "How does Ditto Coin protect my privacy?",
+    question: "How does DittoTumbler protect my privacy?",
     answer:
-      "Ditto Coin uses multi-hop routing, time-delayed transfers, and a zero-knowledge architecture. We never store IP addresses, browser fingerprints, or personally identifiable information. All transaction data is automatically purged 72 hours after creation.",
+      "DittoTumbler uses multi-hop routing, time-delayed transfers, and a zero-knowledge architecture. We never store IP addresses, browser fingerprints, or personally identifiable information. All transaction data is automatically purged 72 hours after creation.",
   },
   {
-    question: "Which cryptocurrencies does Ditto Coin support?",
+    question: "Which cryptocurrencies does DittoTumbler support?",
     answer:
-      "Ditto Coin supports Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). You can tumble within the same currency or convert between any supported pair during the mixing process.",
+      "DittoTumbler supports Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). You can tumble within the same currency or convert between any supported pair during the mixing process.",
   },
   {
-    question: "What are the fees for using Ditto Coin?",
+    question: "What are the fees for using DittoTumbler?",
     answer:
-      "Ditto Coin charges a flat 2% fee per transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts vary by currency.",
+      "DittoTumbler charges a flat 2% fee per transaction, plus applicable network gas fees. Half of the fee goes to community liquidity providers, and half covers operational costs. Minimum amounts vary by currency.",
   },
   {
-    question: "Do I need to create an account to use Ditto Coin?",
+    question: "Do I need to create an account to use DittoTumbler?",
     answer:
-      "No. Ditto Coin is fully session-based — no accounts, no emails, no personal data. You receive a one-time session code to track your order, which expires after the transaction is complete.",
+      "No. DittoTumbler is fully session-based — no accounts, no emails, no personal data. You receive a one-time session code to track your order, which expires after the transaction is complete.",
   },
 ];
 
@@ -232,8 +232,8 @@ export default function Home() {
       }
     >
       <SEO
-        title="Ditto Coin - Privacy-First Crypto Tumbler & Bitcoin Mixer | Ethereum & Altcoin Tumbler"
-        description="Ditto Coin is the non-custodial crypto tumbler and Bitcoin mixer for Ethereum, Litecoin, Monero, Solana & USDT. Zero-knowledge privacy, no logs, multi-hop routing, and time-delayed transfers."
+        title="DittoTumbler - Privacy-First Crypto Tumbler & Bitcoin Mixer | Ethereum & Altcoin Tumbler"
+        description="DittoTumbler is the non-custodial crypto tumbler and Bitcoin mixer for Ethereum, Litecoin, Monero, Solana & USDT. Zero-knowledge privacy, no logs, multi-hop routing, and time-delayed transfers."
         canonical="/"
         keywords="crypto tumbler, Bitcoin tumbler, crypto mixer, Bitcoin mixer, Ethereum mixer, altcoin tumbler, non-custodial tumbler, DeFi privacy, anonymous crypto transactions, coin tumbling, blockchain privacy"
       />
@@ -279,7 +279,7 @@ export default function Home() {
                 custom={2}
                 className="text-white/70 text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
               >
-                Ditto Coin severs the on-chain link between your source and destination wallets
+                DittoTumbler severs the on-chain link between your source and destination wallets
                 using time-delayed, multi-hop transfers through our community-funded liquidity pool —
                 zero logs, zero knowledge, total privacy.
               </motion.p>
@@ -305,7 +305,7 @@ export default function Home() {
                     </Button>
                   </Link>
                 </div>
-                <a href="/dittocoin-whitepaper.pdf" download="dittocoin-whitepaper.pdf">
+                <a href="/dittotumbler-whitepaper.pdf" download="dittotumbler-whitepaper.pdf">
                   <Button size="lg" variant="ghost" className="text-base px-8 font-bold uppercase tracking-wider text-white/80 hover:text-white hover:bg-white/10" data-testid="button-hero-whitepaper">
                     Read the Whitepaper
                     <FileText className="w-4 h-4 ml-1" />
@@ -354,7 +354,7 @@ export default function Home() {
               <div className="text-center mb-10">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">Platform at a Glance</h2>
                 <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                  Real-time stats from the Ditto Coin network
+                  Real-time stats from the DittoTumbler network
                 </p>
               </div>
               <PlatformMetrics metrics={metrics} />
@@ -498,7 +498,7 @@ export default function Home() {
               <div className="text-center mb-16">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
                 <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                  Common questions about non-custodial crypto tumbling, Bitcoin mixing, and how Ditto Coin works.
+                  Common questions about non-custodial crypto tumbling, Bitcoin mixing, and how DittoTumbler works.
                 </p>
               </div>
 

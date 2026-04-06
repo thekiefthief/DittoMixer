@@ -38,7 +38,7 @@ export default function CoinsPage() {
     >
       <SEO
         title="Supported Cryptocurrencies - Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT Tumbler"
-        description="Ditto Coin supports tumbling and mixing for Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). Non-custodial, zero-knowledge privacy for all major cryptocurrencies."
+        description="DittoTumbler supports tumbling and mixing for Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). Non-custodial, zero-knowledge privacy for all major cryptocurrencies."
         canonical="/coins"
         keywords="cryptocurrency tumbler, Bitcoin tumbler, Ethereum mixer, Litecoin tumbler, Monero mixer, Solana tumbler, USDT mixer, multi-currency tumbler, crypto privacy, non-custodial mixer"
       />
@@ -51,7 +51,7 @@ export default function CoinsPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl mb-3">Supported Coins</h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Ditto Coin supports {SUPPORTED_CURRENCIES.length} major cryptocurrencies for private, non-custodial tumbling and mixing.
+              DittoTumbler supports {SUPPORTED_CURRENCIES.length} major cryptocurrencies for private, non-custodial tumbling and mixing.
               Each currency has its own dedicated liquidity pool and configurable mixing parameters.
             </p>
           </div>

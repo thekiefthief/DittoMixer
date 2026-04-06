@@ -5,10 +5,10 @@ export default function TermsPage() {
   return (
     <Layout>
       <SEO
-        title="Terms of Service | Ditto Coin"
-        description="Ditto Coin Terms of Service. Read the terms and conditions governing your use of the Ditto Coin crypto tumbler and mixer platform."
+        title="Terms of Service | DittoTumbler"
+        description="DittoTumbler Terms of Service. Read the terms and conditions governing your use of the DittoTumbler crypto tumbler and mixer platform."
         canonical="/terms"
-        keywords="crypto tumbler terms, cryptocurrency mixer terms of service, Ditto Coin legal, Bitcoin tumbler terms"
+        keywords="crypto tumbler terms, cryptocurrency mixer terms of service, DittoTumbler legal, Bitcoin tumbler terms"
       />
       <main className="pt-24 pb-16 px-4 sm:px-6">
         <article className="max-w-3xl mx-auto">
@@ -18,17 +18,17 @@ export default function TermsPage() {
           <div className="space-y-8 text-sm leading-relaxed text-muted-foreground">
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">1. Acceptance of Terms</h2>
-              <p>By accessing or using Ditto Coin ("the Service"), you agree to be bound by these Terms of Service. If you do not agree to these terms, do not use the Service. The Service is provided on an "as-is" and "as-available" basis.</p>
+              <p>By accessing or using DittoTumbler ("the Service"), you agree to be bound by these Terms of Service. If you do not agree to these terms, do not use the Service. The Service is provided on an "as-is" and "as-available" basis.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">2. Description of Service</h2>
-              <p>Ditto Coin is a decentralized cryptocurrency tumbler and mixer platform that enhances transaction privacy across multiple blockchain networks. The Service includes tumbling and mixing operations, community liquidity pools, and related features. Ditto Coin is non-custodial — we never hold, control, or have access to your funds at any point during the mixing process.</p>
+              <p>DittoTumbler is a decentralized cryptocurrency tumbler and mixer platform that enhances transaction privacy across multiple blockchain networks. The Service includes tumbling and mixing operations, community liquidity pools, and related features. DittoTumbler is non-custodial — we never hold, control, or have access to your funds at any point during the mixing process.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">3. Eligibility</h2>
-              <p>You must be at least 18 years of age (or the age of majority in your jurisdiction) to use the Service. By using Ditto Coin, you represent and warrant that you are legally permitted to use cryptocurrency services in your jurisdiction. It is your sole responsibility to determine whether your use of the Service is lawful in your jurisdiction.</p>
+              <p>You must be at least 18 years of age (or the age of majority in your jurisdiction) to use the Service. By using DittoTumbler, you represent and warrant that you are legally permitted to use cryptocurrency services in your jurisdiction. It is your sole responsibility to determine whether your use of the Service is lawful in your jurisdiction.</p>
             </section>
 
             <section>
@@ -45,7 +45,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">5. Fees</h2>
-              <p>Ditto Coin charges a service fee on mixing transactions as displayed at the time of each transaction. Fee rates are subject to change. 50% of all fees are distributed to liquidity providers, and 50% support platform operations. All fees are clearly disclosed before you confirm any transaction.</p>
+              <p>DittoTumbler charges a service fee on mixing transactions as displayed at the time of each transaction. Fee rates are subject to change. 50% of all fees are distributed to liquidity providers, and 50% support platform operations. All fees are clearly disclosed before you confirm any transaction.</p>
             </section>
 
             <section>
@@ -67,22 +67,22 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">8. Data Purge Policy</h2>
-              <p>All transaction data, including order details, wallet addresses, and mixing records, is automatically and permanently purged from our systems 72 hours after transaction creation. Once purged, this data cannot be recovered by anyone, including Ditto Coin.</p>
+              <p>All transaction data, including order details, wallet addresses, and mixing records, is automatically and permanently purged from our systems 72 hours after transaction creation. Once purged, this data cannot be recovered by anyone, including DittoTumbler.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">9. Limitation of Liability</h2>
-              <p>To the maximum extent permitted by law, Ditto Coin and its operators shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of funds, data, or profits, arising from your use of the Service. The Service is provided without warranties of any kind, express or implied.</p>
+              <p>To the maximum extent permitted by law, DittoTumbler and its operators shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of funds, data, or profits, arising from your use of the Service. The Service is provided without warranties of any kind, express or implied.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">10. Irreversibility of Transactions</h2>
-              <p>Cryptocurrency transactions are irreversible by nature. Once a mixing transaction has been initiated and confirmed on the blockchain, it cannot be reversed, cancelled, or refunded. Ditto Coin is not responsible for transactions sent to incorrect addresses.</p>
+              <p>Cryptocurrency transactions are irreversible by nature. Once a mixing transaction has been initiated and confirmed on the blockchain, it cannot be reversed, cancelled, or refunded. DittoTumbler is not responsible for transactions sent to incorrect addresses.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">11. Service Availability</h2>
-              <p>We do not guarantee uninterrupted availability of the Service. Ditto Coin may be temporarily unavailable due to maintenance, updates, or circumstances beyond our control. We reserve the right to modify, suspend, or discontinue the Service at any time without notice.</p>
+              <p>We do not guarantee uninterrupted availability of the Service. DittoTumbler may be temporarily unavailable due to maintenance, updates, or circumstances beyond our control. We reserve the right to modify, suspend, or discontinue the Service at any time without notice.</p>
             </section>
 
             <section>
@@ -97,7 +97,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">14. Contact</h2>
-              <p>For questions regarding these Terms of Service, please open an issue on our <a href="https://github.com/thekiefthief/dittocoin" target="_blank" rel="noopener noreferrer" className="text-foreground underline hover:text-[var(--memphis-purple)] transition-colors">GitHub repository</a>.</p>
+              <p>For questions regarding these Terms of Service, please open an issue on our <a href="https://github.com/thekiefthief/dittotumbler" target="_blank" rel="noopener noreferrer" className="text-foreground underline hover:text-[var(--memphis-purple)] transition-colors">GitHub repository</a>.</p>
             </section>
           </div>
         </article>

@@ -414,7 +414,7 @@ export default function StakePage() {
     >
       <SEO
         title="Earn Rewards - Provide Tumbler Liquidity & Earn Crypto"
-        description="Deposit cryptocurrency into Ditto Coin's tumbler liquidity pool and earn a share of mixing fees. No lock-ups, no slashing — withdraw anytime with accumulated rewards."
+        description="Deposit cryptocurrency into DittoTumbler's tumbler liquidity pool and earn a share of mixing fees. No lock-ups, no slashing — withdraw anytime with accumulated rewards."
         canonical="/stake"
         keywords="crypto tumbler liquidity pool, earn crypto rewards, DeFi staking, tumbler liquidity provider, passive crypto income, mixer yield"
       />

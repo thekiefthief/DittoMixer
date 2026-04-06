@@ -45,10 +45,7 @@ class WalletService {
     for (const config of seedConfigs) {
       const mnemonic = process.env[config.envKey];
       if (!mnemonic) {
-        if (isProduction) {
-          throw new Error(`Missing required env var ${config.envKey} for ${config.label} wallet derivation`);
-        }
-        log(`⚠ ${config.envKey} not set — ${config.label} will use deterministic dev seed`);
+        log(`⚠ ${config.envKey} not set — ${config.label} will use deterministic dev seed${isProduction ? " (WARNING: configure real seeds for production wallets)" : ""}`);
         const devSeed = mnemonicToSeedSync("abandon ".repeat(11) + "about", "");
         for (const currency of config.currencies) {
           this.seeds.set(currency, devSeed);

@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
-import { Lock, Droplets, Send, Clock, Route, ArrowLeftRight, Trash2, ShieldCheck, KeyRound, BookOpen, type LucideIcon } from "lucide-react";
+import { Lock, Droplets, Send, Clock, Route, ArrowLeftRight, Trash2, ShieldCheck, KeyRound, BookOpen, Users, PiggyBank, Percent, Unlock, type LucideIcon } from "lucide-react";
 import { FEE_RATE, FEE_SPLIT } from "@shared/constants";
 
 const fadeIn = {
@@ -163,6 +163,67 @@ export function Infographic() {
                 </div>
                 <div className="flex-1 rounded-lg sm:rounded-r-lg sm:rounded-l-none py-2 px-3 bg-[var(--memphis-purple)] border-2 border-black dark:border-white/20 flex items-center justify-center">
                   <span className="text-xs font-bold text-white">{opsPercent}% → Operations</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 pt-8 border-t-2 border-dashed border-black/10 dark:border-white/10" data-testid="infographic-crowd-funding">
+              <p className="font-bold text-lg sm:text-xl text-center mb-2">Community-Powered Liquidity</p>
+              <p className="text-sm text-muted-foreground text-center max-w-2xl mx-auto mb-6">
+                Ditto Coin doesn't rely on a central treasury — every drop of liquidity is crowd-funded by the community. Anyone can become a liquidity provider, earn passive income, and withdraw anytime.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div
+                  className="rounded-xl border-2 border-[var(--memphis-mint)] bg-card p-4 text-center"
+                  data-testid="infographic-crowd-community"
+                >
+                  <div className="flex items-center justify-center mb-2">
+                    <Users className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <p className="font-bold text-xs sm:text-sm uppercase tracking-wider">Crowd-Funded Pool</p>
+                  <p className="text-xs text-muted-foreground mt-1 leading-snug">
+                    Liquidity comes from the community, not a central entity — a truly decentralized mixing engine
+                  </p>
+                </div>
+
+                <div
+                  className="rounded-xl border-2 border-[var(--memphis-purple)] bg-card p-4 text-center"
+                  data-testid="infographic-crowd-deposit"
+                >
+                  <div className="flex items-center justify-center mb-2">
+                    <PiggyBank className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <p className="font-bold text-xs sm:text-sm uppercase tracking-wider">Stake & Provide</p>
+                  <p className="text-xs text-muted-foreground mt-1 leading-snug">
+                    Deposit crypto to become a liquidity provider — your stake fuels the pool and earns you rewards
+                  </p>
+                </div>
+
+                <div
+                  className="rounded-xl border-2 border-[var(--memphis-pink)] bg-card p-4 text-center"
+                  data-testid="infographic-crowd-rewards"
+                >
+                  <div className="flex items-center justify-center mb-2">
+                    <Percent className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <p className="font-bold text-xs sm:text-sm uppercase tracking-wider">Earn {lpPercent}% Fees</p>
+                  <p className="text-xs text-muted-foreground mt-1 leading-snug">
+                    Providers earn a proportional share of the {lpPercent}% LP cut from every transaction fee
+                  </p>
+                </div>
+
+                <div
+                  className="rounded-xl border-2 border-[var(--memphis-yellow)] bg-card p-4 text-center"
+                  data-testid="infographic-crowd-withdraw"
+                >
+                  <div className="flex items-center justify-center mb-2">
+                    <Unlock className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <p className="font-bold text-xs sm:text-sm uppercase tracking-wider">No Lock-Ups</p>
+                  <p className="text-xs text-muted-foreground mt-1 leading-snug">
+                    Withdraw your stake plus accumulated rewards anytime — no vesting periods, no restrictions
+                  </p>
                 </div>
               </div>
             </div>

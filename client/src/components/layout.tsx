@@ -91,7 +91,7 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
               <Link href="/stake">
                 <span
                   className="inline-flex items-center memphis-btn-mint rounded-xl px-5 text-sm h-9 font-bold uppercase tracking-wider cursor-pointer mt-1"
-                  data-testid="link-nav-earn-mobile"
+                  data-testid="button-nav-earn-mobile"
                   onClick={() => setMenuOpen(false)}
                 >
                   Earn

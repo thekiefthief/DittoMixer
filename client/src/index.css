@@ -19,15 +19,15 @@
   --sidebar: 0 0% 97%;
   --sidebar-foreground: 0 0% 8%;
   --sidebar-border: 0 0% 85%;
-  --sidebar-primary: 254 66% 55%;
+  --sidebar-primary: 274 62% 47%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 254 50% 95%;
-  --sidebar-accent-foreground: 254 66% 45%;
-  --sidebar-ring: 254 66% 55%;
+  --sidebar-accent: 274 50% 95%;
+  --sidebar-accent-foreground: 274 62% 40%;
+  --sidebar-ring: 274 62% 47%;
   --popover: 0 0% 100%;
   --popover-foreground: 0 0% 8%;
   --popover-border: 0 0% 82%;
-  --primary: 254 66% 55%;
+  --primary: 274 62% 47%;
   --primary-foreground: 0 0% 100%;
   --secondary: 0 0% 94%;
   --secondary-foreground: 0 0% 8%;
@@ -38,25 +38,29 @@
   --destructive: 0 80% 55%;
   --destructive-foreground: 0 0% 100%;
   --input: 0 0% 88%;
-  --ring: 254 66% 55%;
-  --chart-1: 254 66% 55%;
+  --ring: 274 62% 47%;
+  --chart-1: 274 62% 47%;
   --chart-2: 168 100% 42%;
   --chart-3: 336 100% 57%;
   --chart-4: 50 100% 55%;
   --chart-5: 18 100% 60%;
 
-  --pop-pink: 336 100% 57%;
+  --pop-pink: 326 65% 72%;
   --pop-mint: 168 100% 42%;
-  --pop-yellow: 50 100% 55%;
+  --pop-yellow: 42 75% 49%;
   --pop-coral: 18 100% 60%;
-  --pop-purple: 254 66% 55%;
+  --pop-purple: 274 62% 47%;
 
-  --memphis-pink: #FF2D87;
+  --memphis-pink: #E88BC3;
   --memphis-mint: #00D4AA;
   --memphis-yellow: #FFE135;
-  --memphis-purple: #6B5CE7;
+  --memphis-purple: #7B2FBE;
   --memphis-coral: #FF6B35;
   --memphis-blue: #4A90D9;
+  --ditto-gold: #D4A025;
+  --ditto-pink: #E88BC3;
+  --ditto-purple: #7B2FBE;
+  --ditto-deep-purple: #2D0A4E;
 
   --font-sans: "Space Grotesk", "Inter", sans-serif;
   --font-serif: Georgia, serif;
@@ -95,53 +99,57 @@
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .05);
   --elevate-2: rgba(255,255,255, .10);
-  --background: 250 20% 8%;
+  --background: 270 30% 7%;
   --foreground: 0 0% 95%;
-  --border: 250 12% 22%;
-  --card: 250 16% 12%;
+  --border: 270 15% 22%;
+  --card: 270 22% 11%;
   --card-foreground: 0 0% 95%;
-  --card-border: 250 12% 20%;
-  --sidebar: 250 16% 10%;
+  --card-border: 270 15% 20%;
+  --sidebar: 270 22% 9%;
   --sidebar-foreground: 0 0% 95%;
-  --sidebar-border: 250 12% 20%;
-  --sidebar-primary: 254 70% 65%;
+  --sidebar-border: 270 15% 20%;
+  --sidebar-primary: 274 65% 68%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 250 12% 18%;
+  --sidebar-accent: 270 15% 18%;
   --sidebar-accent-foreground: 0 0% 90%;
-  --sidebar-ring: 254 70% 65%;
-  --popover: 250 16% 12%;
+  --sidebar-ring: 274 65% 68%;
+  --popover: 270 22% 11%;
   --popover-foreground: 0 0% 95%;
-  --popover-border: 250 12% 22%;
-  --primary: 254 70% 65%;
+  --popover-border: 270 15% 22%;
+  --primary: 274 65% 68%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 250 12% 18%;
+  --secondary: 270 15% 18%;
   --secondary-foreground: 0 0% 90%;
-  --muted: 250 12% 16%;
-  --muted-foreground: 250 8% 55%;
-  --accent: 168 70% 20%;
-  --accent-foreground: 168 70% 80%;
+  --muted: 270 15% 16%;
+  --muted-foreground: 270 10% 55%;
+  --accent: 42 75% 49%;
+  --accent-foreground: 42 75% 95%;
   --destructive: 0 75% 55%;
   --destructive-foreground: 0 0% 100%;
-  --input: 250 12% 22%;
-  --ring: 254 70% 65%;
-  --chart-1: 254 70% 65%;
-  --chart-2: 168 80% 50%;
-  --chart-3: 336 90% 65%;
-  --chart-4: 50 90% 60%;
+  --input: 270 15% 22%;
+  --ring: 274 65% 68%;
+  --chart-1: 274 65% 68%;
+  --chart-2: 326 55% 72%;
+  --chart-3: 42 75% 55%;
+  --chart-4: 168 80% 50%;
   --chart-5: 18 85% 62%;
 
-  --pop-pink: 336 90% 65%;
+  --pop-pink: 326 55% 72%;
   --pop-mint: 168 80% 50%;
-  --pop-yellow: 50 90% 60%;
+  --pop-yellow: 42 75% 55%;
   --pop-coral: 18 85% 62%;
-  --pop-purple: 254 70% 65%;
+  --pop-purple: 274 65% 68%;
 
-  --memphis-pink: #FF5CA1;
+  --memphis-pink: #E88BC3;
   --memphis-mint: #2EEABB;
-  --memphis-yellow: #FFE962;
-  --memphis-purple: #8B7CF7;
+  --memphis-yellow: #D4A025;
+  --memphis-purple: #9B4FD9;
   --memphis-coral: #FF8B5A;
   --memphis-blue: #6AAFEF;
+  --ditto-gold: #D4A025;
+  --ditto-pink: #E88BC3;
+  --ditto-purple: #9B4FD9;
+  --ditto-deep-purple: #2D0A4E;
 
   --shadow-2xs: 0 1px 2px rgba(0,0,0,0.20);
   --shadow-xs: 0 1px 3px rgba(0,0,0,0.25);
@@ -440,14 +448,14 @@
   }
 
   .gradient-text {
-    background: linear-gradient(135deg, var(--memphis-pink), var(--memphis-purple), var(--memphis-mint));
+    background: linear-gradient(135deg, var(--ditto-pink), var(--ditto-purple), var(--ditto-gold));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
   .memphis-zigzag {
-    background-image: url("data:image/svg+xml,%3Csvg width='40' height='12' viewBox='0 0 40 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 6l5-4 5 4 5-4 5 4 5-4 5 4 5-4 5 4' stroke='%23FF2D87' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg width='40' height='12' viewBox='0 0 40 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 6l5-4 5 4 5-4 5 4 5-4 5 4 5-4 5 4' stroke='%23E88BC3' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
     height: 12px;
   }

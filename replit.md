@@ -4,13 +4,13 @@
 Ditto Coin is a multi-currency cryptocurrency anonymizer application with a privacy-first architecture. Users can anonymize cryptocurrency transactions through time-delayed, multi-hop transfers via a community-funded liquidity pool. Supports BTC, ETH, LTC, XMR, SOL, and USDT. Liquidity providers deposit any supported currency to fund the anonymizer and earn a share of transaction fees.
 
 ## Design System — Memphis Pop-Art Theme
-- **Color Palette**: Hot pink (#FF2D87), teal/mint (#00D4AA), bright yellow (#FFE135), purple (#6B5CE7), coral (#FF6B35), blue (#4A90D9) — defined as `--memphis-*` CSS vars in `index.css`
+- **Color Palette**: Ditto pink (#E88BC3), gold (#D4A025), deep purple (#7B2FBE/#2D0A4E), teal/mint (#00D4AA), coral (#FF6B35), blue (#4A90D9) — defined as `--memphis-*` and `--ditto-*` CSS vars in `index.css`
 - **Typography**: Space Grotesk (headings/body), Space Mono (monospace/code); bold uppercase tracking-wider for labels
 - **Buttons**: `memphis-btn` (pink), `memphis-btn-mint` (teal), `memphis-btn-yellow` (yellow) — 3px black borders, 4px box-shadow offset, hover lifts, focus-visible ring
 - **Cards**: `memphis-card` class — 3px black border, 5px offset shadow, hover lift animation
 - **Decorative Elements**: `MemphisShape` SVG components (triangles, circles, squares, zigzags), `memphis-zigzag` dividers, `grid-bg` dot patterns, `memphis-dots`/`memphis-triangles`/`memphis-stripe` pattern backgrounds
 - **Dark Mode**: All Memphis elements adapt — borders switch to `rgba(255,255,255,0.2/0.3)`, shadows to `rgba(255,255,255,0.1/0.15)`, accent colors slightly lighter variants
-- **Logo**: Frenchie dog PNG with sunglasses/gold chain (primary), plus Ditto mascot (secondary). Rendered via `CoinShakerLogo` and `DittoMascot` components
+- **Logo**: Ditto character with "D" coin medallion. Primary logo: `image_1775449328803.png` (3D Ditto on purple bg, used in nav/footer). Hero mascot: `3a28ce40-...png` (flexing Ditto). Sticker: `image_1775449020181.png`. Variations: `image_1775449490019.png`. Old bulldog logo preserved at `ChatGPT_Image_Mar_29,_2026,_08_59_05_AM_1774799964759.png`. Components: `CoinShakerLogo` (main), `DittoMascot` (hero), `DittoSticker`
 
 ## Architecture
 - **Frontend**: React + TypeScript with Vite, Tailwind CSS, shadcn/ui components
@@ -237,7 +237,7 @@ Ditto Coin is a multi-currency cryptocurrency anonymizer application with a priv
 - Accent colors: pop-pink, pop-mint, pop-yellow, pop-coral — inspired by 90's Memphis/pop art
 - Font: Space Grotesk (headings/body), Space Mono (monospace)
 - Clean, modern design with rounded corners, subtle borders, gradient accents
-- Logo: Purple-to-pink gradient circle with stylized French Bulldog face (exported as CoinShakerLogo)
+- Logo: Ditto character with gold coin medallion, purple/pink/gold color scheme
 
 ## Design Decisions
 - No user accounts - session-code-based tracking for maximum privacy

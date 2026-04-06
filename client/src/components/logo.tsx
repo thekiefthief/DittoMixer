@@ -1,5 +1,6 @@
-import logoSrc from "@assets/ChatGPT_Image_Mar_29,_2026,_08_59_05_AM_1774799964759.png";
-import dittoSrc from "@assets/image_1775449020181.png";
+import dittoCoinLogo from "@assets/image_1775449328803.png";
+import dittoMascot from "@assets/3a28ce40-d7ee-42a0-8795-515554626580_1775449366822.png";
+import dittoSticker from "@assets/image_1775449020181.png";
 
 interface LogoProps {
   className?: string;
@@ -8,9 +9,9 @@ interface LogoProps {
 export function CoinShakerLogo({ className = "w-6 h-6" }: LogoProps) {
   return (
     <img
-      src={logoSrc}
+      src={dittoCoinLogo}
       alt="Ditto Coin Logo"
-      className={`${className} rounded-full object-cover`}
+      className={`${className} object-contain`}
       draggable={false}
     />
   );
@@ -19,8 +20,19 @@ export function CoinShakerLogo({ className = "w-6 h-6" }: LogoProps) {
 export function DittoMascot({ className = "w-10 h-10" }: LogoProps) {
   return (
     <img
-      src={dittoSrc}
-      alt="Ditto Mascot"
+      src={dittoMascot}
+      alt="Ditto Coin Mascot"
+      className={`${className} object-contain`}
+      draggable={false}
+    />
+  );
+}
+
+export function DittoSticker({ className = "w-10 h-10" }: LogoProps) {
+  return (
+    <img
+      src={dittoSticker}
+      alt="Ditto Sticker"
       className={`${className} object-contain`}
       draggable={false}
     />

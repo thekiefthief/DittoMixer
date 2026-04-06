@@ -29,8 +29,8 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
           <div className="flex items-center gap-5">
             <Link href="/">
               <div className="flex items-center gap-2.5 cursor-pointer" data-testid={logoTestId}>
-                <CoinShakerLogo className="w-9 h-9" />
-                <span className="font-bold text-xl tracking-tight">Ditto Coin</span>
+                <CoinShakerLogo className="w-9 h-9 rounded-lg" />
+                <span className="font-bold text-xl tracking-tight"><span className="text-foreground">Ditto</span><span className="text-[var(--ditto-gold)]">Coin</span></span>
               </div>
             </Link>
             <div className="hidden md:flex items-center gap-5">
@@ -108,8 +108,8 @@ export function Layout({ children, actions, logoTestId = "link-logo" }: LayoutPr
       <footer className="border-t-3 border-black dark:border-white/20 py-8 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <CoinShakerLogo className="w-7 h-7" />
-            <span className="font-bold text-lg">Ditto Coin</span>
+            <CoinShakerLogo className="w-7 h-7 rounded-lg" />
+            <span className="font-bold text-lg"><span className="text-foreground">Ditto</span><span className="text-[var(--ditto-gold)]">Coin</span></span>
           </div>
           <div className="flex items-center flex-wrap justify-center sm:justify-end gap-x-5 gap-y-2">
             <Link href="/how-it-works">

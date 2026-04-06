@@ -22,7 +22,7 @@ import { CURRENCY_REGISTRY } from "@shared/currencies";
 const STATUS_CONFIG: Record<string, { label: string; color: string; progress: number }> = {
   pending: { label: "Awaiting Deposit", color: "pop-coral", progress: 10 },
   received: { label: "Deposit Received", color: "text-[var(--memphis-purple)]", progress: 30 },
-  mixing: { label: "Anonymizing in Progress", color: "text-[var(--memphis-purple)]", progress: 60 },
+  mixing: { label: "Mixing in Progress", color: "text-[var(--memphis-purple)]", progress: 60 },
   sending: { label: "Sending to Destinations", color: "text-[var(--memphis-mint)]", progress: 85 },
   completed: { label: "Completed", color: "text-[var(--memphis-mint)]", progress: 100 },
   failed: { label: "Failed", color: "text-destructive", progress: 0 },
@@ -95,9 +95,10 @@ export default function StatusPage() {
       }
     >
       <SEO
-        title="Track Order - Real-Time Status"
-        description="Track your Ditto Coin order in real-time. Enter your session code to see the current status, progress, and details of your cryptocurrency anonymizing transaction."
+        title="Track Order - Real-Time Tumbler Status"
+        description="Track your Ditto Coin tumbler order in real-time. Enter your session code to see the current status, progress, and details of your crypto mixing transaction."
         canonical="/status"
+        keywords="crypto tumbler status, Bitcoin mixer tracking, mix order status, tumbler transaction tracker"
       />
       <main className="pt-16 pb-20">
         <div className="max-w-xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
@@ -184,7 +185,7 @@ export default function StatusPage() {
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
                     <CurrencyIcon currency={order.currency} className="w-6 h-6" />
-                    <span className="font-bold text-lg uppercase">{order.currency} Anonymize</span>
+                    <span className="font-bold text-lg uppercase">{order.currency} Mix</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {wsConnected ? (

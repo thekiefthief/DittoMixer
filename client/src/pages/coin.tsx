@@ -28,69 +28,69 @@ type PoolStats = Record<string, PoolEntry>;
 
 const COIN_SEO: Record<string, { tagline: string; longDesc: string; networkName: string; useCases: string[] }> = {
   btc: {
-    tagline: "Private Bitcoin Anonymizing",
-    longDesc: "Ditto Coin's Bitcoin anonymizer breaks the on-chain link between your BTC wallets using time-delayed transfers and a community liquidity pool. No accounts, no logs, no KYC — just private Bitcoin transactions.",
+    tagline: "Bitcoin Tumbler & BTC Mixer",
+    longDesc: "Ditto Coin's Bitcoin tumbler breaks the on-chain link between your BTC wallets using time-delayed transfers and a community liquidity pool. The best BTC mixer with no accounts, no logs, no KYC — just private Bitcoin transactions.",
     networkName: "Bitcoin network",
     useCases: [
-      "Break transaction history between wallets",
-      "Protect financial privacy from chain analysis",
+      "Tumble BTC to break transaction history between wallets",
+      "Mix Bitcoin to protect financial privacy from chain analysis",
       "Anonymous BTC transfers to new addresses",
       "Consolidate UTXOs without linking addresses",
     ],
   },
   eth: {
-    tagline: "Anonymous Ethereum Anonymizing",
-    longDesc: "Anonymize your ETH through Ditto Coin's non-custodial Ethereum anonymizer. Your deposit enters a shared liquidity pool and clean ETH is sent to your destination addresses after a configurable delay — breaking the on-chain link completely.",
+    tagline: "Ethereum Mixer & ETH Tumbler",
+    longDesc: "Mix your ETH through Ditto Coin's non-custodial Ethereum mixer. Your deposit enters a shared liquidity pool and clean ETH is sent to your destination addresses after a configurable delay — breaking the on-chain link completely.",
     networkName: "Ethereum network",
     useCases: [
-      "Private ETH transfers between wallets",
-      "Break Etherscan transaction trails",
-      "Anonymous DeFi funding",
+      "Private ETH mixing between wallets",
+      "Tumble Ethereum to break Etherscan transaction trails",
+      "Anonymous DeFi funding via ETH mixer",
       "Shield wallet balances from public view",
     ],
   },
   ltc: {
-    tagline: "Fast Litecoin Anonymizing",
-    longDesc: "Ditto Coin's Litecoin anonymizer leverages LTC's faster block times for quick, private transactions. Deposit LTC, set your delay, and receive clean coins from the liquidity pool at your destination addresses.",
+    tagline: "Litecoin Tumbler & LTC Mixer",
+    longDesc: "Ditto Coin's Litecoin tumbler leverages LTC's faster block times for quick, private transactions. Deposit LTC into our mixer, set your delay, and receive clean coins from the liquidity pool at your destination addresses.",
     networkName: "Litecoin network",
     useCases: [
-      "Quick private LTC transfers",
-      "Break Litecoin transaction history",
-      "Low-fee anonymous coin anonymizing",
-      "Cross-currency anonymizing from LTC to BTC/ETH",
+      "Quick private LTC tumbling",
+      "Mix Litecoin to break transaction history",
+      "Low-fee Litecoin mixer with no KYC",
+      "Cross-currency mixing from LTC to BTC/ETH",
     ],
   },
   xmr: {
-    tagline: "Enhanced Monero Privacy",
-    longDesc: "While Monero already offers strong privacy features, Ditto Coin adds an extra layer by routing your XMR through a community liquidity pool with time delays — making transactions even harder to trace through advanced analysis techniques.",
+    tagline: "Monero Mixer & XMR Tumbler",
+    longDesc: "While Monero already offers strong privacy features, Ditto Coin's Monero mixer adds an extra layer by routing your XMR through a community liquidity pool with time delays — making transactions even harder to trace through advanced analysis techniques.",
     networkName: "Monero network",
     useCases: [
       "Extra privacy layer on top of Monero's built-in features",
-      "Time-delayed XMR transfers for timing analysis resistance",
-      "Cross-currency conversion from XMR to other coins",
+      "Time-delayed XMR tumbling for timing analysis resistance",
+      "Cross-currency mixing from XMR to other coins",
       "Break exchange deposit/withdrawal patterns",
     ],
   },
   sol: {
-    tagline: "Private Solana Anonymizing",
-    longDesc: "Anonymize your SOL with Ditto Coin's high-speed Solana anonymizer. Solana's fast finality combined with our time-delayed pool-based anonymizing gives you private transactions without sacrificing speed.",
+    tagline: "Solana Tumbler & SOL Mixer",
+    longDesc: "Tumble your SOL with Ditto Coin's high-speed Solana mixer. Solana's fast finality combined with our time-delayed pool-based tumbling gives you private transactions without sacrificing speed.",
     networkName: "Solana network",
     useCases: [
-      "Private SOL transfers between wallets",
-      "Anonymous Solana DeFi participation",
+      "Private SOL tumbling between wallets",
+      "Anonymous Solana DeFi participation via mixer",
       "Break Solscan transaction trails",
-      "Cross-chain anonymizing from SOL to ETH/BTC",
+      "Cross-chain mixing from SOL to ETH/BTC",
     ],
   },
   usdt: {
-    tagline: "Private Tether Transfers",
-    longDesc: "Ditto Coin's USDT anonymizer lets you transfer Tether privately through our liquidity pool. Break the on-chain link between your stablecoin wallets with time-delayed, non-custodial anonymizing.",
+    tagline: "USDT Mixer & Tether Tumbler",
+    longDesc: "Ditto Coin's USDT mixer lets you transfer Tether privately through our tumbler liquidity pool. Break the on-chain link between your stablecoin wallets with time-delayed, non-custodial mixing.",
     networkName: "ERC-20 (Ethereum)",
     useCases: [
-      "Private stablecoin transfers",
-      "Break USDT transaction history on Etherscan",
-      "Anonymous stablecoin payments",
-      "Convert USDT to other currencies during anonymizing",
+      "Private stablecoin tumbling",
+      "Mix USDT to break transaction history on Etherscan",
+      "Anonymous stablecoin payments via mixer",
+      "Convert USDT to other currencies during mixing",
     ],
   },
 };
@@ -153,10 +153,10 @@ export default function CoinPage() {
       }
     >
       <SEO
-        title={`${config.name} (${config.symbol}) Anonymizer - ${seo.tagline} | Ditto Coin`}
+        title={`${config.name} (${config.symbol}) Tumbler & Mixer - ${seo.tagline} | Ditto Coin`}
         description={seo.longDesc}
         canonical={`/coins/${currency}`}
-        keywords={`${config.name} anonymizer, ${config.symbol} anonymizer, anonymize ${config.symbol}, anonymous ${config.name}, private ${config.symbol} transfer, ${config.name} privacy, ${config.symbol} anonymizer no KYC, non-custodial ${config.name} anonymizer`}
+        keywords={`${config.name} tumbler, ${config.symbol} tumbler, ${config.name} mixer, ${config.symbol} mixer, mix ${config.symbol}, tumble ${config.name}, private ${config.symbol} transfer, ${config.name} privacy, ${config.symbol} mixer no KYC, non-custodial ${config.name} tumbler`}
       />
       <main className="pt-16 pb-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
@@ -166,7 +166,7 @@ export default function CoinPage() {
               <CurrencyIcon currency={currency} className="w-8 h-8" />
             </div>
             <h1 className="text-3xl sm:text-4xl mb-2">
-              {config.name} Anonymizer
+              {config.name} Tumbler
             </h1>
             <p className="text-lg text-muted-foreground font-medium">{seo.tagline}</p>
             <p className="text-sm text-muted-foreground max-w-xl mx-auto mt-3">
@@ -187,7 +187,7 @@ export default function CoinPage() {
           <Card className="memphis-card p-6 sm:p-8 mb-10">
             <h2 className="text-xl mb-4 flex items-center gap-2">
               <Shield className="w-5 h-5 text-[var(--memphis-purple)]" />
-              How {config.symbol} Anonymizing Works
+              How {config.symbol} Tumbling Works
             </h2>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
@@ -247,7 +247,7 @@ export default function CoinPage() {
               </div>
               <div className="text-center p-4 rounded-xl bg-muted/30 border border-border">
                 <Route className="w-6 h-6 mx-auto mb-2 text-[var(--memphis-mint)]" />
-                <p className="font-bold text-sm">Pool Anonymizing</p>
+                <p className="font-bold text-sm">Pool Mixing</p>
                 <p className="text-xs text-muted-foreground mt-1">Funds from shared pool — no direct deposit-to-payout link</p>
               </div>
             </div>
@@ -284,7 +284,7 @@ export default function CoinPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
             <Link href="/mix">
               <button className="memphis-btn rounded-xl px-8 py-4 text-sm flex items-center gap-2" data-testid={`button-coin-${currency}-mix`}>
-                Anonymize {config.symbol} Now <ArrowRight className="w-4 h-4" />
+                Mix {config.symbol} Now <ArrowRight className="w-4 h-4" />
               </button>
             </Link>
             <Link href="/stake">

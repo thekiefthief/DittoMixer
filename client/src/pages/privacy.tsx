@@ -6,9 +6,9 @@ export default function PrivacyPage() {
     <Layout>
       <SEO
         title="Privacy Policy | Ditto Coin"
-        description="Ditto Coin Privacy Policy. Learn how we protect your privacy and handle data on our cryptocurrency anonymizer platform."
+        description="Ditto Coin Privacy Policy. Learn how we protect your privacy and handle data on our crypto tumbler and mixer platform."
         canonical="/privacy"
-        keywords="crypto anonymizer privacy, cryptocurrency anonymizer privacy policy, Ditto Coin data protection"
+        keywords="crypto tumbler privacy, cryptocurrency mixer privacy policy, Ditto Coin data protection, Bitcoin tumbler privacy"
       />
       <main className="pt-24 pb-16 px-4 sm:px-6">
         <article className="max-w-3xl mx-auto">
@@ -18,15 +18,15 @@ export default function PrivacyPage() {
           <div className="space-y-8 text-sm leading-relaxed text-muted-foreground">
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">1. Our Commitment to Privacy</h2>
-              <p>Ditto Coin is built with privacy as its core principle. We collect the absolute minimum data necessary to facilitate anonymizing transactions and operate the platform. We do not sell, share, or monetize any user data. Your financial privacy is not a feature — it is our foundation.</p>
+              <p>Ditto Coin is built with privacy as its core principle. We collect the absolute minimum data necessary to facilitate mixing transactions and operate the platform. We do not sell, share, or monetize any user data. Your financial privacy is not a feature — it is our foundation.</p>
             </section>
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">2. Data We Collect</h2>
-              <p>During the anonymizing process, we temporarily process:</p>
+              <p>During the mixing process, we temporarily process:</p>
               <ul className="list-disc pl-5 mt-2 space-y-1">
                 <li><strong className="text-foreground">Wallet addresses</strong> — Source and destination addresses required to execute the transaction</li>
-                <li><strong className="text-foreground">Transaction amounts</strong> — The amount being anonymized, used for pool matching</li>
+                <li><strong className="text-foreground">Transaction amounts</strong> — The amount being mixed, used for pool matching</li>
                 <li><strong className="text-foreground">Transaction status</strong> — Order state tracking (pending, processing, completed)</li>
               </ul>
               <p className="mt-3">We do <strong className="text-foreground">not</strong> collect:</p>
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="text-lg font-bold text-foreground uppercase tracking-wider mb-3">7. Blockchain Data</h2>
-              <p>Cryptocurrency transactions are recorded on public blockchains. While Ditto Coin purges all internal records, on-chain transaction data is permanent and publicly accessible. The anonymizing process is designed to break the on-chain link between source and destination addresses.</p>
+              <p>Cryptocurrency transactions are recorded on public blockchains. While Ditto Coin purges all internal records, on-chain transaction data is permanent and publicly accessible. The tumbling process is designed to break the on-chain link between source and destination addresses.</p>
             </section>
 
             <section>

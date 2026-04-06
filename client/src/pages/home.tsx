@@ -35,9 +35,9 @@ const fadeUp = {
 
 const faqItems = [
   {
-    question: "What is a non-custodial crypto anonymizer?",
+    question: "What is a non-custodial crypto tumbler?",
     answer:
-      "A non-custodial crypto anonymizer breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. Ditto Coin uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
+      "A non-custodial crypto tumbler (also called a crypto mixer) breaks the on-chain link between your source and destination wallets without ever taking custody of your funds. Ditto Coin uses a community-funded liquidity pool so your deposit is swapped with clean funds — your crypto is never held by a centralized party.",
   },
   {
     question: "How does Ditto Coin protect my privacy?",
@@ -47,7 +47,7 @@ const faqItems = [
   {
     question: "Which cryptocurrencies does Ditto Coin support?",
     answer:
-      "Ditto Coin supports Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). You can anonymize within the same currency or convert between any supported pair during the anonymizing process.",
+      "Ditto Coin supports Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), Monero (XMR), Solana (SOL), and Tether (USDT). You can tumble within the same currency or convert between any supported pair during the mixing process.",
   },
   {
     question: "What are the fees for using Ditto Coin?",
@@ -93,7 +93,7 @@ function HeroActionPane() {
             <Link href="/mix">
               <Button className="w-full memphis-btn rounded-xl text-sm h-12" data-testid="button-wallet-start-mix">
                 <Lock className="w-4 h-4 mr-2" />
-                Start Anonymizing
+                Start Mixing
                 <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
             </Link>
@@ -131,7 +131,7 @@ function HeroActionPane() {
             </div>
             <div>
               <h3 className="font-bold text-lg">Get Started in Seconds</h3>
-              <p className="text-sm text-muted-foreground">Connect your wallet to anonymize or stake</p>
+              <p className="text-sm text-muted-foreground">Connect your wallet to start mixing or stake</p>
             </div>
           </div>
 
@@ -177,7 +177,7 @@ function HeroActionPane() {
 function PlatformMetrics({ metrics }: { metrics: Metrics | undefined }) {
   const items = [
     { label: "Transactions", value: metrics?.totalMixes ?? "—", icon: Activity, color: "bg-[var(--memphis-pink)]", textColor: "text-white" },
-    { label: "Volume Anonymized", value: metrics ? `${parseFloat(metrics.totalVolume).toFixed(2)}` : "—", icon: BarChart3, color: "bg-[var(--memphis-purple)]", textColor: "text-white" },
+    { label: "Volume Mixed", value: metrics ? `${parseFloat(metrics.totalVolume).toFixed(2)}` : "—", icon: BarChart3, color: "bg-[var(--memphis-purple)]", textColor: "text-white" },
     { label: "Active Earners", value: metrics?.activeStakes ?? "—", icon: TrendingUp, color: "bg-[var(--memphis-mint)]", textColor: "text-black" },
     { label: "Liquidity Providers", value: metrics?.totalProviders ?? "—", icon: Users, color: "bg-[var(--memphis-yellow)]", textColor: "text-black" },
     { label: "Currencies", value: metrics?.currencies ?? "—", icon: Coins, color: "bg-[var(--memphis-coral)]", textColor: "text-white" },
@@ -225,21 +225,21 @@ export default function Home() {
       actions={
         <Link href="/mix">
           <Button size="sm" data-testid="button-nav-start-mix" className="memphis-btn rounded-xl px-5">
-            Start Anonymizing
+            Start Mixing
             <ArrowRight className="w-3.5 h-3.5 ml-1" />
           </Button>
         </Link>
       }
     >
       <SEO
-        title="Ditto Coin - Privacy-First Cryptocurrency Anonymizer | Bitcoin, Ethereum & Altcoin Privacy"
-        description="Ditto Coin is the non-custodial cryptocurrency anonymizer for Bitcoin, Ethereum, Litecoin, Monero, Solana & USDT. Zero-knowledge privacy, no logs, multi-hop routing, and time-delayed transfers."
+        title="Ditto Coin - Privacy-First Crypto Tumbler & Bitcoin Mixer | Ethereum & Altcoin Tumbler"
+        description="Ditto Coin is the non-custodial crypto tumbler and Bitcoin mixer for Ethereum, Litecoin, Monero, Solana & USDT. Zero-knowledge privacy, no logs, multi-hop routing, and time-delayed transfers."
         canonical="/"
-        keywords="cryptocurrency anonymizer, Bitcoin anonymizer, Ethereum anonymizer, altcoin anonymizer, crypto anonymizer, Bitcoin privacy, non-custodial anonymizer, DeFi privacy, anonymous crypto transactions"
+        keywords="crypto tumbler, Bitcoin tumbler, crypto mixer, Bitcoin mixer, Ethereum mixer, altcoin tumbler, non-custodial tumbler, DeFi privacy, anonymous crypto transactions, coin tumbling, blockchain privacy"
       />
       <main className="pt-16">
         <article>
-          <section aria-label="Hero — privacy-first cryptocurrency anonymizer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden bg-gradient-to-br from-[#1a0a2e] via-[#2d1052] to-[#0d0d2b] retro-noise">
+          <section aria-label="Hero — privacy-first crypto tumbler and Bitcoin mixer" className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden bg-gradient-to-br from-[#1a0a2e] via-[#2d1052] to-[#0d0d2b] retro-noise">
             <div className="absolute inset-0 pointer-events-none opacity-[0.06]" aria-hidden="true">
               <div className="absolute inset-0 retro-halftone" />
             </div>
@@ -267,7 +267,7 @@ export default function Home() {
                 custom={1}
                 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6 text-white"
               >
-                Privacy-first crypto anonymizing
+                Privacy-first crypto tumbling
                 <br />
                 <span className="bg-gradient-to-r from-[#E06BA0] via-[#A56BE0] to-[#30DFC5] bg-clip-text text-transparent">for Bitcoin, Ethereum & beyond.</span>
               </motion.h1>
@@ -294,7 +294,7 @@ export default function Home() {
                 <div className="flex items-center justify-center gap-4 flex-wrap">
                   <Link href="/mix">
                     <Button size="lg" className="text-base px-8 bg-[var(--memphis-pink)] hover:bg-[#c0407a] text-white font-bold rounded-xl border-2 border-white/20 shadow-lg shadow-pink-500/20 transition-all hover:shadow-xl hover:shadow-pink-500/30 hover:-translate-y-0.5 uppercase tracking-wider" data-testid="button-hero-start">
-                      Start Anonymizing
+                      Start Mixing
                       <ChevronRight className="w-4 h-4 ml-1" />
                     </Button>
                   </Link>
@@ -370,7 +370,7 @@ export default function Home() {
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">Provide Liquidity, Earn Rewards</h2>
                 <p className="text-muted-foreground max-w-xl mx-auto">
                   Deposit any supported cryptocurrency into our liquidity pool. Earn {(FEE_RATE * FEE_SPLIT * 100).toFixed(2)}% of every
-                  anonymizing transaction, distributed proportionally to your share.
+                  mixing transaction, distributed proportionally to your share.
                 </p>
               </div>
 
@@ -493,12 +493,12 @@ export default function Home() {
 
           <div className="retro-90s-section-divider w-full" />
 
-          <section aria-label="Frequently asked questions about crypto anonymizing" className="py-20 sm:py-28 px-4 sm:px-6 relative retro-noise">
+          <section aria-label="Frequently asked questions about crypto tumbling and mixing" className="py-20 sm:py-28 px-4 sm:px-6 relative retro-noise">
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-16">
                 <h2 className="text-3xl sm:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
                 <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                  Common questions about non-custodial crypto anonymizing and how Ditto Coin works.
+                  Common questions about non-custodial crypto tumbling, Bitcoin mixing, and how Ditto Coin works.
                 </p>
               </div>
 

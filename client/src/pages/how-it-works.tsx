@@ -121,10 +121,10 @@ export default function HowItWorksPage() {
       }
     >
       <SEO
-        title="Under the Hood - How Ditto Coin Works"
-        description="Full transparency on how Ditto Coin's cryptocurrency anonymizer works. See the anonymizing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, and where every fee goes."
+        title="Under the Hood - How Our Crypto Tumbler Works"
+        description="Full transparency on how Ditto Coin's crypto tumbler and Bitcoin mixer works. See the mixing flow, fee breakdown, liquidity pool mechanics, privacy guarantees, and where every fee goes."
         canonical="/how-it-works"
-        keywords="how crypto anonymizer works, cryptocurrency anonymizer explained, Bitcoin anonymizing process, crypto privacy technology, non-custodial anonymizer architecture"
+        keywords="how crypto tumbler works, cryptocurrency mixer explained, Bitcoin tumbling process, crypto privacy technology, non-custodial tumbler architecture, how Bitcoin mixer works"
       />
       <main className="pt-16 pb-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
@@ -134,14 +134,14 @@ export default function HowItWorksPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl mb-3">Under the Hood</h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Full transparency on how Ditto Coin works — from the moment you start anonymizing
+              Full transparency on how Ditto Coin works — from the moment you start mixing
               to where every fraction of every fee ends up.
             </p>
           </div>
 
-          {/* ── ANONYMIZING FLOW ─────────────────────────────── */}
+          {/* ── MIXING FLOW ─────────────────────────────── */}
           <section className="mb-14">
-            <SectionTitle color="bg-[var(--memphis-pink)]">How Anonymizing Works</SectionTitle>
+            <SectionTitle color="bg-[var(--memphis-pink)]">How Tumbling Works</SectionTitle>
             <Card className="memphis-card p-6 sm:p-8">
               <FlowStep
                 step={1}
@@ -251,7 +251,7 @@ export default function HowItWorksPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <ChevronRight className="w-3 h-3 mt-1 shrink-0 text-[var(--memphis-mint)]" />
-                      <span>Deposits fund the anonymizer — outgoing transactions draw from the pool</span>
+                      <span>Deposits fund the tumbler — outgoing transactions draw from the pool</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <ChevronRight className="w-3 h-3 mt-1 shrink-0 text-[var(--memphis-mint)]" />
@@ -323,7 +323,7 @@ export default function HowItWorksPage() {
                 />
                 <PrivacyFeature
                   icon={Route}
-                  title="Pool-Based Anonymizing"
+                  title="Pool-Based Mixing"
                   description="Your deposit enters a shared liquidity pool. Outgoing funds come from the pool, not your deposit — breaking the on-chain transaction graph."
                 />
                 <PrivacyFeature
@@ -400,7 +400,7 @@ export default function HowItWorksPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/mix">
               <button className="memphis-btn rounded-xl px-8 py-4 text-sm flex items-center gap-2" data-testid="button-hood-start-mix">
-                Start Anonymizing <ChevronRight className="w-4 h-4" />
+                Start Mixing <ChevronRight className="w-4 h-4" />
               </button>
             </Link>
             <Link href="/stake">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -127,6 +128,9 @@ export default function SuperAdminPage() {
 
   return (
     <Layout>
+      <Helmet>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <main className="container max-w-6xl mx-auto px-4 py-10">
         <div className="flex items-center justify-between gap-4 mb-8">
           <div className="flex items-center gap-3">

@@ -413,10 +413,10 @@ export default function StakePage() {
       }
     >
       <SEO
-        title="Earn Rewards - Provide Liquidity & Earn Crypto"
-        description="Deposit cryptocurrency into Ditto Coin's liquidity pool and earn a share of transaction fees. No lock-ups, no slashing — withdraw anytime with accumulated rewards."
+        title="Earn Rewards - Provide Tumbler Liquidity & Earn Crypto"
+        description="Deposit cryptocurrency into Ditto Coin's tumbler liquidity pool and earn a share of mixing fees. No lock-ups, no slashing — withdraw anytime with accumulated rewards."
         canonical="/stake"
-        keywords="crypto liquidity pool, earn crypto rewards, DeFi staking, liquidity provider, passive crypto income, yield farming"
+        keywords="crypto tumbler liquidity pool, earn crypto rewards, DeFi staking, tumbler liquidity provider, passive crypto income, mixer yield"
       />
       <main className="pt-16 pb-20">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
@@ -427,7 +427,7 @@ export default function StakePage() {
             <h1 className="text-3xl font-bold mb-2">Provide Liquidity</h1>
             <p className="text-muted-foreground max-w-lg mx-auto">
               Deposit assets into the liquidity pool. Earn a share of the {(FEE_RATE * 100).toFixed(1)}% transaction fee
-              every time the pool is used for anonymizing — proportional to your contribution.
+              every time the pool is used for mixing — proportional to your contribution.
             </p>
           </div>
 
@@ -523,7 +523,7 @@ export default function StakePage() {
                     <h4 className="text-sm font-bold mb-2 uppercase tracking-wider">Earnings estimate</h4>
                     <p className="text-xs text-muted-foreground">
                       Your projected pool share: <span className="font-mono text-primary">{(projectedPoolShare * 100).toFixed(2)}%</span>.
-                      For every 1 {currency.toUpperCase()} anonymized through the pool, you would earn approximately{" "}
+                      For every 1 {currency.toUpperCase()} mixed through the pool, you would earn approximately{" "}
                       <span className="font-mono text-primary">{estimatedRewardPerUnitMixed.toFixed(8)} {currency.toUpperCase()}</span>{" "}
                       in fees.
                     </p>

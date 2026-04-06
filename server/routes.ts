@@ -28,6 +28,58 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
+  const BASE_URL = "https://dittocoin.com";
+
+  app.get("/sitemap.xml", (_req, res) => {
+    const publicPages = [
+      { loc: "/", changefreq: "daily", priority: "1.0" },
+      { loc: "/mix", changefreq: "weekly", priority: "0.9" },
+      { loc: "/status", changefreq: "weekly", priority: "0.6" },
+      { loc: "/stake", changefreq: "weekly", priority: "0.8" },
+      { loc: "/how-it-works", changefreq: "monthly", priority: "0.7" },
+      { loc: "/coins", changefreq: "monthly", priority: "0.8" },
+      { loc: "/coins/btc", changefreq: "monthly", priority: "0.8" },
+      { loc: "/coins/eth", changefreq: "monthly", priority: "0.8" },
+      { loc: "/coins/ltc", changefreq: "monthly", priority: "0.7" },
+      { loc: "/coins/xmr", changefreq: "monthly", priority: "0.7" },
+      { loc: "/coins/sol", changefreq: "monthly", priority: "0.7" },
+      { loc: "/coins/usdt", changefreq: "monthly", priority: "0.7" },
+      { loc: "/terms", changefreq: "yearly", priority: "0.3" },
+      { loc: "/privacy", changefreq: "yearly", priority: "0.3" },
+    ];
+
+    const today = new Date().toISOString().split("T")[0];
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${publicPages
+  .map(
+    (p) => `  <url>
+    <loc>${BASE_URL}${p.loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${p.changefreq}</changefreq>
+    <priority>${p.priority}</priority>
+  </url>`
+  )
+  .join("\n")}
+</urlset>`;
+
+    res.header("Content-Type", "application/xml");
+    res.send(xml);
+  });
+
+  app.get("/robots.txt", (_req, res) => {
+    const robotsTxt = `User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /superadmin
+
+Sitemap: ${BASE_URL}/sitemap.xml
+`;
+    res.header("Content-Type", "text/plain");
+    res.send(robotsTxt);
+  });
+
   app.post("/api/mix", async (req, res) => {
     try {
       const parsed = createMixRequestSchema.safeParse(req.body);

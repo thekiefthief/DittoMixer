@@ -17,7 +17,7 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Hi! I'm Ditto Coin's AI Privacy Advisor. Ask me anything about anonymizing, privacy best practices, or how the platform works.",
+      content: "Hi! I'm Ditto Coin's AI Privacy Advisor. Ask me anything about tumbling, mixing, privacy best practices, or how the platform works.",
     },
   ]);
   const [loading, setLoading] = useState(false);
@@ -120,7 +120,7 @@ export function ChatWidget() {
               <div className="p-3 border-t-3 border-black dark:border-white/20">
                 <div className="flex gap-2">
                   <Input
-                    placeholder="Ask about privacy, anonymizing..."
+                    placeholder="Ask about privacy, mixing..."
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSend()}

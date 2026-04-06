@@ -43,7 +43,7 @@ const arbitrum = {
 
 const metadata = {
   name: "Ditto Coin",
-  description: "Privacy-first crypto anonymizer",
+  description: "Privacy-first crypto tumbler & mixer",
   url: typeof window !== "undefined" ? window.location.origin : "https://dittocoin.com",
   icons: [],
 };

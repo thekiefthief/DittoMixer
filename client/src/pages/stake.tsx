@@ -28,7 +28,7 @@ type PoolEntry = { totalStaked: string; totalRewards: string; providers: number 
 type PoolStats = Record<string, PoolEntry>;
 type ApyData = Record<string, { apy: string; dailyRate: string; totalStaked: string; totalRewards: string; providers: number }>;
 
-function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
+function PoolStatsSection({ pool, currency, onSelect }: { pool: PoolStats | undefined; currency: string; onSelect: (key: string) => void }) {
   const { data: apyData } = useQuery<ApyData>({
     queryKey: ["/api/pool/apy"],
     refetchInterval: 60000,
@@ -40,11 +40,25 @@ function PoolStatsSection({ pool }: { pool: PoolStats | undefined }) {
         const config = CURRENCY_REGISTRY[key];
         const entry = pool?.[key];
         const apy = apyData?.[key];
+        const isSelected = currency === key;
         return (
-          <Card key={key} className="p-5 memphis-card" data-testid={`card-pool-${key}`}>
+          <Card
+            key={key}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(key); } }}
+            className={`p-5 memphis-card cursor-pointer transition-all ${
+              isSelected
+                ? "border-[3px] border-black dark:border-white/30 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)] bg-[var(--memphis-mint)]/10"
+                : "border-[3px] border-transparent hover:border-black/40 dark:hover:border-white/20"
+            }`}
+            onClick={() => onSelect(key)}
+            data-testid={`card-pool-${key}`}
+          >
             <div className="flex items-center gap-2 mb-3">
               <CurrencyIcon currency={key} className="w-6 h-6" />
               <span className="font-semibold">{config.name} Pool</span>
+              {isSelected && <Check className="w-4 h-4 text-primary ml-auto" />}
             </div>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between gap-2">
@@ -431,7 +445,7 @@ export default function StakePage() {
             </p>
           </div>
 
-          <PoolStatsSection pool={pool} />
+          <PoolStatsSection pool={pool} currency={currency} onSelect={setCurrency} />
 
           <PoolInsightsPanel />
 
@@ -465,26 +479,12 @@ export default function StakePage() {
           {tab === "deposit" && !stakeResult && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
               <Card className="p-6 memphis-card">
-                <h3 className="text-lg font-bold mb-4 uppercase tracking-wider">Deposit to Pool</h3>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-                  {SUPPORTED_CURRENCIES.map(key => {
-                    const config = CURRENCY_REGISTRY[key];
-                    return (
-                      <button
-                        key={key}
-                        onClick={() => setCurrency(key)}
-                        className={`p-4 rounded-xl border-[3px] transition-all text-left ${
-                          currency === key ? "border-black dark:border-white/30 bg-[var(--memphis-mint)]/10 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)]" : "border-black/20 dark:border-white/15 hover:border-black dark:hover:border-white/30"
-                        }`}
-                        data-testid={`button-stake-${key}`}
-                      >
-                        <CurrencyIcon currency={key} className="w-8 h-8 mb-2" />
-                        <p className="font-semibold">{config.name}</p>
-                        <p className="text-xs text-muted-foreground">{config.symbol}</p>
-                      </button>
-                    );
-                  })}
+                <div className="flex items-center gap-3 mb-4">
+                  <h3 className="text-lg font-bold uppercase tracking-wider">Deposit to Pool</h3>
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-muted/50 border border-border">
+                    <CurrencyIcon currency={currency} className="w-5 h-5" />
+                    <span className="font-semibold text-sm" data-testid="text-selected-currency">{CURRENCY_REGISTRY[currency].symbol}</span>
+                  </div>
                 </div>
 
                 {walletConnected && CURRENCY_REGISTRY[currency]?.mockAddressPrefix === "0x" && walletAddress && (

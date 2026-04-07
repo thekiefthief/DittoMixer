@@ -48,7 +48,12 @@ const metadata = {
   icons: [],
 };
 
-const isIframe = typeof window !== "undefined" && window !== window.parent;
+let isIframe = false;
+try {
+  isIframe = typeof window !== "undefined" && window.self !== window.top;
+} catch {
+  isIframe = true;
+}
 
 const ethersConfig = defaultConfig({
   metadata,

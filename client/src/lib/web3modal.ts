@@ -48,11 +48,13 @@ const metadata = {
   icons: [],
 };
 
+const isIframe = typeof window !== "undefined" && window !== window.parent;
+
 const ethersConfig = defaultConfig({
   metadata,
   enableEIP6963: true,
   enableInjected: true,
-  enableCoinbase: true,
+  enableCoinbase: !isIframe,
 });
 
 createWeb3Modal({

@@ -62,14 +62,24 @@ const ethersConfig = defaultConfig({
   enableCoinbase: !isIframe,
 });
 
-createWeb3Modal({
-  ethersConfig,
-  chains: [mainnet, sepolia, polygon, arbitrum],
-  projectId: projectId || "PLACEHOLDER",
-  enableAnalytics: false,
-  themeMode: "dark",
-  themeVariables: {
-    "--w3m-accent": "#10b981",
-  },
-  featuredWalletIds: [],
-});
+export let web3ModalReady = false;
+
+try {
+  createWeb3Modal({
+    ethersConfig,
+    chains: [mainnet, sepolia, polygon, arbitrum],
+    projectId: projectId || "PLACEHOLDER",
+    enableAnalytics: false,
+    themeMode: "dark",
+    themeVariables: {
+      "--w3m-accent": "#10b981",
+    },
+    featuredWalletIds: [],
+  });
+  web3ModalReady = true;
+} catch (err) {
+  console.warn(
+    "[DittoTumbler] Web3Modal initialization failed. Wallet features may be unavailable.",
+    err
+  );
+}

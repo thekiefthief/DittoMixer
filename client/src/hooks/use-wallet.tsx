@@ -8,6 +8,7 @@ import {
 import { BrowserProvider } from "ethers";
 
 import "@/lib/web3modal";
+import { web3ModalReady } from "@/lib/web3modal";
 import {
   connectWeb3Auth,
   disconnectWeb3Auth,
@@ -61,7 +62,7 @@ const WalletContext = createContext<WalletState>({
   web3AuthAvailable: false,
 });
 
-export function WalletProvider({ children }: { children: ReactNode }) {
+function Web3ModalWalletProvider({ children }: { children: ReactNode }) {
   const { open } = useWeb3Modal();
   const { address: w3mAddress, isConnected: w3mConnected, chainId: w3mChainId, status } = useWeb3ModalAccount();
   const { disconnect: web3Disconnect } = useDisconnect();
@@ -222,6 +223,41 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       {children}
     </WalletContext.Provider>
   );
+}
+
+function FallbackWalletProvider({ children }: { children: ReactNode }) {
+  const [showChooser, setShowChooser] = useState(false);
+
+  return (
+    <WalletContext.Provider
+      value={{
+        address: null,
+        chainId: null,
+        chainName: null,
+        isConnected: false,
+        isConnecting: false,
+        connectionMethod: null,
+        connect: () => {
+          console.warn("[DittoTumbler] Wallet connection unavailable — Web3Modal failed to initialize.");
+        },
+        connectSocial: () => {},
+        connectTraditional: () => {},
+        disconnect: () => {},
+        showChooser,
+        setShowChooser,
+        web3AuthAvailable: false,
+      }}
+    >
+      {children}
+    </WalletContext.Provider>
+  );
+}
+
+export function WalletProvider({ children }: { children: ReactNode }) {
+  if (!web3ModalReady) {
+    return <FallbackWalletProvider>{children}</FallbackWalletProvider>;
+  }
+  return <Web3ModalWalletProvider>{children}</Web3ModalWalletProvider>;
 }
 
 export const useWallet = () => useContext(WalletContext);

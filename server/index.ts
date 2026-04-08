@@ -36,7 +36,15 @@ app.use((_req, res, next) => {
   next();
 });
 
-app.use((req, res, next) => {
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: false,
+  }),
+);
+
+app.use((_req, res, next) => {
   const nonce = res.locals.cspNonce!;
   const scriptSrc = [
     "'self'",
@@ -49,24 +57,21 @@ app.use((req, res, next) => {
     scriptSrc.push("'unsafe-inline'");
   }
 
-  helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc,
-        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-        fontSrc: ["'self'", "https://fonts.gstatic.com"],
-        imgSrc: ["'self'", "data:", "blob:", "https:", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
-        connectSrc: ["'self'", "wss:", "https:", "https://www.google-analytics.com", "https://analytics.google.com"],
-        frameSrc: ["'self'", "https:"],
-        objectSrc: ["'none'"],
-        baseUri: ["'self'"],
-        formAction: ["'self'"],
-      },
-    },
-    crossOriginEmbedderPolicy: false,
-    crossOriginOpenerPolicy: false,
-  })(req, res, next);
+  const csp = [
+    `default-src 'self'`,
+    `script-src ${scriptSrc.join(" ")}`,
+    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
+    `font-src 'self' https://fonts.gstatic.com`,
+    `img-src 'self' data: blob: https: https://www.googletagmanager.com https://www.google-analytics.com`,
+    `connect-src 'self' wss: https: https://www.google-analytics.com https://analytics.google.com`,
+    `frame-src 'self' https:`,
+    `object-src 'none'`,
+    `base-uri 'self'`,
+    `form-action 'self'`,
+  ].join("; ");
+
+  res.setHeader("Content-Security-Policy", csp);
+  next();
 });
 
 app.use(compression());

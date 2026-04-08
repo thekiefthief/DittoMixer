@@ -1,4 +1,5 @@
 import { createWeb3Modal, defaultConfig } from "@web3modal/ethers/react";
+import { checkDomainWhitelist } from "./domain-check";
 
 const projectId = import.meta.env.VITE_WALLETCONNECT_API_KEY || import.meta.env.VITE_WALLETCONNECT_PROJECT_ID;
 
@@ -55,18 +56,7 @@ const ethersConfig = defaultConfig({
   enableCoinbase: !isIframe,
 });
 
-const EXPECTED_PROD_DOMAIN = "dittotumbler.com";
-
-if (import.meta.env.PROD && typeof window !== "undefined") {
-  const currentHost = window.location.hostname;
-  if (currentHost !== EXPECTED_PROD_DOMAIN && !currentHost.endsWith(`.${EXPECTED_PROD_DOMAIN}`)) {
-    console.warn(
-      `[DittoTumbler] Running on "${currentHost}" which differs from expected domain "${EXPECTED_PROD_DOMAIN}". ` +
-      `Ensure this domain is whitelisted in the WalletConnect Cloud dashboard (https://cloud.walletconnect.com) ` +
-      `for wallet connections to work.`
-    );
-  }
-}
+checkDomainWhitelist("WalletConnect Cloud", "https://cloud.walletconnect.com");
 
 export let web3ModalReady = false;
 export let web3ModalError: string | null = null;

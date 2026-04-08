@@ -12,8 +12,16 @@ export function serveStatic(app: Express) {
 
   app.use(express.static(distPath));
 
-  // fall through to index.html if the file doesn't exist
+  const indexPath = path.resolve(distPath, "index.html");
+  const indexTemplate = fs.readFileSync(indexPath, "utf-8");
+
   app.use("/{*path}", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+    const nonce = res.locals.cspNonce;
+    if (nonce) {
+      const nonced = indexTemplate.replace(/<script/g, `<script nonce="${nonce}"`);
+      res.status(200).set({ "Content-Type": "text/html" }).end(nonced);
+    } else {
+      res.sendFile(indexPath);
+    }
   });
 }

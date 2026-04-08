@@ -7,6 +7,7 @@ import { createServer } from "http";
 import { storage } from "./storage";
 import { pool } from "./db";
 import { apiLimiter, aiLimiter, mixLimiter, stakeLimiter } from "./middleware/rate-limit";
+import { randomBytes } from "crypto";
 
 const app = express();
 const httpServer = createServer(app);
@@ -17,14 +18,42 @@ declare module "http" {
   }
 }
 
+declare module "express-serve-static-core" {
+  interface Response {
+    locals: {
+      cspNonce?: string;
+      [key: string]: unknown;
+    };
+  }
+}
+
 app.set("trust proxy", 1);
 
-app.use(
+const isProduction = process.env.NODE_ENV === "production";
+
+app.use((_req, res, next) => {
+  res.locals.cspNonce = randomBytes(16).toString("base64");
+  next();
+});
+
+app.use((req, res, next) => {
+  const nonce = res.locals.cspNonce!;
+  const scriptSrc = [
+    "'self'",
+    `'nonce-${nonce}'`,
+    "https://cdn.jsdelivr.net",
+    "https://www.googletagmanager.com",
+    "https://www.google-analytics.com",
+  ];
+  if (!isProduction) {
+    scriptSrc.push("'unsafe-inline'");
+  }
+
   helmet({
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
+        scriptSrc,
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
         imgSrc: ["'self'", "data:", "blob:", "https:", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
@@ -37,8 +66,8 @@ app.use(
     },
     crossOriginEmbedderPolicy: false,
     crossOriginOpenerPolicy: false,
-  }),
-);
+  })(req, res, next);
+});
 
 app.use(compression());
 
@@ -63,8 +92,8 @@ app.get("/api/health", async (_req, res) => {
     const healthyProviders = providers.filter((p) => p.health === "connected").length;
     const mem = process.memoryUsage();
 
-    const status = dbOk && healthyProviders > 0 ? "healthy" : "degraded";
-    res.status(status === "healthy" ? 200 : 503).json({
+    const status = dbOk && healthyProviders > 0 ? "ok" : "degraded";
+    res.status(status === "ok" ? 200 : 503).json({
       status,
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),

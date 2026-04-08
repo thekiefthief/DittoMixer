@@ -8,7 +8,9 @@ const LOG_LEVEL_PRIORITY: Record<LogLevel, number> = {
 };
 
 const isProduction = process.env.NODE_ENV === "production";
-const minLevel: LogLevel = (process.env.LOG_LEVEL as LogLevel) || (isProduction ? "info" : "debug");
+const VALID_LEVELS: readonly string[] = ["debug", "info", "warn", "error"];
+const envLevel = process.env.LOG_LEVEL?.toLowerCase();
+const minLevel: LogLevel = (envLevel && VALID_LEVELS.includes(envLevel) ? envLevel : (isProduction ? "info" : "debug")) as LogLevel;
 
 interface LogEntry {
   level: LogLevel;

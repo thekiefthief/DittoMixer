@@ -65,7 +65,9 @@ if (!projectId) {
   try {
     createWeb3Modal({
       ethersConfig,
-      chains: [mainnet, sepolia, polygon, arbitrum],
+      chains: import.meta.env.PROD
+        ? [mainnet, polygon, arbitrum]
+        : [mainnet, sepolia, polygon, arbitrum],
       projectId,
       enableAnalytics: false,
       themeMode: "dark",

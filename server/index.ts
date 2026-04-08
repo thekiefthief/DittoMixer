@@ -24,7 +24,7 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.jsdelivr.net", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
         imgSrc: ["'self'", "data:", "blob:", "https:", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
@@ -61,6 +61,7 @@ app.get("/api/health", async (_req, res) => {
     const { blockchainService } = await import("./blockchain");
     const providers = blockchainService.getCachedHealth();
     const healthyProviders = providers.filter((p) => p.health === "connected").length;
+    const mem = process.memoryUsage();
 
     const status = dbOk && healthyProviders > 0 ? "healthy" : "degraded";
     res.status(status === "healthy" ? 200 : 503).json({
@@ -69,6 +70,12 @@ app.get("/api/health", async (_req, res) => {
       uptime: process.uptime(),
       db: dbOk ? "connected" : "disconnected",
       blockchain: { total: providers.length, healthy: healthyProviders },
+      memory: {
+        rss: Math.round(mem.rss / 1024 / 1024),
+        heapUsed: Math.round(mem.heapUsed / 1024 / 1024),
+        heapTotal: Math.round(mem.heapTotal / 1024 / 1024),
+        unit: "MB",
+      },
     });
   } catch {
     res.status(503).json({

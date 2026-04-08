@@ -15,6 +15,19 @@ const chainConfig = {
   tickerName: "Ethereum",
 };
 
+const EXPECTED_PROD_DOMAIN = "dittotumbler.com";
+
+if (import.meta.env.PROD && typeof window !== "undefined") {
+  const currentHost = window.location.hostname;
+  if (currentHost !== EXPECTED_PROD_DOMAIN && !currentHost.endsWith(`.${EXPECTED_PROD_DOMAIN}`)) {
+    console.warn(
+      `[DittoTumbler] Running on "${currentHost}" which differs from expected domain "${EXPECTED_PROD_DOMAIN}". ` +
+      `Ensure this domain is whitelisted in the Web3Auth dashboard (https://dashboard.web3auth.io) ` +
+      `for social login to work.`
+    );
+  }
+}
+
 let web3authInstance: Web3Auth | null = null;
 let initPromise: Promise<void> | null = null;
 let _initError: string | null = clientId ? null : "Web3Auth client ID is not configured. Social login is unavailable.";

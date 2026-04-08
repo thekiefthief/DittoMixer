@@ -55,6 +55,19 @@ const ethersConfig = defaultConfig({
   enableCoinbase: !isIframe,
 });
 
+const EXPECTED_PROD_DOMAIN = "dittotumbler.com";
+
+if (import.meta.env.PROD && typeof window !== "undefined") {
+  const currentHost = window.location.hostname;
+  if (currentHost !== EXPECTED_PROD_DOMAIN && !currentHost.endsWith(`.${EXPECTED_PROD_DOMAIN}`)) {
+    console.warn(
+      `[DittoTumbler] Running on "${currentHost}" which differs from expected domain "${EXPECTED_PROD_DOMAIN}". ` +
+      `Ensure this domain is whitelisted in the WalletConnect Cloud dashboard (https://cloud.walletconnect.com) ` +
+      `for wallet connections to work.`
+    );
+  }
+}
+
 export let web3ModalReady = false;
 export let web3ModalError: string | null = null;
 

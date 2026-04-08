@@ -10,13 +10,16 @@ import { maskAddress, decrypt, decryptJsonArray } from "./encryption";
 import { blockchainService } from "./blockchain/index";
 import { depositMonitor } from "./deposit-monitor";
 import { payoutService } from "./payout-service";
+import { createLogger } from "./logger";
+
+const logger = createLogger("admin");
 
 export function validateAdminKeys(): void {
   if (!process.env.ADMIN_KEY) {
-    console.warn("⚠ ADMIN_KEY not set — admin endpoints will reject all requests until configured.");
+    logger.warn("ADMIN_KEY not set — admin endpoints will reject all requests until configured.");
   }
   if (!process.env.SUPERADMIN_KEY) {
-    console.warn("⚠ SUPERADMIN_KEY not set — superadmin endpoints will reject all requests until configured.");
+    logger.warn("SUPERADMIN_KEY not set — superadmin endpoints will reject all requests until configured.");
   }
 }
 
@@ -175,7 +178,7 @@ export function registerAdminRoutes(app: Express): void {
         }),
       });
     } catch (error) {
-      console.error("Admin stats error:", error);
+      logger.error("Admin stats error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch admin stats" });
     }
   });
@@ -188,7 +191,7 @@ export function registerAdminRoutes(app: Express): void {
         summary: blockchainService.getProviderSummary(),
       });
     } catch (error) {
-      console.error("Blockchain health check error:", error);
+      logger.error("Blockchain health check error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to run health checks" });
     }
   });
@@ -206,7 +209,7 @@ export function registerAdminRoutes(app: Express): void {
 
       return res.status(201).json(result);
     } catch (error) {
-      console.error("Create referral error:", error);
+      logger.error("Create referral error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to create referral code" });
     }
   });
@@ -216,7 +219,7 @@ export function registerAdminRoutes(app: Express): void {
       const codes = await db.select().from(referralCodes).orderBy(desc(referralCodes.createdAt));
       return res.json(codes);
     } catch (error) {
-      console.error("List referrals error:", error);
+      logger.error("List referrals error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to list referral codes" });
     }
   });
@@ -234,7 +237,7 @@ export function registerAdminRoutes(app: Express): void {
         .returning();
       return res.json(updated);
     } catch (error) {
-      console.error("Toggle referral error:", error);
+      logger.error("Toggle referral error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to toggle referral code" });
     }
   });
@@ -248,7 +251,7 @@ export function registerAdminRoutes(app: Express): void {
       }));
       return res.json(masked);
     } catch (error) {
-      console.error("List webhooks error:", error);
+      logger.error("List webhooks error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to list webhook deliveries" });
     }
   });
@@ -278,7 +281,7 @@ export function registerAdminRoutes(app: Express): void {
 
       return res.json(updated);
     } catch (error) {
-      console.error("Update order status error:", error);
+      logger.error("Update order status error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to update order status" });
     }
   });
@@ -350,7 +353,7 @@ export function registerAdminRoutes(app: Express): void {
 
       return res.status(404).json({ message: "Order or stake not found" });
     } catch (error) {
-      console.error("Manual deposit confirm error:", error);
+      logger.error("Manual deposit confirm error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to confirm deposit" });
     }
   });
@@ -398,7 +401,7 @@ export function registerAdminRoutes(app: Express): void {
 
       return res.json({ message: `Payout manually completed for ${sessionCode}`, txHashes });
     } catch (error) {
-      console.error("Manual payout complete error:", error);
+      logger.error("Manual payout complete error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to complete payout" });
     }
   });
@@ -417,7 +420,7 @@ export function registerAdminRoutes(app: Express): void {
       });
       return res.json(decrypted);
     } catch (error) {
-      console.error("Superadmin orders error:", error);
+      logger.error("Superadmin orders error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch orders" });
     }
   });
@@ -432,7 +435,7 @@ export function registerAdminRoutes(app: Express): void {
       }));
       return res.json(decrypted);
     } catch (error) {
-      console.error("Superadmin stakes error:", error);
+      logger.error("Superadmin stakes error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch stakes" });
     }
   });
@@ -446,7 +449,7 @@ export function registerAdminRoutes(app: Express): void {
       }));
       return res.json(decrypted);
     } catch (error) {
-      console.error("Superadmin fees error:", error);
+      logger.error("Superadmin fees error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch fees" });
     }
   });
@@ -462,7 +465,7 @@ export function registerAdminRoutes(app: Express): void {
         totalFees: Number(feeCount.count),
       });
     } catch (error) {
-      console.error("Superadmin stats error:", error);
+      logger.error("Superadmin stats error", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch superadmin stats" });
     }
   });

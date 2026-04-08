@@ -17,6 +17,9 @@ import { depositMonitor } from "./deposit-monitor";
 import { findTokenByAddress, isEvmCurrency, NON_EVM_CURRENCIES } from "@shared/uniswap-tokens";
 import { walletService } from "./wallet";
 import { isXmrWalletRpcAvailable } from "./wallet/derive-xmr";
+import { createLogger } from "./logger";
+
+const logger = createLogger("routes");
 
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 
@@ -280,7 +283,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
 
       return res.status(201).json(order);
     } catch (error) {
-      console.error("Error creating mix order:", error);
+      logger.error("Error creating mix order", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to create mix order" });
     }
   });
@@ -306,7 +309,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
         } : null,
       });
     } catch (error) {
-      console.error("Error fetching mix order:", error);
+      logger.error("Error fetching mix order", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch order" });
     }
   });
@@ -353,7 +356,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
       res.setHeader("Content-Disposition", `attachment; filename="dittotumbler-receipt-${order.sessionCode}.txt"`);
       return res.send(lines.join("\n"));
     } catch (error) {
-      console.error("Error generating receipt:", error);
+      logger.error("Error generating receipt", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to generate receipt" });
     }
   });
@@ -396,7 +399,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
 
       return res.status(201).json(stake);
     } catch (error) {
-      console.error("Error creating stake:", error);
+      logger.error("Error creating stake", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to create stake" });
     }
   });
@@ -409,7 +412,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
       }
       return res.json(stake);
     } catch (error) {
-      console.error("Error fetching stake:", error);
+      logger.error("Error fetching stake", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch stake" });
     }
   });
@@ -466,7 +469,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
 
       return res.json({ ...withdrawn, swapDetails });
     } catch (error) {
-      console.error("Error withdrawing stake:", error);
+      logger.error("Error withdrawing stake", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to withdraw stake" });
     }
   });
@@ -478,7 +481,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
       const tokens = popular ? getPopularTokens() : query ? searchTokens(query) : getAllTokens();
       return res.json(tokens);
     } catch (error) {
-      console.error("Error fetching tokens:", error);
+      logger.error("Error fetching tokens", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch tokens" });
     }
   });
@@ -512,7 +515,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
 
       return res.json(quote);
     } catch (error: any) {
-      console.error("Error fetching swap quote:", error);
+      logger.error("Error fetching swap quote", { error: error instanceof Error ? error.message : String(error) });
       return res.status(400).json({ message: error.message || "Failed to get swap quote" });
     }
   });
@@ -528,7 +531,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
       }
       return res.json({ code: ref.code, discountPercent: ref.discountPercent });
     } catch (error) {
-      console.error("Error checking referral:", error);
+      logger.error("Error checking referral", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to check referral code" });
     }
   });
@@ -554,7 +557,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
         },
       });
     } catch (error) {
-      console.error("Error fetching pool stats:", error);
+      logger.error("Error fetching pool stats", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch pool stats" });
     }
   });
@@ -582,7 +585,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
         currencies: SUPPORTED_CURRENCIES.length,
       });
     } catch (error) {
-      console.error("Error fetching metrics:", error);
+      logger.error("Error fetching metrics", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to fetch metrics" });
     }
   });
@@ -617,7 +620,7 @@ Sitemap: ${BASE_URL}/sitemap.xml
 
       return res.json(result);
     } catch (error) {
-      console.error("Error calculating APY:", error);
+      logger.error("Error calculating APY", { error: error instanceof Error ? error.message : String(error) });
       return res.status(500).json({ message: "Failed to calculate APY" });
     }
   });

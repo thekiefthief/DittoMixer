@@ -7,6 +7,9 @@ import { blockchainService } from "./blockchain/index";
 import { broadcastOrderUpdate, broadcastDepositEvent } from "./websocket";
 import { decrypt } from "./encryption";
 import Decimal from "decimal.js";
+import { createLogger } from "./logger";
+
+const logger = createLogger("deposit-monitor");
 
 const CONFIRMATION_REQUIREMENTS: Record<string, number> = {
   btc: 3,
@@ -21,13 +24,7 @@ const POLL_INTERVAL_MS = 30_000;
 const STALE_ORDER_HOURS = 72;
 
 function log(message: string): void {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-  console.log(`${formattedTime} [deposit-monitor] ${message}`);
+  logger.info(message);
 }
 
 function safeDecrypt(value: string): string {
@@ -191,7 +188,7 @@ class DepositMonitor {
     } catch (err) {
       this.stats.errorCount++;
       this.stats.lastError = err instanceof Error ? err.message : String(err);
-      console.error("[deposit-monitor] Poll error:", err);
+      logger.error("Poll error", { error: err instanceof Error ? err.message : String(err) });
     } finally {
       this.polling = false;
     }
@@ -369,7 +366,7 @@ class DepositMonitor {
       }
     } catch (err) {
       if (err instanceof Error && !err.message.includes("rate limit") && !err.message.includes("failed: 400")) {
-        console.error(`[deposit-monitor] Error checking ${deposit.currency} deposit for ${deposit.sessionCode}:`, err.message);
+        logger.error(`Error checking ${deposit.currency} deposit for ${deposit.sessionCode}`, { error: err.message });
       }
     }
   }

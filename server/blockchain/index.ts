@@ -4,14 +4,12 @@ import { EthProvider } from "./providers/eth";
 import { LtcProvider } from "./providers/ltc";
 import { SolProvider } from "./providers/sol";
 import { XmrProvider } from "./providers/xmr";
-function log(message: string, source = "blockchain") {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-  console.log(`${formattedTime} [${source}] ${message}`);
+import { createLogger } from "../logger";
+
+const bcLogger = createLogger("blockchain");
+
+function log(message: string, _source = "blockchain") {
+  bcLogger.info(message);
 }
 
 export type { ChainProvider, ProviderStatus, ProviderSummaryEntry, TransactionInfo, FeeEstimate, BroadcastResult } from "./types";
@@ -99,14 +97,14 @@ class BlockchainService {
         log(`  ${icon} ${r.currency.toUpperCase()}: ${r.provider} [${activeTier}] — ${r.health}${r.latencyMs != null ? ` (${r.latencyMs}ms)` : ""}${r.blockHeight != null ? ` block #${r.blockHeight}` : ""}`, "blockchain");
       }
     }).catch((err) => {
-      console.error("Initial health check failed:", err);
+      bcLogger.error("Initial health check failed", { error: err instanceof Error ? err.message : String(err) });
     });
 
     this.healthInterval = setInterval(async () => {
       try {
         await this.runHealthChecks();
       } catch (err) {
-        console.error("Periodic health check error:", err);
+        bcLogger.error("Periodic health check error", { error: err instanceof Error ? err.message : String(err) });
       }
     }, HEALTH_CHECK_INTERVAL_MS);
   }

@@ -1,5 +1,8 @@
 import { validateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
+import { createLogger } from "./logger";
+
+const envLogger = createLogger("env-validation");
 
 const DEV_MNEMONIC = "abandon ".repeat(11) + "about";
 
@@ -70,27 +73,26 @@ export function validateProductionEnv(): void {
   const warnings = issues.filter(i => i.severity === "warn");
 
   for (const w of warnings) {
-    console.warn(`⚠ ${w.key}: ${w.message}`);
+    envLogger.warn(`${w.key}: ${w.message}`);
   }
 
   if (errors.length > 0) {
     if (isProduction) {
-      console.error("\n╔══════════════════════════════════════════════════╗");
-      console.error("║  FATAL: Missing or invalid environment variables ║");
-      console.error("╚══════════════════════════════════════════════════╝\n");
+      envLogger.error("FATAL: Missing or invalid environment variables");
     } else {
-      console.warn("\n╔══════════════════════════════════════════════════════╗");
-      console.warn("║  WARNING: Environment variables need attention       ║");
-      console.warn("╚══════════════════════════════════════════════════════╝\n");
+      envLogger.warn("Environment variables need attention");
     }
     for (const e of errors) {
-      const icon = isProduction ? "✗" : "⚠";
-      (isProduction ? console.error : console.warn)(`  ${icon} ${e.key}: ${e.message}`);
+      if (isProduction) {
+        envLogger.error(`${e.key}: ${e.message}`);
+      } else {
+        envLogger.warn(`${e.key}: ${e.message}`);
+      }
     }
-    (isProduction ? console.error : console.warn)(`\nSet these in Replit Secrets or your .env file.\n`);
+    envLogger.warn("Set these in Replit Secrets or your .env file.");
 
     if (isProduction) {
-      console.error("Server cannot start in production with missing critical secrets.");
+      envLogger.error("Server cannot start in production with missing critical secrets.");
       process.exit(1);
     }
   }

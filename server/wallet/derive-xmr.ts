@@ -1,3 +1,7 @@
+import { createLogger } from "../logger";
+
+const walletLogger = createLogger("wallet");
+
 const RPC_TIMEOUT_MS = 10_000;
 
 let xmrWalletRpcAvailable: boolean | null = null;
@@ -63,7 +67,7 @@ export function startXmrPeriodicHealthCheck(): void {
     const wasPreviouslyAvailable = xmrWalletRpcAvailable;
     await checkXmrWalletRpc();
     if (!wasPreviouslyAvailable && xmrWalletRpcAvailable) {
-      console.log("[wallet] XMR wallet-rpc recovered via periodic health check");
+      walletLogger.info("XMR wallet-rpc recovered via periodic health check");
     }
   }, XMR_HEALTH_INTERVAL_MS);
 
@@ -83,7 +87,7 @@ export async function deriveXmrSubaddress(index: number): Promise<string> {
       if (result && result.address) {
         if (!xmrWalletRpcAvailable) {
           xmrWalletRpcAvailable = true;
-          console.log("[wallet] XMR wallet-rpc recovered — re-enabling XMR");
+          walletLogger.info("XMR wallet-rpc recovered — re-enabling XMR");
         }
         return result.address;
       }

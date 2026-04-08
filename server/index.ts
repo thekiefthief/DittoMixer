@@ -8,7 +8,9 @@ import { storage } from "./storage";
 import { pool } from "./db";
 import { apiLimiter, aiLimiter, mixLimiter, stakeLimiter } from "./middleware/rate-limit";
 import { randomBytes } from "crypto";
+import { createLogger } from "./logger";
 
+const logger = createLogger("express");
 const app = express();
 const httpServer = createServer(app);
 
@@ -117,14 +119,7 @@ app.use("/api/stake", stakeLimiter);
 app.use("/api", apiLimiter);
 
 export function log(message: string, source = "express") {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-
-  console.log(`${formattedTime} [${source}] ${message}`);
+  createLogger(source).info(message);
 }
 
 app.use((req, res, next) => {
@@ -196,7 +191,7 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
   payoutService.start();
 
   const { seedDatabase } = await import("./seed");
-  await seedDatabase().catch((err) => console.error("Seed error:", err));
+  await seedDatabase().catch((err) => logger.error("Seed error", { error: err?.message || String(err) }));
 
   const { setupWebSocket } = await import("./websocket");
   setupWebSocket(httpServer);
@@ -207,7 +202,7 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
 
-    console.error("Internal Server Error:", err);
+    logger.error("Internal Server Error", { error: err?.message || String(err) });
 
     if (res.headersSent) {
       return next(err);
@@ -242,8 +237,8 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
       if (deletedCount > 0) {
         log(`Purged ${deletedCount} expired orders (older than 72 hours)`);
       }
-    } catch (err) {
-      console.error("Error purging expired orders:", err);
+    } catch (err: any) {
+      logger.error("Error purging expired orders", { error: err?.message || String(err) });
     }
   }, PURGE_INTERVAL_MS);
 })();
@@ -260,14 +255,14 @@ function shutdown(signal: string) {
     try {
       await pool.end();
       log("Database pool closed");
-    } catch (err) {
-      console.error("Error closing database pool:", err);
+    } catch (err: any) {
+      logger.error("Error closing database pool", { error: err?.message || String(err) });
     }
     process.exit(0);
   });
 
   setTimeout(() => {
-    console.error("Graceful shutdown timed out — forcing exit");
+    logger.error("Graceful shutdown timed out — forcing exit");
     process.exit(1);
   }, 10_000);
 }

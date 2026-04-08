@@ -25,6 +25,9 @@ import type { EthProvider } from "./blockchain/providers/eth";
 import type { SolProvider } from "./blockchain/providers/sol";
 import { buildSwapTransaction } from "./uniswap-service";
 import { WETH_ADDRESS } from "@shared/uniswap-tokens";
+import { createLogger } from "./logger";
+
+const payoutLogger = createLogger("payout");
 
 const POLL_INTERVAL_MS = 15_000;
 const MAX_PAYOUT_ATTEMPTS = 3;
@@ -32,13 +35,7 @@ const BASE_RETRY_DELAY_MS = 10_000;
 const CONFIRMATION_WAIT_MS = 30_000;
 
 function log(message: string): void {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-  console.log(`${formattedTime} [payout] ${message}`);
+  payoutLogger.info(message);
 }
 
 function safeDecrypt(value: string): string {
@@ -165,7 +162,7 @@ class PayoutService {
 
       await this.checkPendingConfirmations();
     } catch (err) {
-      console.error("Payout processing error:", err);
+      payoutLogger.error("Payout processing error", { error: err instanceof Error ? err.message : String(err) });
     } finally {
       this.running = false;
     }

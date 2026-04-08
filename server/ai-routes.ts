@@ -4,6 +4,9 @@ import { storage } from "./storage";
 import { FEE_RATE, NETWORK_FEES, MIN_AMOUNTS } from "@shared/constants";
 import { SUPPORTED_CURRENCIES, CURRENCY_REGISTRY } from "@shared/currencies";
 import { z } from "zod";
+import { createLogger } from "./logger";
+
+const logger = createLogger("ai");
 
 const currencyList = SUPPORTED_CURRENCIES.map(k => `${CURRENCY_REGISTRY[k].symbol} (${CURRENCY_REGISTRY[k].name})`).join(", ");
 const minAmountsList = SUPPORTED_CURRENCIES.map(k => `${CURRENCY_REGISTRY[k].symbol} ${MIN_AMOUNTS[k]}`).join(", ");
@@ -114,7 +117,7 @@ export function registerAIRoutes(app: Express): void {
       const reply = await chatCompletion(PRIVACY_ADVISOR_PROMPT, parsed.data.message);
       return res.json({ reply });
     } catch (error) {
-      console.error("AI chat error:", error);
+      logger.error("AI chat error", { error: error instanceof Error ? error.message : String(error) });
       return res.json({ reply: "I'm temporarily unavailable. Please try again in a moment." });
     }
   });
@@ -147,7 +150,7 @@ What delay do you recommend?`;
 
       return res.json(result);
     } catch (error) {
-      console.error("AI delay optimizer error:", error);
+      logger.error("AI delay optimizer error", { error: error instanceof Error ? error.message : String(error) });
       return res.json({
         recommendedDelay: 60,
         privacyScore: 5,
@@ -183,7 +186,7 @@ What delay do you recommend?`;
 
       return res.json(result);
     } catch (error) {
-      console.error("AI risk check error:", error);
+      logger.error("AI risk check error", { error: error instanceof Error ? error.message : String(error) });
       return res.json({
         overallRisk: "unknown",
         summary: "Risk analysis temporarily unavailable.",
@@ -217,7 +220,7 @@ What delay do you recommend?`;
 
       return res.json(result);
     } catch (error) {
-      console.error("AI pool insights error:", error);
+      logger.error("AI pool insights error", { error: error instanceof Error ? error.message : String(error) });
       return res.json({
         summary: "Pool analysis temporarily unavailable.",
         recommendation: "Check back shortly for AI-powered insights.",
@@ -247,7 +250,7 @@ What delay do you recommend?`;
 
       return res.json(result);
     } catch (error) {
-      console.error("AI strategy error:", error);
+      logger.error("AI strategy error", { error: error instanceof Error ? error.message : String(error) });
       return res.json({
         currency: "btc",
         amount: "0.01",

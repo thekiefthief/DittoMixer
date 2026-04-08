@@ -106,8 +106,8 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
   const seedActive = !isProduction || seedExplicit;
   log(`  Seed data: ${seedActive ? (seedExplicit ? "enabled (SEED_DB=true override)" : "enabled (development)") : "disabled (production)"}`);
 
-  const { validateAdminKeys } = await import("./admin-routes");
-  validateAdminKeys();
+  const { validateProductionEnv } = await import("./validate-env");
+  validateProductionEnv();
 
   const { validateEncryptionKey } = await import("./encryption");
   validateEncryptionKey();

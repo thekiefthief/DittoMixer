@@ -152,9 +152,9 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
     if (available) {
       log("XMR wallet-rpc connected — real subaddress derivation enabled", "wallet");
     } else if (process.env.RPC_XMR_WALLET_URL) {
-      log("⚠ XMR wallet-rpc configured but not reachable — XMR mixing disabled", "wallet");
+      log("⚠ XMR wallet-rpc configured but not reachable — XMR mixing/staking disabled", "wallet");
     } else {
-      log("⚠ RPC_XMR_WALLET_URL not set — XMR mixing disabled (placeholder addresses only)", "wallet");
+      log("⚠ RPC_XMR_WALLET_URL not set — XMR mixing/staking disabled", "wallet");
     }
   });
 

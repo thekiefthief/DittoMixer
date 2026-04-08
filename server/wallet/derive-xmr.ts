@@ -62,6 +62,10 @@ export async function deriveXmrSubaddress(index: number): Promise<string> {
       }) as { address: string; address_index: number };
 
       if (result && result.address) {
+        if (!xmrWalletRpcAvailable) {
+          xmrWalletRpcAvailable = true;
+          console.log("[wallet] XMR wallet-rpc recovered — re-enabling XMR");
+        }
         return result.address;
       }
       throw new Error("create_address returned no address");

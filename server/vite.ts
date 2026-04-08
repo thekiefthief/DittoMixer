@@ -5,6 +5,7 @@ import viteConfig from "../vite.config";
 import fs from "fs";
 import path from "path";
 import { nanoid } from "nanoid";
+import { injectRouteMeta } from "./seo-meta";
 
 const viteLogger = createLogger();
 
@@ -49,6 +50,7 @@ export async function setupVite(server: Server, app: Express) {
         `src="/src/main.tsx?v=${nanoid()}"`,
       );
       let page = await vite.transformIndexHtml(url, template);
+      page = injectRouteMeta(page, url);
       const nonce = res.locals.cspNonce;
       if (nonce) {
         page = page.replace(/<script/g, `<script nonce="${nonce}"`);

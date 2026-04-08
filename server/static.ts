@@ -1,6 +1,7 @@
 import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
+import { injectRouteMeta } from "./seo-meta";
 
 export function serveStatic(app: Express) {
   const distPath = path.resolve(__dirname, "public");
@@ -15,13 +16,12 @@ export function serveStatic(app: Express) {
   const indexPath = path.resolve(distPath, "index.html");
   const indexTemplate = fs.readFileSync(indexPath, "utf-8");
 
-  app.use("/{*path}", (_req, res) => {
+  app.use("/{*path}", (req, res) => {
+    let page = injectRouteMeta(indexTemplate, req.originalUrl);
     const nonce = res.locals.cspNonce;
     if (nonce) {
-      const nonced = indexTemplate.replace(/<script/g, `<script nonce="${nonce}"`);
-      res.status(200).set({ "Content-Type": "text/html" }).end(nonced);
-    } else {
-      res.sendFile(indexPath);
+      page = page.replace(/<script/g, `<script nonce="${nonce}"`);
     }
+    res.status(200).set({ "Content-Type": "text/html" }).end(page);
   });
 }

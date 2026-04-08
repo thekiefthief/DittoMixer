@@ -18,15 +18,6 @@ declare module "http" {
   }
 }
 
-declare module "express-serve-static-core" {
-  interface Response {
-    locals: {
-      cspNonce?: string;
-      [key: string]: unknown;
-    };
-  }
-}
-
 app.set("trust proxy", 1);
 
 const isProduction = process.env.NODE_ENV === "production";

@@ -83,17 +83,20 @@ class BlockchainService {
     return results;
   }
 
+  private getProviderTier(provider: ChainProvider): string {
+    const name = provider.providerName;
+    const isPaidPrimary = name.includes("Alchemy") || name.includes("Helius");
+    return isPaidPrimary ? "paid" : "free";
+  }
+
   startPeriodicHealthChecks(): void {
     this.runHealthChecks().then((results) => {
-      const seen = new Set<string>();
       for (const r of results) {
-        const dedupKey = `${r.provider}-${r.health}`;
-        if (seen.has(dedupKey)) continue;
-        seen.add(dedupKey);
+        const provider = this.providers.get(r.currency);
+        const tier = provider ? this.getProviderTier(provider) : "free";
+        const activeTier = r.health === "degraded" ? "fallback/free" : tier;
         const icon = r.health === "connected" ? "✓" : r.health === "degraded" ? "⚠" : "✗";
-        const isPaid = r.provider.includes("Alchemy") || r.provider.includes("Helius");
-        const tier = isPaid ? "paid" : "free";
-        log(`  ${icon} ${r.currency.toUpperCase()}: ${r.provider} [${tier}] — ${r.health}${r.latencyMs != null ? ` (${r.latencyMs}ms)` : ""}${r.blockHeight != null ? ` block #${r.blockHeight}` : ""}`, "blockchain");
+        log(`  ${icon} ${r.currency.toUpperCase()}: ${r.provider} [${activeTier}] — ${r.health}${r.latencyMs != null ? ` (${r.latencyMs}ms)` : ""}${r.blockHeight != null ? ` block #${r.blockHeight}` : ""}`, "blockchain");
       }
     }).catch((err) => {
       console.error("Initial health check failed:", err);

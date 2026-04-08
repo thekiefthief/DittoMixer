@@ -64,6 +64,7 @@ function App() {
             <ChatWidget />
             <ConsentBanner />
           </TooltipProvider>
+
         </QueryClientProvider>
       </WalletProvider>
     </ThemeProvider>

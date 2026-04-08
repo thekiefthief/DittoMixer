@@ -24,11 +24,11 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.jsdelivr.net"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.jsdelivr.net", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
-        imgSrc: ["'self'", "data:", "blob:", "https:"],
-        connectSrc: ["'self'", "wss:", "https:"],
+        imgSrc: ["'self'", "data:", "blob:", "https:", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
+        connectSrc: ["'self'", "wss:", "https:", "https://www.google-analytics.com", "https://analytics.google.com"],
         frameSrc: ["'self'", "https:"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
@@ -52,6 +52,32 @@ app.use(
 );
 
 app.use(express.urlencoded({ extended: false, limit: "1mb" }));
+
+app.get("/api/health", async (_req, res) => {
+  try {
+    const { sql } = await import("drizzle-orm");
+    const { db } = await import("./db");
+    const dbOk = await db.execute(sql`SELECT 1`).then(() => true).catch(() => false);
+    const { blockchainService } = await import("./blockchain");
+    const providers = blockchainService.getCachedHealth();
+    const healthyProviders = providers.filter((p) => p.health === "connected").length;
+
+    const status = dbOk && healthyProviders > 0 ? "healthy" : "degraded";
+    res.status(status === "healthy" ? 200 : 503).json({
+      status,
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+      db: dbOk ? "connected" : "disconnected",
+      blockchain: { total: providers.length, healthy: healthyProviders },
+    });
+  } catch {
+    res.status(503).json({
+      status: "error",
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+    });
+  }
+});
 
 app.use("/api/ai", aiLimiter);
 app.use("/api/mix", mixLimiter);

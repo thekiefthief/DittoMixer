@@ -62,6 +62,7 @@ function App() {
             <Router />
             <ConnectionChooserGlobal />
             <ChatWidget />
+            <ConsentBanner />
           </TooltipProvider>
         </QueryClientProvider>
       </WalletProvider>

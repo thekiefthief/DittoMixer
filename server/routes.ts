@@ -91,7 +91,10 @@ Sitemap: ${BASE_URL}/sitemap.xml
       const { currency, amount, destinationAddresses, delayMinutes, outputCurrency, swapOutputToken, referralCode, webhookUrl } = parsed.data;
 
       if ((currency === "xmr" || (outputCurrency && outputCurrency === "xmr")) && !isXmrWalletRpcAvailable()) {
-        return res.status(400).json({ message: "XMR mixing is currently unavailable. Monero wallet RPC is not configured." });
+        const xmrReason = process.env.RPC_XMR_WALLET_URL
+          ? "Monero wallet RPC is currently unreachable."
+          : "Monero wallet RPC is not configured.";
+        return res.status(400).json({ message: `XMR mixing is currently unavailable. ${xmrReason}` });
       }
 
       const amountDec = new Decimal(amount);
@@ -365,7 +368,10 @@ Sitemap: ${BASE_URL}/sitemap.xml
       const { currency, amount, stakerAddress } = parsed.data;
 
       if (currency === "xmr" && !isXmrWalletRpcAvailable()) {
-        return res.status(400).json({ message: "XMR staking is currently unavailable. Monero wallet RPC is not configured." });
+        const xmrStakeReason = process.env.RPC_XMR_WALLET_URL
+          ? "Monero wallet RPC is currently unreachable."
+          : "Monero wallet RPC is not configured.";
+        return res.status(400).json({ message: `XMR staking is currently unavailable. ${xmrStakeReason}` });
       }
 
       const amountDec = new Decimal(amount);

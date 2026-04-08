@@ -85,9 +85,15 @@ class BlockchainService {
 
   startPeriodicHealthChecks(): void {
     this.runHealthChecks().then((results) => {
+      const seen = new Set<string>();
       for (const r of results) {
+        const dedupKey = `${r.provider}-${r.health}`;
+        if (seen.has(dedupKey)) continue;
+        seen.add(dedupKey);
         const icon = r.health === "connected" ? "✓" : r.health === "degraded" ? "⚠" : "✗";
-        log(`  ${icon} ${r.currency.toUpperCase()}: ${r.provider} — ${r.health}${r.latencyMs != null ? ` (${r.latencyMs}ms)` : ""}${r.blockHeight != null ? ` block #${r.blockHeight}` : ""}`, "blockchain");
+        const isPaid = r.provider.includes("Alchemy") || r.provider.includes("Helius");
+        const tier = isPaid ? "paid" : "free";
+        log(`  ${icon} ${r.currency.toUpperCase()}: ${r.provider} [${tier}] — ${r.health}${r.latencyMs != null ? ` (${r.latencyMs}ms)` : ""}${r.blockHeight != null ? ` block #${r.blockHeight}` : ""}`, "blockchain");
       }
     }).catch((err) => {
       console.error("Initial health check failed:", err);
@@ -128,23 +134,27 @@ class BlockchainService {
 
   validateEnvVars(): void {
     const isProduction = process.env.NODE_ENV === "production";
-    const envVars: Record<string, string> = {
-      RPC_ETH_API_KEY: "ETH/USDT (Alchemy)",
-      RPC_SOL_API_KEY: "SOL (Helius)",
-    };
+
+    const rpcKeys: Array<{ key: string; label: string; paid: string; free: string }> = [
+      { key: "RPC_ETH_API_KEY", label: "ETH/USDT", paid: "Alchemy", free: "PublicNode (free, rate-limited)" },
+      { key: "RPC_SOL_API_KEY", label: "SOL", paid: "Helius", free: "Solana Public (free, rate-limited)" },
+    ];
+
     const optional: Record<string, string> = {
       RPC_LTC_URL: "LTC (LitecoinSpace)",
       RPC_XMR_URL: "XMR (Monero daemon)",
     };
 
-    const missing: string[] = [];
-    for (const [key, label] of Object.entries(envVars)) {
-      if (!process.env[key]) missing.push(`${key} (${label})`);
-    }
-
-    if (missing.length > 0) {
-      const msg = `RPC API keys missing: ${missing.join(", ")}. Using free public endpoints.`;
-      console.warn(`⚠ ${msg}`);
+    for (const { key, label, paid, free } of rpcKeys) {
+      if (process.env[key]) {
+        log(`  ${label}: ${paid} (paid API key configured)`, "blockchain");
+      } else {
+        if (isProduction) {
+          console.warn(`⚠ PRODUCTION WARNING: ${key} not set — ${label} using ${free}. Deposit monitoring and payouts may be unreliable. Set ${key} for production use.`);
+        } else {
+          log(`  ${label}: ${free} — set ${key} for premium access`, "blockchain");
+        }
+      }
     }
 
     for (const [key, label] of Object.entries(optional)) {

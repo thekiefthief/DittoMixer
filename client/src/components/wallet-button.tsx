@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useWallet } from "@/hooks/use-wallet";
-import { Wallet, LogOut, Copy, Check, ChevronDown, Mail } from "lucide-react";
+import { Wallet, LogOut, Copy, Check, ChevronDown, Mail, AlertTriangle } from "lucide-react";
 import { SiGoogle, SiX, SiDiscord } from "react-icons/si";
 
 function truncateAddress(address: string): string {
@@ -9,7 +9,7 @@ function truncateAddress(address: string): string {
 }
 
 export function ConnectionChooser() {
-  const { setShowChooser, connectSocial, connectTraditional } = useWallet();
+  const { setShowChooser, connectSocial, connectTraditional, web3AuthAvailable, web3ModalAvailable } = useWallet();
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,6 +24,8 @@ export function ConnectionChooser() {
     if (e.target === overlayRef.current) setShowChooser(false);
   };
 
+  const neitherAvailable = !web3AuthAvailable && !web3ModalAvailable;
+
   return (
     <div
       ref={overlayRef}
@@ -37,50 +39,65 @@ export function ConnectionChooser() {
           Choose how you'd like to connect
         </p>
 
+        {neitherAvailable && (
+          <div className="flex items-start gap-2 p-3 mb-4 rounded-lg bg-destructive/10 border border-destructive/20" data-testid="alert-no-providers">
+            <AlertTriangle className="w-4 h-4 text-destructive mt-0.5 flex-shrink-0" />
+            <p className="text-xs text-destructive">
+              No connection methods are currently available. Please check your configuration or try again later.
+            </p>
+          </div>
+        )}
+
         <div className="space-y-3">
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Social & Email Login
-            </p>
-            <Button
-              variant="outline"
-              className="w-full justify-start gap-3 h-12 text-sm font-medium"
-              onClick={connectSocial}
-              data-testid="button-connect-social"
-            >
-              <div className="flex items-center gap-1.5">
-                <SiGoogle className="w-4 h-4 text-red-500" />
-                <SiX className="w-4 h-4" />
-                <SiDiscord className="w-4 h-4 text-indigo-500" />
-                <Mail className="w-4 h-4 text-blue-500" />
+          {web3AuthAvailable && (
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                Social & Email Login
+              </p>
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-3 h-12 text-sm font-medium"
+                onClick={connectSocial}
+                data-testid="button-connect-social"
+              >
+                <div className="flex items-center gap-1.5">
+                  <SiGoogle className="w-4 h-4 text-red-500" />
+                  <SiX className="w-4 h-4" />
+                  <SiDiscord className="w-4 h-4 text-indigo-500" />
+                  <Mail className="w-4 h-4 text-blue-500" />
+                </div>
+                Continue with Social / Email
+              </Button>
+            </div>
+          )}
+
+          {web3AuthAvailable && web3ModalAvailable && (
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-border" />
               </div>
-              Continue with Social / Email
-            </Button>
-          </div>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">or</span>
+              </div>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground">or</span>
-            </div>
-          </div>
+          )}
 
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Crypto Wallet
-            </p>
-            <Button
-              variant="outline"
-              className="w-full justify-start gap-3 h-12 text-sm font-medium"
-              onClick={connectTraditional}
-              data-testid="button-connect-traditional"
-            >
-              <Wallet className="w-5 h-5 pop-mint" />
-              MetaMask, WalletConnect, Coinbase…
-            </Button>
-          </div>
+          {web3ModalAvailable && (
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                Crypto Wallet
+              </p>
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-3 h-12 text-sm font-medium"
+                onClick={connectTraditional}
+                data-testid="button-connect-traditional"
+              >
+                <Wallet className="w-5 h-5 pop-mint" />
+                MetaMask, WalletConnect, Coinbase…
+              </Button>
+            </div>
+          )}
         </div>
 
         <Button

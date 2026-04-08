@@ -2,13 +2,6 @@ import { createWeb3Modal, defaultConfig } from "@web3modal/ethers/react";
 
 const projectId = import.meta.env.VITE_WALLETCONNECT_API_KEY || import.meta.env.VITE_WALLETCONNECT_PROJECT_ID;
 
-if (!projectId) {
-  console.warn(
-    "[DittoTumbler] VITE_WALLETCONNECT_API_KEY is not set. " +
-    "WalletConnect features may not work. Get a free project ID at https://cloud.walletconnect.com"
-  );
-}
-
 const mainnet = {
   chainId: 1,
   name: "Ethereum",
@@ -63,23 +56,28 @@ const ethersConfig = defaultConfig({
 });
 
 export let web3ModalReady = false;
+export let web3ModalError: string | null = null;
 
-try {
-  createWeb3Modal({
-    ethersConfig,
-    chains: [mainnet, sepolia, polygon, arbitrum],
-    projectId: projectId || "PLACEHOLDER",
-    enableAnalytics: false,
-    themeMode: "dark",
-    themeVariables: {
-      "--w3m-accent": "#10b981",
-    },
-    featuredWalletIds: [],
-  });
-  web3ModalReady = true;
-} catch (err) {
-  console.warn(
-    "[DittoTumbler] Web3Modal initialization failed. Wallet features may be unavailable.",
-    err
-  );
+if (!projectId) {
+  web3ModalError = "WalletConnect project ID is not configured. Wallet connection via WalletConnect is unavailable.";
+  console.warn("[DittoTumbler]", web3ModalError);
+} else {
+  try {
+    createWeb3Modal({
+      ethersConfig,
+      chains: [mainnet, sepolia, polygon, arbitrum],
+      projectId,
+      enableAnalytics: false,
+      themeMode: "dark",
+      themeVariables: {
+        "--w3m-accent": "#10b981",
+      },
+      featuredWalletIds: [],
+    });
+    web3ModalReady = true;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    web3ModalError = `Web3Modal initialization failed: ${message}`;
+    console.warn("[DittoTumbler]", web3ModalError);
+  }
 }

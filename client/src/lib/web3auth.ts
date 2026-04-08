@@ -17,14 +17,18 @@ const chainConfig = {
 
 let web3authInstance: Web3Auth | null = null;
 let initPromise: Promise<void> | null = null;
+let _initError: string | null = clientId ? null : "Web3Auth client ID is not configured. Social login is unavailable.";
 
 export function isWeb3AuthAvailable(): boolean {
   return !!clientId;
 }
 
+export function getWeb3AuthInitError(): string | null {
+  return _initError;
+}
+
 export async function getWeb3Auth(): Promise<Web3Auth | null> {
   if (!clientId) {
-    console.warn("[DittoTumbler] VITE_WEB3AUTH_CLIENT_ID is not set. Social login disabled.");
     return null;
   }
 
@@ -56,8 +60,11 @@ export async function getWeb3Auth(): Promise<Web3Auth | null> {
 
   initPromise = web3authInstance.initModal().then(() => {
     initPromise = null;
+    _initError = null;
   }).catch((err) => {
-    console.error("[DittoTumbler] Web3Auth init failed:", err);
+    const message = err instanceof Error ? err.message : String(err);
+    _initError = `Web3Auth initialization failed: ${message}`;
+    console.error("[DittoTumbler]", _initError);
     web3authInstance = null;
     initPromise = null;
   });
@@ -68,7 +75,9 @@ export async function getWeb3Auth(): Promise<Web3Auth | null> {
 
 export async function connectWeb3Auth(): Promise<IProvider | null> {
   const w3a = await getWeb3Auth();
-  if (!w3a) return null;
+  if (!w3a) {
+    throw new Error(_initError || "Web3Auth is not available");
+  }
   const provider = await w3a.connect();
   return provider;
 }

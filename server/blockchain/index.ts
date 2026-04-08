@@ -151,7 +151,7 @@ class BlockchainService {
         log(`  ${label}: ${paid} (paid API key configured)`, "blockchain");
       } else {
         if (isProduction) {
-          console.warn(`⚠ PRODUCTION WARNING: ${key} not set — ${label} using ${free}. Deposit monitoring and payouts may be unreliable. Set ${key} for production use.`);
+          bcLogger.warn(`PRODUCTION WARNING: ${key} not set — ${label} using ${free}. Deposit monitoring and payouts may be unreliable. Set ${key} for production use.`);
         } else {
           log(`  ${label}: ${free} — set ${key} for premium access`, "blockchain");
         }

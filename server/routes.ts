@@ -213,8 +213,8 @@ Sitemap: ${BASE_URL}/sitemap.xml
             estimatedOutput: quote.estimatedOutput,
             route: quote.route,
           };
-        } catch (err: any) {
-          return res.status(400).json({ message: `Swap quote failed: ${err.message}` });
+        } catch (err) {
+          return res.status(400).json({ message: `Swap quote failed: ${err instanceof Error ? err.message : String(err)}` });
         }
 
         poolUpdates.push({
@@ -449,8 +449,8 @@ Sitemap: ${BASE_URL}/sitemap.xml
             estimatedOutput: quote.estimatedOutput,
             route: quote.route,
           };
-        } catch (err: any) {
-          return res.status(400).json({ message: err.message || "Failed to generate swap quote" });
+        } catch (err) {
+          return res.status(400).json({ message: err instanceof Error ? err.message : "Failed to generate swap quote" });
         }
       }
 
@@ -514,9 +514,9 @@ Sitemap: ${BASE_URL}/sitemap.xml
       }
 
       return res.json(quote);
-    } catch (error: any) {
+    } catch (error) {
       logger.error("Error fetching swap quote", { error: error instanceof Error ? error.message : String(error) });
-      return res.status(400).json({ message: error.message || "Failed to get swap quote" });
+      return res.status(400).json({ message: error instanceof Error ? error.message : "Failed to get swap quote" });
     }
   });
 

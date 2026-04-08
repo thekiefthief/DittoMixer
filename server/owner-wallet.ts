@@ -1,4 +1,7 @@
 import { CURRENCY_REGISTRY, SUPPORTED_CURRENCIES } from "@shared/currencies";
+import { createLogger } from "./logger";
+
+const ownerLogger = createLogger("owner-wallet");
 
 const ENV_VAR_MAP: Record<string, string> = {
   btc: "OWNER_WALLET_BTC",
@@ -33,6 +36,6 @@ export function validateOwnerWallets(): void {
 
   if (missing.length > 0) {
     const msg = `Owner wallet env vars missing: ${missing.join(", ")}. Falling back to hardcoded defaults from currency registry.`;
-    console.warn(`⚠ ${msg}${isProduction ? " All owner wallet env vars should be set in production." : ""}`);
+    ownerLogger.warn(`${msg}${isProduction ? " All owner wallet env vars should be set in production." : ""}`);
   }
 }

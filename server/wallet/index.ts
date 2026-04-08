@@ -8,6 +8,9 @@ import { deriveXmrSubaddress, checkXmrWalletRpc, isXmrWalletRpcAvailable, startX
 import { getCurrency } from "../../shared/currencies";
 import { pool } from "../db";
 import { encrypt } from "../encryption";
+import { createLogger } from "../logger";
+
+const walletLogger = createLogger("wallet");
 
 type SupportedCurrency = "btc" | "eth" | "usdt" | "ltc" | "sol" | "xmr";
 
@@ -18,13 +21,7 @@ export interface DeriveResult {
 }
 
 function log(message: string): void {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-  console.log(`${formattedTime} [wallet] ${message}`);
+  walletLogger.info(message);
 }
 
 class WalletService {

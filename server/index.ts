@@ -237,8 +237,8 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
       if (deletedCount > 0) {
         log(`Purged ${deletedCount} expired orders (older than 72 hours)`);
       }
-    } catch (err: any) {
-      logger.error("Error purging expired orders", { error: err?.message || String(err) });
+    } catch (err) {
+      logger.error("Error purging expired orders", { error: err instanceof Error ? err.message : String(err) });
     }
   }, PURGE_INTERVAL_MS);
 })();
@@ -255,8 +255,8 @@ function shutdown(signal: string) {
     try {
       await pool.end();
       log("Database pool closed");
-    } catch (err: any) {
-      logger.error("Error closing database pool", { error: err?.message || String(err) });
+    } catch (err) {
+      logger.error("Error closing database pool", { error: err instanceof Error ? err.message : String(err) });
     }
     process.exit(0);
   });

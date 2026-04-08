@@ -75,7 +75,7 @@ function getWalletSeed(currency: string): Uint8Array {
     throw new Error(`Invalid mnemonic for ${envKey}`);
   }
 
-  console.warn(`⚠ ${envKey} not set — using deterministic dev seed. Set this env var for real payout signing.`);
+  payoutLogger.warn(`${envKey} not set — using deterministic dev seed. Set this env var for real payout signing.`);
   return mnemonicToSeedSync("abandon ".repeat(11) + "about", "");
 }
 

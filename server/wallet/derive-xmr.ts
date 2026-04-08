@@ -46,7 +46,7 @@ export async function checkXmrWalletRpc(): Promise<boolean> {
     return true;
   } catch (err) {
     const redactedUrl = url.replace(/\/\/[^@]*@/, "//***@");
-    console.warn(`[wallet] XMR wallet-rpc at ${redactedUrl} is not reachable: ${err instanceof Error ? err.message : String(err)}`);
+    walletLogger.warn(`XMR wallet-rpc at ${redactedUrl} is not reachable: ${err instanceof Error ? err.message : String(err)}`);
     xmrWalletRpcAvailable = false;
     return false;
   }

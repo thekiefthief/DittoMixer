@@ -148,6 +148,15 @@ let purgeInterval: ReturnType<typeof setInterval> | undefined;
 
   const { walletService } = await import("./wallet");
   walletService.initialize();
+  walletService.checkXmrAvailability().then((available) => {
+    if (available) {
+      log("XMR wallet-rpc connected — real subaddress derivation enabled", "wallet");
+    } else if (process.env.RPC_XMR_WALLET_URL) {
+      log("⚠ XMR wallet-rpc configured but not reachable — XMR mixing disabled", "wallet");
+    } else {
+      log("⚠ RPC_XMR_WALLET_URL not set — XMR mixing disabled (placeholder addresses only)", "wallet");
+    }
+  });
 
   const { depositMonitor } = await import("./deposit-monitor");
   depositMonitor.start();

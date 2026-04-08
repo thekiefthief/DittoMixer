@@ -25,10 +25,11 @@ import type { UniswapToken } from "@shared/uniswap-tokens";
 import { EncryptionBadge, EncryptionIndicator } from "@/components/encryption-badge";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
+type PoolResponse = Record<string, PoolEntry> & { _meta?: { xmrAvailable?: boolean } };
 type PoolStats = Record<string, PoolEntry>;
 type ApyData = Record<string, { apy: string; dailyRate: string; totalStaked: string; totalRewards: string; providers: number }>;
 
-function PoolStatsSection({ pool, currency, onSelect }: { pool: PoolStats | undefined; currency: string; onSelect: (key: string) => void }) {
+function PoolStatsSection({ pool, currency, onSelect, xmrAvailable = false }: { pool: PoolStats | undefined; currency: string; onSelect: (key: string) => void; xmrAvailable?: boolean }) {
   const { data: apyData } = useQuery<ApyData>({
     queryKey: ["/api/pool/apy"],
     refetchInterval: 60000,
@@ -41,24 +42,28 @@ function PoolStatsSection({ pool, currency, onSelect }: { pool: PoolStats | unde
         const entry = pool?.[key];
         const apy = apyData?.[key];
         const isSelected = currency === key;
+        const isDisabled = key === "xmr" && !xmrAvailable;
         return (
           <Card
             key={key}
             role="button"
-            tabIndex={0}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(key); } }}
-            className={`p-5 memphis-card cursor-pointer transition-all ${
-              isSelected
-                ? "border-[3px] border-black dark:border-white/30 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)] bg-[var(--memphis-mint)]/10"
-                : "border-[3px] border-transparent hover:border-black/40 dark:hover:border-white/20"
+            tabIndex={isDisabled ? -1 : 0}
+            onKeyDown={(e) => { if (!isDisabled && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onSelect(key); } }}
+            className={`p-5 memphis-card transition-all ${
+              isDisabled
+                ? "opacity-50 cursor-not-allowed border-[3px] border-transparent"
+                : isSelected
+                ? "cursor-pointer border-[3px] border-black dark:border-white/30 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)] bg-[var(--memphis-mint)]/10"
+                : "cursor-pointer border-[3px] border-transparent hover:border-black/40 dark:hover:border-white/20"
             }`}
-            onClick={() => onSelect(key)}
+            onClick={() => !isDisabled && onSelect(key)}
             data-testid={`card-pool-${key}`}
           >
             <div className="flex items-center gap-2 mb-3">
               <CurrencyIcon currency={key} className="w-6 h-6" />
               <span className="font-semibold">{config.name} Pool</span>
-              {isSelected && <Check className="w-4 h-4 text-primary ml-auto" />}
+              {isSelected && !isDisabled && <Check className="w-4 h-4 text-primary ml-auto" />}
+              {isDisabled && <span className="text-xs text-destructive ml-auto">Unavailable</span>}
             </div>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between gap-2">
@@ -354,10 +359,12 @@ export default function StakePage() {
   const { toast } = useToast();
   const { address: walletAddress, isConnected: walletConnected } = useWallet();
 
-  const { data: pool } = useQuery<PoolStats>({
+  const { data: poolResponse } = useQuery<PoolResponse>({
     queryKey: ["/api/pool"],
     refetchInterval: 15000,
   });
+  const pool: PoolStats | undefined = poolResponse;
+  const xmrAvailable = poolResponse?._meta?.xmrAvailable ?? false;
 
   const { data: foundStake, isLoading: isLoadingStake, error: stakeError } = useQuery<Stake>({
     queryKey: ["/api/stake", searchCode],
@@ -445,7 +452,7 @@ export default function StakePage() {
             </p>
           </div>
 
-          <PoolStatsSection pool={pool} currency={currency} onSelect={setCurrency} />
+          <PoolStatsSection pool={pool} currency={currency} onSelect={setCurrency} xmrAvailable={xmrAvailable} />
 
           <PoolInsightsPanel />
 

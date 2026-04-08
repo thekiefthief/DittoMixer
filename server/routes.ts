@@ -16,6 +16,7 @@ import { getSwapQuote, getSwapQuoteFromPlatformCurrency, getAllTokens, searchTok
 import { depositMonitor } from "./deposit-monitor";
 import { findTokenByAddress, isEvmCurrency, NON_EVM_CURRENCIES } from "@shared/uniswap-tokens";
 import { walletService } from "./wallet";
+import { isXmrWalletRpcAvailable } from "./wallet/derive-xmr";
 
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 
@@ -88,6 +89,11 @@ Sitemap: ${BASE_URL}/sitemap.xml
       }
 
       const { currency, amount, destinationAddresses, delayMinutes, outputCurrency, swapOutputToken, referralCode, webhookUrl } = parsed.data;
+
+      if ((currency === "xmr" || (outputCurrency && outputCurrency === "xmr")) && !isXmrWalletRpcAvailable()) {
+        return res.status(400).json({ message: "XMR mixing is currently unavailable. Monero wallet RPC is not configured." });
+      }
+
       const amountDec = new Decimal(amount);
 
       let discountPercent = new Decimal(0);
@@ -357,6 +363,11 @@ Sitemap: ${BASE_URL}/sitemap.xml
       }
 
       const { currency, amount, stakerAddress } = parsed.data;
+
+      if (currency === "xmr" && !isXmrWalletRpcAvailable()) {
+        return res.status(400).json({ message: "XMR staking is currently unavailable. Monero wallet RPC is not configured." });
+      }
+
       const amountDec = new Decimal(amount);
 
       if (amountDec.lt(MIN_STAKE_AMOUNTS[currency])) {
@@ -530,7 +541,12 @@ Sitemap: ${BASE_URL}/sitemap.xml
         };
       }
 
-      return res.json(result);
+      return res.json({
+        ...result,
+        _meta: {
+          xmrAvailable: isXmrWalletRpcAvailable(),
+        },
+      });
     } catch (error) {
       console.error("Error fetching pool stats:", error);
       return res.status(500).json({ message: "Failed to fetch pool stats" });

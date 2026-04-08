@@ -24,6 +24,7 @@ import type { UniswapToken } from "@shared/uniswap-tokens";
 import { EncryptionBadge, EncryptionIndicator } from "@/components/encryption-badge";
 
 type PoolEntry = { totalStaked: string; totalRewards: string; providers: number };
+type PoolResponse = Record<string, PoolEntry> & { _meta?: { xmrAvailable?: boolean } };
 type PoolStats = Record<string, PoolEntry>;
 
 const stepTransition = {
@@ -39,12 +40,14 @@ function TokenSearchPicker({
   setOutputCurrency,
   selectedToken,
   setSelectedToken,
+  xmrAvailable = false,
 }: {
   currency: string;
   outputCurrency: string;
   setOutputCurrency: (c: string) => void;
   selectedToken: UniswapToken | null;
   setSelectedToken: (t: UniswapToken | null) => void;
+  xmrAvailable?: boolean;
 }) {
   const [tokenSearch, setTokenSearch] = useState("");
   const [showDexTokens, setShowDexTokens] = useState(false);
@@ -69,14 +72,18 @@ function TokenSearchPicker({
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {otherCurrencies.map(c => {
             const config = CURRENCY_REGISTRY[c];
+            const isDisabled = c === "xmr" && !xmrAvailable;
             return (
               <button
                 key={c}
+                disabled={isDisabled}
                 onClick={() => {
+                  if (isDisabled) return;
                   setOutputCurrency(c);
                   setSelectedToken(null);
                 }}
                 className={`p-6 rounded-xl border-[3px] transition-all text-left ${
+                  isDisabled ? "opacity-50 cursor-not-allowed border-black/10 dark:border-white/10" :
                   outputCurrency === c && !selectedToken ? "border-black dark:border-white/30 bg-[var(--memphis-mint)]/10 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)]" : "border-black/20 dark:border-white/15 hover:border-black dark:hover:border-white/30"
                 }`}
                 data-testid={`button-output-${c}`}
@@ -84,6 +91,7 @@ function TokenSearchPicker({
                 <CurrencyIcon currency={c} className="w-10 h-10 mb-3" />
                 <p className="font-semibold text-lg">{config.name}</p>
                 <p className="text-sm text-muted-foreground">{config.symbol}</p>
+                {isDisabled && <p className="text-xs text-destructive mt-1">Unavailable</p>}
               </button>
             );
           })}
@@ -177,6 +185,7 @@ function CurrencyStep({
   selectedToken,
   setSelectedToken,
   onNext,
+  xmrAvailable = false,
 }: {
   currency: string;
   setCurrency: (c: string) => void;
@@ -187,6 +196,7 @@ function CurrencyStep({
   selectedToken: UniswapToken | null;
   setSelectedToken: (t: UniswapToken | null) => void;
   onNext: () => void;
+  xmrAvailable?: boolean;
 }) {
   const outputLabel = selectedToken ? selectedToken.symbol : outputCurrency.toUpperCase();
   return (
@@ -197,10 +207,13 @@ function CurrencyStep({
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
         {SUPPORTED_CURRENCIES.map(key => {
           const config = CURRENCY_REGISTRY[key];
+          const isDisabled = key === "xmr" && !xmrAvailable;
           return (
             <button
               key={key}
+              disabled={isDisabled}
               onClick={() => {
+                if (isDisabled) return;
                 setCurrency(key);
                 setSelectedToken(null);
                 if (crossCurrency) {
@@ -211,6 +224,7 @@ function CurrencyStep({
                 }
               }}
               className={`p-6 rounded-xl border-[3px] transition-all text-left ${
+                isDisabled ? "opacity-50 cursor-not-allowed border-black/10 dark:border-white/10" :
                 currency === key ? "border-black dark:border-white/30 bg-[var(--memphis-mint)]/10 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_rgba(255,255,255,0.1)]" : "border-black/20 dark:border-white/15 hover:border-black dark:hover:border-white/30"
               }`}
               data-testid={`button-select-${key}`}
@@ -218,6 +232,7 @@ function CurrencyStep({
               <CurrencyIcon currency={key} className="w-10 h-10 mb-3" />
               <p className="font-semibold text-lg">{config.name}</p>
               <p className="text-sm text-muted-foreground">{config.symbol}</p>
+              {isDisabled && <p className="text-xs text-destructive mt-1">Unavailable</p>}
             </button>
           );
         })}
@@ -265,6 +280,7 @@ function CurrencyStep({
             setOutputCurrency={setOutputCurrency}
             selectedToken={selectedToken}
             setSelectedToken={setSelectedToken}
+            xmrAvailable={xmrAvailable}
           />
         )}
       </Card>
@@ -1151,10 +1167,12 @@ export default function MixPage() {
     }
   }, [step]);
 
-  const { data: pool } = useQuery<PoolStats>({
+  const { data: poolResponse } = useQuery<PoolResponse>({
     queryKey: ["/api/pool"],
     refetchInterval: 30000,
   });
+  const pool: PoolStats | undefined = poolResponse;
+  const xmrAvailable = poolResponse?._meta?.xmrAvailable ?? false;
 
   const parsedAmount = parseFloat(amount) || 0;
   const serviceFee = parsedAmount * FEE_RATE;
@@ -1382,6 +1400,7 @@ export default function MixPage() {
                   selectedToken={selectedToken}
                   setSelectedToken={setSelectedToken}
                   onNext={() => setStep(2)}
+                  xmrAvailable={xmrAvailable}
                 />
                 <div className="mt-6">
                   <StrategyGenerator onApply={applyStrategy} />

@@ -4,7 +4,7 @@ import { deriveBtcAddress } from "./derive-btc";
 import { deriveLtcAddress } from "./derive-ltc";
 import { deriveEthAddress } from "./derive-eth";
 import { deriveSolAddress } from "./derive-sol";
-import { deriveXmrSubaddress } from "./derive-xmr";
+import { deriveXmrSubaddress, checkXmrWalletRpc, isXmrWalletRpcAvailable } from "./derive-xmr";
 import { getCurrency } from "../../shared/currencies";
 import { pool } from "../db";
 import { encrypt } from "../encryption";
@@ -77,7 +77,7 @@ class WalletService {
     return seed;
   }
 
-  deriveAddress(currency: SupportedCurrency, index: number): string {
+  async deriveAddress(currency: SupportedCurrency, index: number): Promise<string> {
     switch (currency) {
       case "btc":
         return deriveBtcAddress(this.getSeed("btc"), index);
@@ -96,6 +96,14 @@ class WalletService {
         throw new Error(`Unsupported currency for derivation: ${_exhaustive}`);
       }
     }
+  }
+
+  isXmrAvailable(): boolean {
+    return isXmrWalletRpcAvailable();
+  }
+
+  async checkXmrAvailability(): Promise<boolean> {
+    return checkXmrWalletRpc();
   }
 
   private currencyLockKey(currency: string): number {
@@ -138,7 +146,7 @@ class WalletService {
       );
       const nextIndex: number = (lockResult.rows[0]?.max_index ?? -1) + 1;
 
-      const address = this.deriveAddress(currency as SupportedCurrency, nextIndex);
+      const address = await this.deriveAddress(currency as SupportedCurrency, nextIndex);
       this.validateAddress(currency, address);
 
       const insertResult = await client.query(

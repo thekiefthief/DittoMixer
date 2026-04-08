@@ -4,7 +4,7 @@ import { deriveBtcAddress } from "./derive-btc";
 import { deriveLtcAddress } from "./derive-ltc";
 import { deriveEthAddress } from "./derive-eth";
 import { deriveSolAddress } from "./derive-sol";
-import { deriveXmrSubaddress, checkXmrWalletRpc, isXmrWalletRpcAvailable } from "./derive-xmr";
+import { deriveXmrSubaddress, checkXmrWalletRpc, isXmrWalletRpcAvailable, startXmrPeriodicHealthCheck } from "./derive-xmr";
 import { getCurrency } from "../../shared/currencies";
 import { pool } from "../db";
 import { encrypt } from "../encryption";
@@ -103,7 +103,9 @@ class WalletService {
   }
 
   async checkXmrAvailability(): Promise<boolean> {
-    return checkXmrWalletRpc();
+    const result = await checkXmrWalletRpc();
+    startXmrPeriodicHealthCheck();
+    return result;
   }
 
   private currencyLockKey(currency: string): number {

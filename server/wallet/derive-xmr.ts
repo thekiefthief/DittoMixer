@@ -52,6 +52,24 @@ export function isXmrWalletRpcAvailable(): boolean {
   return xmrWalletRpcAvailable === true;
 }
 
+const XMR_HEALTH_INTERVAL_MS = 60_000;
+let xmrHealthTimer: ReturnType<typeof setInterval> | null = null;
+
+export function startXmrPeriodicHealthCheck(): void {
+  if (xmrHealthTimer) return;
+  if (!process.env.RPC_XMR_WALLET_URL) return;
+
+  xmrHealthTimer = setInterval(async () => {
+    const wasPreviouslyAvailable = xmrWalletRpcAvailable;
+    await checkXmrWalletRpc();
+    if (!wasPreviouslyAvailable && xmrWalletRpcAvailable) {
+      console.log("[wallet] XMR wallet-rpc recovered via periodic health check");
+    }
+  }, XMR_HEALTH_INTERVAL_MS);
+
+  if (xmrHealthTimer.unref) xmrHealthTimer.unref();
+}
+
 export async function deriveXmrSubaddress(index: number): Promise<string> {
   const url = process.env.RPC_XMR_WALLET_URL;
 

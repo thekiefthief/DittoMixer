@@ -1262,8 +1262,12 @@ export default function MixPage() {
     delayMinutes: number;
     destinationCount: number;
   }) => {
-    const safeCurrency = SUPPORTED_CURRENCIES.includes(strategy.currency) ? strategy.currency : "btc";
-    const safeOutput = SUPPORTED_CURRENCIES.includes(strategy.outputCurrency) ? strategy.outputCurrency : safeCurrency;
+    let safeCurrency = SUPPORTED_CURRENCIES.includes(strategy.currency) ? strategy.currency : "btc";
+    let safeOutput = SUPPORTED_CURRENCIES.includes(strategy.outputCurrency) ? strategy.outputCurrency : safeCurrency;
+    if (!xmrAvailable) {
+      if (safeCurrency === "xmr") safeCurrency = "btc";
+      if (safeOutput === "xmr") safeOutput = safeCurrency;
+    }
     const safeAmount = Number(strategy.amount) > 0 ? strategy.amount : "0.01";
     const safeDelay = Math.max(0, Math.min(1440, Math.round(Number(strategy.delayMinutes) || 60)));
     const safeCount = Math.max(1, Math.min(5, Math.round(Number(strategy.destinationCount) || 3)));

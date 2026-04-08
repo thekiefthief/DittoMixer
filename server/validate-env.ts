@@ -74,13 +74,20 @@ export function validateProductionEnv(): void {
   }
 
   if (errors.length > 0) {
-    console.error("\n╔══════════════════════════════════════════════════╗");
-    console.error("║  FATAL: Missing or invalid environment variables ║");
-    console.error("╚══════════════════════════════════════════════════╝\n");
-    for (const e of errors) {
-      console.error(`  ✗ ${e.key}: ${e.message}`);
+    if (isProduction) {
+      console.error("\n╔══════════════════════════════════════════════════╗");
+      console.error("║  FATAL: Missing or invalid environment variables ║");
+      console.error("╚══════════════════════════════════════════════════╝\n");
+    } else {
+      console.warn("\n╔══════════════════════════════════════════════════════╗");
+      console.warn("║  WARNING: Environment variables need attention       ║");
+      console.warn("╚══════════════════════════════════════════════════════╝\n");
     }
-    console.error(`\nSet these in Replit Secrets or your .env file.\n`);
+    for (const e of errors) {
+      const icon = isProduction ? "✗" : "⚠";
+      (isProduction ? console.error : console.warn)(`  ${icon} ${e.key}: ${e.message}`);
+    }
+    (isProduction ? console.error : console.warn)(`\nSet these in Replit Secrets or your .env file.\n`);
 
     if (isProduction) {
       console.error("Server cannot start in production with missing critical secrets.");

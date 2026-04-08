@@ -37,7 +37,7 @@ export async function checkXmrWalletRpc(): Promise<boolean> {
   }
 
   try {
-    await callWalletRpc(url, "get_address");
+    await callWalletRpc(url, "get_address", { account_index: 0 });
     xmrWalletRpcAvailable = true;
     return true;
   } catch (err) {
